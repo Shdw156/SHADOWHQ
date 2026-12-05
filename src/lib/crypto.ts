@@ -98,8 +98,11 @@ export async function verifyValue<T = Record<string, unknown>>(value: string | u
   const dot = value.indexOf('.');
   if (dot < 1) return null;
   const body = value.slice(0, dot);
+  const sigText = value.slice(dot + 1);
   let sig: Uint8Array<ArrayBuffer>;
-  try { sig = fromB64url(value.slice(dot + 1)); } catch { return null; }
+  try { sig = fromB64url(sigText); } catch { return null; }
+  // Only the one canonical spelling of a signature is accepted (base64's spare bits can't be changed).
+  if (b64url(sig) !== sigText) return null;
   const ok = await crypto.subtle.verify('HMAC', await hmacKey(secret), sig, enc.encode(body));
   if (!ok) return null;
   try { return JSON.parse(new TextDecoder().decode(fromB64url(body))) as T; } catch { return null; }

@@ -71,9 +71,10 @@ async function endOfDay(db: D1Database, now: number, report: CronReport): Promis
     // Today's line closes at closing + 60 min; anything left from an earlier day closes at once.
     const lastDay = win && now >= win.closesAt + END_OF_DAY_MINUTES * MIN ? today : addDays(today, -1);
     const [exp, seated] = await db.batch([
-      db.prepare(`UPDATE tickets SET status = 'expired', closed_at = ? WHERE shop_id = ? AND day <= ?
+      // `+day` keeps SQLite on the (shop_id, status) index, so only open tickets are read, never the shop's history.
+      db.prepare(`UPDATE tickets SET status = 'expired', closed_at = ? WHERE shop_id = ? AND +day <= ?
           AND status IN ('waiting','near','called','booked') RETURNING id`).bind(iso(now), s.id, lastDay),
-      db.prepare(`UPDATE tickets SET status = 'done', closed_at = ? WHERE shop_id = ? AND day < ? AND status = 'seated' RETURNING id`)
+      db.prepare(`UPDATE tickets SET status = 'done', closed_at = ? WHERE shop_id = ? AND +day < ? AND status = 'seated' RETURNING id`)
         .bind(iso(now), s.id, today)
     ]);
     const n = exp.results.length;
@@ -92,10 +93,11 @@ async function texts(env: Env, now: number, report: CronReport): Promise<void> {
   const shops = (await db.prepare('SELECT id FROM shops').all<{ id: string }>()).results;
   if (!shops.length) return;
   // Which shops have someone who might be due a text: one small indexed query per shop, in one round trip.
+  // (`+phone` keeps SQLite off the phone index, which holds a month of closed tickets; these use the status/booking indexes.)
   const checks = await db.batch(shops.map((s) => db.prepare(`SELECT
-      EXISTS (SELECT 1 FROM tickets WHERE shop_id = ?1 AND status = 'waiting' AND near_sent_at IS NULL AND phone IS NOT NULL)
-      OR EXISTS (SELECT 1 FROM tickets WHERE shop_id = ?1 AND status = 'booked' AND near_sent_at IS NULL AND phone IS NOT NULL
-        AND booked_at > ?2 AND booked_at <= ?3) AS due`).bind(s.id, iso(now), iso(now + REMINDER_WINDOW_MINUTES * MIN))));
+      EXISTS (SELECT 1 FROM tickets WHERE shop_id = ?1 AND status = 'waiting' AND near_sent_at IS NULL AND +phone IS NOT NULL)
+      OR EXISTS (SELECT 1 FROM tickets WHERE shop_id = ?1 AND booked_at > ?2 AND booked_at <= ?3 AND status = 'booked'
+        AND near_sent_at IS NULL AND +phone IS NOT NULL) AS due`).bind(s.id, iso(now), iso(now + REMINDER_WINDOW_MINUTES * MIN))));
   for (let i = 0; i < shops.length; i++) {
     if (!(checks[i].results[0] as { due: number } | undefined)?.due) continue;
     try {

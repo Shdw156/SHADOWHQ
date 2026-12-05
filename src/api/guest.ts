@@ -206,7 +206,7 @@ guest.post('/api/t/:token/late', async (c) => {
     await transition(c.env.DB, shop.id, t.id, ['waiting', 'near'], { late_until: iso(late.lateUntil as number) }, { type: 'late', data: { minutes: LATE_MINUTES }, now });
     await afterChange(c, shop.id);
   }
-  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
+  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ? AND shop_id = ?').bind(t.id, shop.id).first<TicketRow>();
   return c.json(await ticketView(c, fresh as TicketRow, shop, now));
 });
 
@@ -218,7 +218,7 @@ guest.post('/api/t/:token/leave', async (c) => {
   if (await transition(c.env.DB, shop.id, t.id, ['waiting', 'near', 'called'], { status: 'left', closed_at: iso(now) }, { type: 'leave', data: { from: t.status }, now })) {
     await afterChange(c, shop.id);
   }
-  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
+  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ? AND shop_id = ?').bind(t.id, shop.id).first<TicketRow>();
   return c.json(await ticketView(c, fresh as TicketRow, shop, now));
 });
 
@@ -230,7 +230,7 @@ guest.post('/api/t/:token/on-the-way', async (c) => {
   if (t.status === 'called' && !t.on_the_way) {
     await transition(c.env.DB, shop.id, t.id, ['called'], { on_the_way: 1 }, { type: 'on_the_way', now });
   }
-  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
+  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ? AND shop_id = ?').bind(t.id, shop.id).first<TicketRow>();
   if (fresh?.booked_at) return c.json(await bookingView(c, fresh, shop, now));
   return c.json(await ticketView(c, fresh as TicketRow, shop, now));
 });
@@ -423,7 +423,7 @@ guest.post('/api/b/:token/late', async (c) => {
     await transition(c.env.DB, shop.id, t.id, ['booked'], { late_until: iso(late.lateUntil as number) }, { type: 'late', now });
     await afterChange(c, shop.id);
   }
-  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
+  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ? AND shop_id = ?').bind(t.id, shop.id).first<TicketRow>();
   return c.json(await bookingView(c, fresh as TicketRow, shop, now));
 });
 
@@ -437,7 +437,7 @@ guest.post('/api/b/:token/here', async (c) => {
   if (!t.arrived_at && ['booked', 'called'].includes(t.status)) {
     await transition(c.env.DB, shop.id, t.id, ['booked', 'called'], { arrived_at: iso(now) }, { type: 'arrived', data: { by: 'guest' }, now });
   }
-  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
+  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ? AND shop_id = ?').bind(t.id, shop.id).first<TicketRow>();
   return c.json(await bookingView(c, fresh as TicketRow, shop, now));
 });
 
@@ -449,7 +449,7 @@ guest.post('/api/b/:token/cancel', async (c) => {
   if (await transition(c.env.DB, shop.id, t.id, ['booked', 'called'], { status: 'cancelled', closed_at: iso(now) }, { type: 'cancel', data: { by: 'guest', from: t.status }, now })) {
     await afterChange(c, shop.id);
   }
-  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
+  const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ? AND shop_id = ?').bind(t.id, shop.id).first<TicketRow>();
   return c.json(await bookingView(c, fresh as TicketRow, shop, now));
 });
 

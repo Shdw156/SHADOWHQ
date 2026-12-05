@@ -39,7 +39,9 @@ export function cleanText(input: unknown, max: number): string {
 
 export async function readJson(c: C): Promise<Record<string, unknown>> {
   try {
-    const body = await c.req.json();
+    const text = await c.req.text();
+    if (text.length > 1_000_000) return {}; // same cap as the Content-Length check in app.ts
+    const body = JSON.parse(text);
     return body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
   } catch { return {}; }
 }
