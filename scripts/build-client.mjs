@@ -9,7 +9,7 @@ await build({
   bundle: true,
   minify: true,
   format: 'esm',
-  target: ['safari14', 'chrome100'],
+  target: ['safari15', 'chrome100'],
   sourcemap: false,
   logLevel: 'warning'
 });

@@ -23,3 +23,15 @@ Choices made where the spec was silent or a check changed the plan. Newest phase
 - **Join position** (for the ticket's progress bar, "segments = position at join") is stored in the `join` event's data (no new column).
 - **Today's bookings are loaded by booked time**, and open walk-ins by status, so one board poll reads only today's rows.
 - **Learned length for a new booking** is the barber's average at the time of booking, saved as `booked_end` (§9). Slots use `booked_end`, so a barber getting slower later doesn't create clashes.
+
+## Phase 2 — Guest pages
+- **Pages are static HTML shells; a small script per page draws them from the JSON API** (join 8.5 KB, ticket 10 KB, book 12.5 KB, booking 10 KB minified; one 11 KB stylesheet). No framework. The script bundle targets Safari 15+ (iPhone 11 runs current iOS) and Chrome 100+.
+- **"Concept"** sits in small capitals under the shop name on every guest screen, so the header still fits a 375 px phone next to the live chip.
+- **"You're already in — view your ticket"** is a button at the top of the Join page (from the `cl_t_{shop}` cookie, 16 hours). The form stays visible; joining again with the same number still returns the same ticket.
+- **A wait of 0 minutes shows "NOW"** on the barber card instead of "0 MIN".
+- **Screens the spec doesn't word**: no-show "Your place was released." / "Your turn came and went. You're welcome to come back any time."; end of day "The shop has closed." Both offer Join the line (or Book another time for bookings). On a booking's "It's your turn." screen, **I can't make it** opens the Cancel sheet.
+- **Done screen**: "Thanks for coming to {shop}." with **Leave a Google review** only when the owner has set a review link. Never by text.
+- **Privacy notice contact**: the data model has no shop contact field, so "{shop contact}" reads "ask at {Shop}, or contact TCF Firm Ltd" (linking `TCF_CONTACT_URL`). The notice is still the draft from §13 and must be checked by a professional before launch. The Book page footer gets the same **Privacy** link as Join.
+- **Slot just gone**: the message shows with the 6 nearest free times; tapping any day shows that day's full list again. **Already booked**: a bottom sheet with "You've already got {day} {time} with {barber}." and **View booking**.
+- **Polling**: the server answers at most one poll per ticket every 5 seconds (in memory, no database writes); a page that polls too soon waits 5 seconds and tries again. The "place held" countdown uses the server's clock, so a phone with the wrong time still counts down correctly.
+- **Test clock**: API tests send `x-test-now`, which the Worker only reads when `TEST_CLOCK=1`. That variable is never set in `wrangler.jsonc`, so production always uses the real time.

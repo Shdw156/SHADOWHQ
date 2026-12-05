@@ -1,0 +1,6 @@
+# Guest pages are static files; these rewrites (status 200) serve them at the shop's URLs.
+/s/:shop/t/:token   /ticket   200
+/s/:shop/b/:token   /booking  200
+/s/:shop/book       /book     200
+/s/:shop/privacy    /privacy  200
+/s/:shop            /join     200

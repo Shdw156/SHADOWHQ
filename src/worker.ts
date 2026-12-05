@@ -1,17 +1,13 @@
 // Chairline Worker entry. Only /api/* and /t/* run here; every page is a static asset.
-import { Hono } from 'hono';
 import type { Env } from './env.ts';
+import { createApp } from './app.ts';
+import { runCron } from './cron.ts';
 
-const app = new Hono<{ Bindings: Env }>();
-
-app.get('/api/health', async (c) => {
-  const row = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM shops').first<{ n: number }>();
-  return c.json({ ok: true, shops: row?.n ?? 0 });
-});
+const app = createApp();
 
 export default {
   fetch: app.fetch,
-  async scheduled(_event: ScheduledController, _env: Env, _ctx: ExecutionContext) {
-    // Phase 6: texts, end-of-day expiry, retention.
+  async scheduled(event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(runCron(env, event.scheduledTime || Date.now()));
   }
 } satisfies ExportedHandler<Env>;

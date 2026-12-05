@@ -14,4 +14,6 @@ export interface Env {
   TEST_PHONE_ALLOWLIST?: string;
   CF_ACCOUNT_ID?: string; // optional: request counts in /tcf (Account Analytics read token)
   CF_ANALYTICS_TOKEN?: string;
+  /** Tests only: lets a request set the clock with an x-test-now header. Never set in production. */
+  TEST_CLOCK?: string;
 }
