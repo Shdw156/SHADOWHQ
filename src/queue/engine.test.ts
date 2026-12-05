@@ -1,5 +1,5 @@
-// Run: node --experimental-strip-types --test src/queue/
-import { test } from 'node:test';
+// Run: npm test (Vitest). Originally node:test; only the import of `test` changed.
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   orderQueue, updateAverage, estimateQueue, joinEstimates, canJoin, applyLate, shouldSendNear,

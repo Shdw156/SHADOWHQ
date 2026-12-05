@@ -8,15 +8,15 @@ export function b64url(bytes: Uint8Array): string {
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export function fromB64url(s: string): Uint8Array {
+export function fromB64url(s: string): Uint8Array<ArrayBuffer> {
   const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
   const out = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
   return out;
 }
 
-export function randomBytes(n: number): Uint8Array {
-  const a = new Uint8Array(n);
+export function randomBytes(n: number): Uint8Array<ArrayBuffer> {
+  const a = new Uint8Array(new ArrayBuffer(n));
   crypto.getRandomValues(a);
   return a;
 }
@@ -76,7 +76,7 @@ export async function verifyPassword(password: string, stored: string | null | u
   return timingSafeEqual(b64url(got), hash);
 }
 
-async function pbkdf2(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
+async function pbkdf2(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<Uint8Array> {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
   return new Uint8Array(bits);
@@ -98,7 +98,7 @@ export async function verifyValue<T = Record<string, unknown>>(value: string | u
   const dot = value.indexOf('.');
   if (dot < 1) return null;
   const body = value.slice(0, dot);
-  let sig: Uint8Array;
+  let sig: Uint8Array<ArrayBuffer>;
   try { sig = fromB64url(value.slice(dot + 1)); } catch { return null; }
   const ok = await crypto.subtle.verify('HMAC', await hmacKey(secret), sig, enc.encode(body));
   if (!ok) return null;

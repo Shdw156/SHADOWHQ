@@ -7,6 +7,8 @@ CREATE INDEX events_ticket ON events(ticket_id, created_at);
 CREATE INDEX text_log_shop ON text_log(shop_id, created_at);
 -- Retention cron: closed tickets that still have a phone number.
 CREATE INDEX tickets_closed ON tickets(closed_at) WHERE phone IS NOT NULL;
+-- Per-shop daily ticket number (display only).
+CREATE INDEX tickets_day ON tickets(shop_id, day, display_no);
 CREATE INDEX screens_shop ON screens(shop_id);
 CREATE INDEX barbers_shop ON barbers(shop_id);
 CREATE INDEX services_shop ON services(shop_id);

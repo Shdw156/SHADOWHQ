@@ -14,3 +14,12 @@ Choices made where the spec was silent or a check changed the plan. Newest phase
 - **Demo phone numbers** are in Ofcom's drama range (`+447700900xxx`), which never reaches a real phone. Concept shops never text anyone who isn't on the test allowlist anyway (§11).
 - **Local logins** (`123456`, `owner@northgate.test` / `northgate-demo`, `tcf@local.test` / `tcf-local-password`) exist only in the local database and `.dev.vars`. Production shops are created in `/tcf` with their own passwords; the TCF password is a hash in a Wrangler secret.
 - **PBKDF2 at 210,000 iterations is kept** as the spec says. Checked in the Workers runtime: it's supported and takes about 25–30 ms. The Workers Free plan allows 10 ms CPU per request, with room for occasional overruns. Logins are rare (a board PIN is remembered for 90 days), so this should be fine. If logins ever fail with error 1102, switching to Workers Paid ($5/month, already planned in §15) fixes it. Listed in REVIEW.md.
+
+## Phase 1 — Engine + data layer
+- **Engine tests moved to Vitest** by changing one line (`import { test } from 'vitest'`); `node:assert` stays. The engine itself is unchanged.
+- **Data-layer tests run against a real local D1** (Miniflare/workerd), not a mock, so the conditional insert and the race are tested on SQLite as D1 runs it.
+- **Extra indexes only** (`migrations/0002_indexes.sql`): phone lookups, events by ticket, monthly text counts, retention, the daily ticket number. No new columns or tables. They keep polls and joins inside D1's free read budget as tickets build up over months.
+- **One upcoming booking / one active place per phone is enforced inside the same conditional insert**, so it holds under races too.
+- **Join position** (for the ticket's progress bar, "segments = position at join") is stored in the `join` event's data (no new column).
+- **Today's bookings are loaded by booked time**, and open walk-ins by status, so one board poll reads only today's rows.
+- **Learned length for a new booking** is the barber's average at the time of booking, saved as `booked_end` (§9). Slots use `booked_end`, so a barber getting slower later doesn't create clashes.
