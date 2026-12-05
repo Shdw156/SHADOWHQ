@@ -1,0 +1,12 @@
+# Copy to .dev.vars for local development (npm run setup does this for you with random values).
+# NEVER commit .dev.vars. In production these are Wrangler secrets: npx wrangler secret put NAME
+SESSION_SECRET=replace-with-64-random-hex-characters
+# TCF super-admin (/tcf). Make the hash with: npm run hash-password -- 'your password'
+TCF_ADMIN_EMAIL=shadow@example.com
+TCF_ADMIN_PASSWORD_HASH=
+# Texts (Phase 6). Leave empty locally; SMS_PROVIDER=fake logs texts instead.
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_MESSAGING_SERVICE_SID=
+# Concept shops only ever text these numbers (comma-separated, +447...).
+TEST_PHONE_ALLOWLIST=

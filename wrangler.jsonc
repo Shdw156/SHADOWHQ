@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Chairline — only Cloudflare resources named chairline* are used. Never point this at anything else.
+  "name": "chairline",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-08-01",
+  "build": {
+    // Compiles the small page scripts in src/client/ into public/js/ (static assets).
+    "command": "node scripts/build-client.mjs",
+    "watch_dir": ["src/client", "src/queue", "src/lib/format.ts"]
+  },
+  "assets": {
+    // Pages, CSS, JS and fonts are static assets (free and unlimited). Only /api/* and /t/* run Worker code.
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/t/*"],
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "chairline-db",
+      // Replace with the id printed by `npx wrangler d1 create chairline-db` before deploying (see REVIEW.md).
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    // Every 15 minutes: texts check, end-of-day expiry, 30-day number deletion, pairing-code cleanup.
+    "crons": ["*/15 * * * *"]
+  },
+  "vars": {
+    // Public address used in texts and on the TV pairing screen. Change when the domain is decided.
+    "APP_DOMAIN": "localhost:8787",
+    // "fake" logs texts instead of sending them. Set to "twilio" in production (keys go in Wrangler secrets).
+    "SMS_PROVIDER": "fake",
+    "TCF_CONTACT_URL": "mailto:hello@tcfcore.com"
+  },
+  "observability": { "enabled": true }
+}
