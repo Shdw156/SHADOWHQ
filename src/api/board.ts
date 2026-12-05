@@ -8,7 +8,7 @@ import {
 import type { Ticket } from '../queue/engine.ts';
 import {
   getShopBySlug, loadContext, joinChoices, activeServices, minutesFor, nextFor, seatTargetFor, runsInto,
-  walkinQueue, isOpenNow, dateRange
+  walkinQueue, isOpenNow, dateRange, textsDue
 } from '../data/context.ts';
 import type { ShopContext } from '../data/context.ts';
 import { createWalkin, rateClear, rateCount, rateHit, transition, eventStmt } from '../data/writes.ts';
@@ -20,6 +20,7 @@ import { verifyPassword } from '../lib/crypto.ts';
 import { cleanName, clientIp, fail, nowOf, readJson, shopHeader } from './util.ts';
 import type { AppEnv, C } from './util.ts';
 import { afterChange } from './hooks.ts';
+import { blockedToday } from '../sms/texts.ts';
 import { PIN_LOCK_SECONDS, PIN_LOCK_TRIES, clearBoardCookie, issueBoardCookie, staffAllowed } from './auth.ts';
 import { saveBooking } from './guest.ts';
 
@@ -97,6 +98,11 @@ export async function boardView(c: C, shop: ShopRow, now: number) {
     .bind(shop.id, iso(from), iso(to)).all<{ id: string; name: string; service_id: string; barber_pref: string; status: string; booked_at: string; arrived_at: string | null }>();
   const rowById = new Map(ctx.ticketRows.map((r) => [r.id, r]));
   const hold = shop.hold_minutes * MIN;
+  // NO TEXT – ALLOWANCE USED (§8): only looked up while someone with a mobile is still waiting for their text.
+  const blocked = ctx.tickets.some((t) => t.source === 'remote' && t.nearSentAt == null) ? await blockedToday(db, ctx) : new Set<string>();
+  // A wait can drop under 15 minutes without any tap (§7.5): an open board checks on each poll (no extra reads
+  // unless a text is actually due), so near texts go on time between the 15-minute cron runs.
+  if (textsDue(ctx, Number.MAX_SAFE_INTEGER).some((t) => !blocked.has(t.id))) await afterChange(c, shop.id);
 
   const chairs = ctx.barbers
     .filter((b) => b.working || ctx.tickets.some((t) => t.chairBarberId === b.id && (t.status === 'seated' || t.status === 'called')))
@@ -153,6 +159,7 @@ export async function boardView(c: C, shop: ShopRow, now: number) {
       id: t.id, pos: i + 1, no: r.display_no, name: t.name, remote: t.source === 'remote', service: serviceName(ctx, t.serviceId),
       serviceId: t.serviceId, pref: t.barberPref ? barberName(ctx, t.barberPref) : 'First free', prefId: t.barberPref,
       joinedAt: t.joinedAt, status: t.status, late: t.lateUntil != null && t.lateUntil > now, texted: t.nearSentAt != null,
+      noText: t.nearSentAt == null && blocked.has(t.id),
       onTheWay: !!r.on_the_way, holdUntil: t.status === 'called' ? (t.calledAt ?? now) + hold : null,
       chair: t.status === 'called' ? chairOf(ctx, t.chairBarberId) : null
     };
@@ -165,7 +172,7 @@ export async function boardView(c: C, shop: ShopRow, now: number) {
     .map((t) => ({
       id: t.id, at: bookingStart(t), bookedAt: t.bookedAt, name: t.name, barberId: t.barberPref, barber: barberName(ctx, t.barberPref),
       service: serviceName(ctx, t.serviceId), status: t.status, arrived: t.arrivedAt != null,
-      late: t.lateUntil != null, reminded: t.nearSentAt != null,
+      late: t.lateUntil != null, reminded: t.nearSentAt != null, noText: t.nearSentAt == null && blocked.has(t.id),
       overdue: isBookingOverdue(t, now) ? Math.round((now - bookingStart(t)) / MIN) : 0,
       holdUntil: t.status === 'called' ? (t.calledAt ?? now) + hold : null, onTheWay: !!rowById.get(t.id)?.on_the_way
     }));
@@ -198,7 +205,7 @@ export async function boardView(c: C, shop: ShopRow, now: number) {
 }
 
 async function done(c: C, shop: ShopRow, now: number, toast: string | null, extra: Record<string, unknown> = {}) {
-  afterChange(c, shop.id);
+  await afterChange(c, shop.id);
   return c.json({ ok: true, toast, ...extra, view: await boardView(c, shop, nowOf(c) || now) });
 }
 

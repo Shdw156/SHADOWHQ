@@ -7,6 +7,8 @@ import { iso, localDate, monthStart } from '../lib/time.ts';
 import { appUrl, cleanName, clientIp, fail, nowOf, readJson } from './util.ts';
 import type { AppEnv, C } from './util.ts';
 import { clearTcfCookie, issueTcfCookie, tcfAllowed } from './auth.ts';
+import { COUNTED } from '../sms/texts.ts';
+import { afterChange } from './hooks.ts';
 
 export const tcf = new Hono<AppEnv>();
 
@@ -52,6 +54,7 @@ function admin(h: Handler) {
 interface ShopListRow {
   id: string; slug: string; name: string; plan: string; text_allowance: number; text_topup: number; is_concept: number;
   paused: number; created_at: string; timezone: string; owner_email: string | null; screens: number; barbers: number;
+  sender_refused: number;
 }
 
 async function shopList(c: C, now: number) {
@@ -59,14 +62,15 @@ async function shopList(c: C, now: number) {
   const shops = (await db.prepare(`SELECT s.id, s.slug, s.name, s.plan, s.text_allowance, s.text_topup, s.is_concept, s.paused, s.created_at, s.timezone,
       (SELECT email FROM owners o WHERE o.shop_id = s.id LIMIT 1) AS owner_email,
       (SELECT COUNT(*) FROM screens x WHERE x.shop_id = s.id) AS screens,
-      (SELECT COUNT(*) FROM barbers x WHERE x.shop_id = s.id AND x.active = 1) AS barbers
-      FROM shops s ORDER BY s.created_at`).all<ShopListRow>()).results;
+      (SELECT COUNT(*) FROM barbers x WHERE x.shop_id = s.id AND x.active = 1) AS barbers,
+      (SELECT COUNT(*) FROM events e WHERE e.shop_id = s.id AND e.type = 'sms_sender_refused' AND e.created_at >= ?) AS sender_refused
+      FROM shops s ORDER BY s.created_at`).bind(iso(now - 30 * 86_400_000)).all<ShopListRow>()).results;
   const out = [];
   for (const s of shops) {
     const tz = s.timezone || 'Europe/London';
     const today = localDate(now, tz);
     const [used, todayCounts] = await Promise.all([
-      db.prepare(`SELECT COUNT(*) AS n FROM text_log WHERE shop_id = ? AND created_at >= ? AND (status IS NULL OR status NOT IN ('failed','skipped'))`)
+      db.prepare(`SELECT COUNT(*) AS n FROM text_log WHERE shop_id = ? AND created_at >= ? AND ${COUNTED}`)
         .bind(s.id, iso(monthStart(now, tz))).first<{ n: number }>(),
       db.prepare(`SELECT SUM(CASE WHEN booked_at IS NULL THEN 1 ELSE 0 END) AS walkins, SUM(CASE WHEN booked_at IS NOT NULL THEN 1 ELSE 0 END) AS bookings
           FROM tickets WHERE shop_id = ? AND day = ?`).bind(s.id, today).first<{ walkins: number | null; bookings: number | null }>()
@@ -75,7 +79,9 @@ async function shopList(c: C, now: number) {
       id: s.id, slug: s.slug, name: s.name, plan: s.plan, allowance: s.text_allowance, topup: s.text_topup, used: used?.n ?? 0,
       concept: !!s.is_concept, paused: !!s.paused, createdAt: s.created_at, ownerEmail: s.owner_email, screens: s.screens, barbers: s.barbers,
       today: { walkins: todayCounts?.walkins ?? 0, bookings: todayCounts?.bookings ?? 0 },
-      joinUrl: appUrl(c.env, `/s/${s.slug}`)
+      joinUrl: appUrl(c.env, `/s/${s.slug}`),
+      // §8/§15: the shop's own sender name was refused in the last 30 days, so its texts go from TCF's sender.
+      senderRefused: s.sender_refused > 0
     });
   }
   const requests = (await db.prepare(`SELECT e.type, e.created_at, e.data, s.name, s.slug FROM events e JOIN shops s ON s.id = e.shop_id
@@ -150,6 +156,7 @@ tcf.post('/api/tcf/shops/:id', admin(async (c, now) => {
     db.prepare('UPDATE shops SET plan = ?, text_allowance = ?, is_concept = ? WHERE id = ?').bind(plan, allowance, concept ? 1 : 0, id),
     eventStmt(db, id, null, 'plan_changed', { plan, allowance, concept, by: 'tcf' }, now)
   ]);
+  await afterChange(c, id); // a bigger allowance sends any text that was waiting for it
   return c.json({ ok: true, toast: 'Saved.', ...(await shopList(c, now)) });
 }));
 
@@ -163,6 +170,7 @@ tcf.post('/api/tcf/shops/:id/topup', admin(async (c, now) => {
   const r = await db.prepare('UPDATE shops SET text_topup = text_topup + ? WHERE id = ?').bind(texts, id).run();
   if (!(r.meta.changes ?? 0)) return fail(c, 404, 'not_found', 'That shop has gone.');
   await eventStmt(db, id, null, 'topup', { texts, by: 'tcf' }, now).run();
+  await afterChange(c, id); // texts that were due but blocked go out now
   return c.json({ ok: true, toast: `Added ${texts} texts.`, ...(await shopList(c, now)) });
 }));
 

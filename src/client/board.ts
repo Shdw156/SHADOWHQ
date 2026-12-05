@@ -12,11 +12,11 @@ interface Chair {
 }
 interface LineRow {
   id: string; pos: number; no: number; name: string; remote: boolean; service: string; serviceId: string; pref: string; prefId: string | null;
-  joinedAt: number; status: string; late: boolean; texted: boolean; onTheWay: boolean; holdUntil: number | null; chair: number | null;
+  joinedAt: number; status: string; late: boolean; texted: boolean; noText?: boolean; onTheWay: boolean; holdUntil: number | null; chair: number | null;
 }
 interface BookingCard {
   id: string; at: number; name: string; barberId: string; barber: string; service: string; status: string; arrived: boolean;
-  late: boolean; reminded: boolean; overdue: number; holdUntil: number | null; onTheWay: boolean;
+  late: boolean; reminded: boolean; noText?: boolean; overdue: number; holdUntil: number | null; onTheWay: boolean;
 }
 interface View {
   shop: ShopHead & { holdMinutes: number }; now: number; today: string; open: boolean; paused: boolean; waiting: number; lineWait: number;
@@ -103,6 +103,7 @@ function lineChip(r: LineRow): string {
   }
   if (r.late) return '<span class="chip warn">LATE +10</span>';
   if (r.texted) return '<span class="chip warn">TEXTED</span>';
+  if (r.noText) return '<span class="chip danger">NO TEXT – ALLOWANCE USED</span>';
   if (!r.remote) return '<span class="chip ok">IN SHOP</span>';
   return '<span class="chip">AWAY</span>';
 }
@@ -119,6 +120,7 @@ function bookingChip(b: BookingCard): string {
   if (b.late) return '<span class="chip sm warn">LATE +10</span>';
   if (b.at <= serverNow() + 5 * 60_000) return '<span class="chip sm warn">DUE</span>';
   if (b.reminded) return '<span class="chip sm info">REMINDED</span>';
+  if (b.noText) return '<span class="chip sm danger">NO TEXT – ALLOWANCE USED</span>';
   return '<span class="chip sm">BOOKED</span>';
 }
 

@@ -7,7 +7,7 @@
   "scripts": {
     "setup": "node scripts/setup-local.mjs",
     "build": "node scripts/build-client.mjs",
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --test-scheduled",
     "db:migrate": "wrangler d1 migrations apply chairline-db --local",
     "seed": "node --experimental-strip-types scripts/seed.ts",
     "test": "vitest run",

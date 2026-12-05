@@ -4,9 +4,11 @@ SESSION_SECRET=replace-with-64-random-hex-characters
 # TCF super-admin (/tcf). Make the hash with: npm run hash-password -- 'your password'
 TCF_ADMIN_EMAIL=shadow@example.com
 TCF_ADMIN_PASSWORD_HASH=
-# Texts (Phase 6). Leave empty locally; SMS_PROVIDER=fake logs texts instead.
+# Texts. Leave empty locally; SMS_PROVIDER=fake logs texts instead. To try real texts locally, fill these in and
+# run: npx wrangler dev --var SMS_PROVIDER:twilio  (a paid Twilio account: trial accounts can't send from a name).
 TWILIO_ACCOUNT_SID=
 TWILIO_AUTH_TOKEN=
+# Optional: a Messaging Service whose sender pool holds TCF's sender, used only when a shop's name is refused.
 TWILIO_MESSAGING_SERVICE_SID=
 # Concept shops only ever text these numbers (comma-separated, +447...).
 TEST_PHONE_ALLOWLIST=

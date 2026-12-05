@@ -189,7 +189,8 @@ describe('actions', () => {
     const u = await post(`/tickets/${leon}/undo`, {}, SAT_1420 + 3000);
     expect(u.status).toBe(200);
     expect(u.json.view.line[0].name).toBe('Leon');
-    expect((await row('Leon')).status).toBe('waiting');
+    // Back to waiting, and as he's 1st in line again his one text is now due (§7.5), so he moves on to "near".
+    expect((await row('Leon')).status).toBe('near');
   });
 
   test('booking no-show frees the time; Undo is refused if someone has booked it since', async () => {

@@ -96,7 +96,9 @@ All tests should pass (the line engine's 43 tests plus the database, API and sec
 - **Cloudflare Workers** (TypeScript, [Hono](https://hono.dev)) for `/api/*` only. Every page, stylesheet and script is a **static asset** (free and unlimited on Cloudflare).
 - **D1** (SQLite) for data. Tables are in `migrations/`. Every row belongs to a shop.
 - **Cron Trigger** every 15 minutes: texts check, end-of-day expiry, deleting phone numbers after 30 days.
-- **Texts** through `src/sms/` (Twilio first; swappable). Locally, texts are written to the terminal instead of sent.
+- **Texts** through `src/sms/` (Twilio first; swappable). Locally (`SMS_PROVIDER=fake`), texts are written to the terminal instead of sent. Northgate is a concept shop, so it only "texts" numbers on `TEST_PHONE_ALLOWLIST` in `.dev.vars` (e.g. `TEST_PHONE_ALLOWLIST=07700900111`); other numbers show `[text not sent]`.
+- **Run the cron locally** (`npm run dev` starts with `--test-scheduled`):
+  `curl -X POST 'http://localhost:8787/cdn-cgi/local/explorer/api/local/scheduled?worker=chairline' -H 'content-type: application/json' -d '{"cron":"*/15 * * * *"}'`
 - The **line engine** (`src/queue/engine.ts`) does all the maths: wait estimates, bookings and walk-ins fitting around them, free times, who's next. Everything else calls it.
 
 ```

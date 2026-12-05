@@ -14,6 +14,7 @@ import type { AppEnv, C } from './util.ts';
 import { clearOwnerCookie, issueOwnerCookie, ownerSession } from './auth.ts';
 import type { OwnerSession } from './auth.ts';
 import { listScreens } from './tv.ts';
+import { textsUsedThisMonth } from '../sms/texts.ts';
 
 export const owner = new Hono<AppEnv>();
 
@@ -29,11 +30,7 @@ const DUMMY_HASH = 'pbkdf2$210000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAA
 
 // ── Texts used this month (resets on the 1st, UK time) ──────────────────────
 
-export async function textsUsedThisMonth(db: D1Database, shopId: string, now: number, tz: string): Promise<number> {
-  const r = await db.prepare(`SELECT COUNT(*) AS n FROM text_log WHERE shop_id = ? AND created_at >= ?
-      AND (status IS NULL OR status NOT IN ('failed', 'skipped'))`).bind(shopId, iso(monthStart(now, tz))).first<{ n: number }>();
-  return r?.n ?? 0;
-}
+export { textsUsedThisMonth };
 
 // ── Login ────────────────────────────────────────────────────────────────────
 

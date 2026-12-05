@@ -2,7 +2,7 @@
 import { $, api, esc, toast } from './_common.ts';
 
 interface Shop {
-  id: string; slug: string; name: string; plan: string; allowance: number; topup: number; used: number; concept: boolean; paused: boolean;
+  id: string; slug: string; name: string; plan: string; allowance: number; topup: number; used: number; concept: boolean; paused: boolean; senderRefused?: boolean;
   createdAt: string; ownerEmail: string | null; screens: number; barbers: number; today: { walkins: number; bookings: number }; joinUrl: string;
 }
 interface List { now: number; shops: Shop[]; plans: string[]; requests: { kind: string; at: number; shop: string; slug: string }[] }
@@ -91,7 +91,7 @@ function render() {
       ${l.shops.map((s) => {
         const full = s.used >= s.allowance + s.topup;
         return `<div class="tcf-row" data-id="${esc(s.id)}">
-          <span><a href="${esc(s.joinUrl)}" target="_blank" rel="noopener" class="serif" style="font-size:20px;text-decoration:none">${esc(s.name)}</a><br><span class="muted mono" style="font-size:11px">/s/${esc(s.slug)}${s.concept ? ' · CONCEPT' : ''}${s.paused ? ' · PAUSED' : ''}</span></span>
+          <span><a href="${esc(s.joinUrl)}" target="_blank" rel="noopener" class="serif" style="font-size:20px;text-decoration:none">${esc(s.name)}</a><br><span class="muted mono" style="font-size:11px">/s/${esc(s.slug)}${s.concept ? ' · CONCEPT' : ''}${s.paused ? ' · PAUSED' : ''}${s.senderRefused ? ' · <span style="color:var(--danger)" title="Twilio refused the name on texts in the last 30 days. Texts go from TCF. Change the name on texts or register it.">NAME REFUSED</span>' : ''}</span></span>
           <span><select class="q" data-plan>${l.plans.map((p) => `<option value="${esc(p)}"${p === s.plan ? ' selected' : ''}>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</option>`).join('')}</select></span>
           <span${full ? ' style="color:var(--danger)"' : ''}>${s.used} of <input class="q mono" data-allow type="number" min="0" value="${s.allowance}" style="width:64px;text-align:left" aria-label="Monthly allowance">${s.topup ? ` <span class="muted">+${s.topup}</span>` : ''}</span>
           <span class="muted">${s.today.walkins} in line · ${s.today.bookings} booked</span>

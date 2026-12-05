@@ -1,7 +1,7 @@
 // Guest API: join the line, the ticket, book a time, the booking page (BUILD_SPEC §3, §10).
 import { Hono } from 'hono';
 import {
-  applyLate, canJoin, normaliseUkMobile, nearTextBody, bookingReminderBody, LATE_MINUTES
+  applyLate, canJoin, normaliseUkMobile, LATE_MINUTES
 } from '../queue/engine.ts';
 import {
   getShopBySlug, loadContext, estimatesById, joinChoices, activeServices, nextOpening, slotsFor,
@@ -18,6 +18,7 @@ import {
 } from './util.ts';
 import type { AppEnv, C } from './util.ts';
 import { afterChange } from './hooks.ts';
+import { nearTextFor, reminderTextFor } from '../sms/texts.ts';
 
 const MIN = 60_000;
 export const guest = new Hono<AppEnv>();
@@ -130,7 +131,7 @@ guest.post('/api/s/:shop/tickets', async (c) => {
     return fail(c, 409, can.reason, closedMessage(ctx, can.reason, opensAt));
   }
   setAppCookie(c, 'cl_t_' + shop.slug, res.ticket.token, 16 * 3600);
-  if (res.created) afterChange(c, shop.id);
+  if (res.created) await afterChange(c, shop.id);
   return c.json({ token: res.ticket.token, url: `/s/${shop.slug}/t/${res.ticket.token}`, existing: !res.created });
 });
 
@@ -161,8 +162,7 @@ async function ticketView(c: C, t: TicketRow, shop: ShopRow, now: number) {
   const est = live ? estimatesById(ctx).get(t.id) : undefined;
   const startPos = (await joinPosition(c.env.DB, t)) ?? est?.position ?? 1;
   const position = est?.position ?? 0;
-  const link = `${c.env.APP_DOMAIN}/t/${t.shortcode}`;
-  const nearText = t.near_sent_at ? nearTextBody({ name: t.name, shop: shop.short_name || shop.name, holdMinutes: shop.hold_minutes, link }) : null;
+  const nearText = t.near_sent_at ? nearTextFor(c.env, shop, t) : null;
   return {
     shop: { ...shopHeader(shop), reviewUrl: shop.review_url || null },
     now,
@@ -204,7 +204,7 @@ guest.post('/api/t/:token/late', async (c) => {
   if (t.late_until == null && ['waiting', 'near'].includes(t.status)) {
     const late = applyLate({ id: t.id, name: t.name, source: t.source, serviceId: t.service_id, barberPref: t.barber_pref, status: t.status, joinedAt: 0, lateUntil: null }, now);
     await transition(c.env.DB, shop.id, t.id, ['waiting', 'near'], { late_until: iso(late.lateUntil as number) }, { type: 'late', data: { minutes: LATE_MINUTES }, now });
-    afterChange(c, shop.id);
+    await afterChange(c, shop.id);
   }
   const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
   return c.json(await ticketView(c, fresh as TicketRow, shop, now));
@@ -216,7 +216,7 @@ guest.post('/api/t/:token/leave', async (c) => {
   if (!found || found.t.booked_at) return fail(c, 404, 'not_found', 'We can\'t find that ticket.');
   const { t, shop } = found;
   if (await transition(c.env.DB, shop.id, t.id, ['waiting', 'near', 'called'], { status: 'left', closed_at: iso(now) }, { type: 'leave', data: { from: t.status }, now })) {
-    afterChange(c, shop.id);
+    await afterChange(c, shop.id);
   }
   const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
   return c.json(await ticketView(c, fresh as TicketRow, shop, now));
@@ -350,7 +350,7 @@ export async function saveBooking(
     const near = again.slice().sort((x, y) => Math.abs(x - b.startAt) - Math.abs(y - b.startAt)).slice(0, 6).sort((x, y) => x - y);
     return fail(c, 409, 'slot_gone', "That time's just gone. Here are the nearest free times.", { slots: near });
   }
-  afterChange(c, shop.id);
+  await afterChange(c, shop.id);
   return c.json({ token: res.ticket.token, url: `/s/${shop.slug}/b/${res.ticket.token}`, id: res.ticket.id });
 }
 
@@ -369,10 +369,7 @@ async function bookingView(c: C, t: TicketRow, shop: ShopRow, now: number) {
   const ctx = await loadContext(c.env.DB, shop, now);
   const at = fromIso(t.booked_at) as number;
   const date = localDate(at, ctx.tz);
-  const link = `${c.env.APP_DOMAIN}/t/${t.shortcode}`;
-  const reminder = t.near_sent_at
-    ? bookingReminderBody({ name: t.name, shop: shop.short_name || shop.name, time: hmLower(at, ctx.tz), barber: barberName(ctx, t.barber_pref), link })
-    : null;
+  const reminder = t.near_sent_at ? reminderTextFor(c.env, shop, t, at, barberName(ctx, t.barber_pref), ctx.tz) : null;
   const behind = t.status === 'booked' && date === ctx.today ? bookingDelayMinutes(ctx, t.id) : 0;
   return {
     shop: { ...shopHeader(shop), reviewUrl: shop.review_url || null },
@@ -424,7 +421,7 @@ guest.post('/api/b/:token/late', async (c) => {
   if (t.late_until == null && t.status === 'booked') {
     const late = applyLate({ id: t.id, name: t.name, source: t.source, serviceId: t.service_id, barberPref: t.barber_pref, status: 'booked', joinedAt: 0, bookedAt: at, lateUntil: null }, now);
     await transition(c.env.DB, shop.id, t.id, ['booked'], { late_until: iso(late.lateUntil as number) }, { type: 'late', now });
-    afterChange(c, shop.id);
+    await afterChange(c, shop.id);
   }
   const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
   return c.json(await bookingView(c, fresh as TicketRow, shop, now));
@@ -450,7 +447,7 @@ guest.post('/api/b/:token/cancel', async (c) => {
   if (!found) return fail(c, 404, 'not_found', 'We can\'t find that booking.');
   const { t, shop } = found;
   if (await transition(c.env.DB, shop.id, t.id, ['booked', 'called'], { status: 'cancelled', closed_at: iso(now) }, { type: 'cancel', data: { by: 'guest', from: t.status }, now })) {
-    afterChange(c, shop.id);
+    await afterChange(c, shop.id);
   }
   const fresh = await c.env.DB.prepare('SELECT * FROM tickets WHERE id = ?').bind(t.id).first<TicketRow>();
   return c.json(await bookingView(c, fresh as TicketRow, shop, now));
