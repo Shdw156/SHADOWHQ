@@ -256,12 +256,13 @@ tv.delete('/api/s/:shop/board/screens/:id', staff(async (c, shop, now) => {
   const db = c.env.DB;
   const id = c.req.param('id') ?? '';
   const res = await db.batch([
+    // pair_codes has no shop column: only this shop's own screen's code may go.
+    db.prepare('DELETE FROM pair_codes WHERE screen_id = ? AND EXISTS (SELECT 1 FROM screens WHERE id = ? AND shop_id = ?)').bind(id, id, shop.id),
     db.prepare('DELETE FROM screens WHERE id = ? AND shop_id = ? RETURNING name').bind(id, shop.id),
     db.prepare('INSERT INTO events (id, shop_id, ticket_id, type, data, created_at) SELECT ?, ?, NULL, ?, ?, ? WHERE changes() = 1')
-      .bind(newId('evt'), shop.id, 'screen_removed', JSON.stringify({ screen: id }), iso(now)),
-    db.prepare('DELETE FROM pair_codes WHERE screen_id = ?').bind(id)
+      .bind(newId('evt'), shop.id, 'screen_removed', JSON.stringify({ screen: id }), iso(now))
   ]);
-  const gone = (res[0].results as { name: string }[])[0];
+  const gone = (res[1].results as { name: string }[])[0];
   if (!gone) return fail(c, 404, 'not_found', 'That screen has already gone.');
   return c.json({ ok: true, toast: `${gone.name} removed. It shows a new code now.`, screens: await listScreens(db, shop.id) });
 }));

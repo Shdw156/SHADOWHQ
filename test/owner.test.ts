@@ -118,6 +118,8 @@ describe('Settings', () => {
   });
 
   test('hours: closing Saturday closes the join page; a holiday closure too', async () => {
+    // Today's bookings go first: closing a day that has bookings is refused (tested below).
+    await t.db.prepare("UPDATE tickets SET status = 'cancelled' WHERE shop_id = 'shop_northgate' AND booked_at IS NOT NULL").run();
     const p = payload(await settings());
     p.hours = p.hours.map((h: any) => (h.weekday === 6 ? { weekday: 6, opens: null, closes: null } : h));
     expect((await save(p)).status).toBe(200);
@@ -161,7 +163,11 @@ describe('Settings', () => {
   test('barbers: services they do and takes-bookings change the join page and the booking page', async () => {
     const p = payload(await settings());
     const reece = p.barbers.find((b: any) => b.name === 'Reece');
-    reece.services = ['svc_cut']; // no fades, no beards
+    reece.services = ['svc_cut']; // no fades: but Kwame has a fade booked with Reece today, so that's refused
+    const stranded = await save(p);
+    expect(stranded.status).toBe(400);
+    expect(stranded.json.message).toBe('Reece has a booking at 3:45 on Sat 5 December that this change would leave stranded. Cancel it on the board first, or undo the change.');
+    reece.services = ['svc_cut', 'svc_fade']; // no beards
     const dan = p.barbers.find((b: any) => b.name === 'Dan');
     dan.takesBookings = true;
     const kofi = p.barbers.find((b: any) => b.name === 'Kofi');
@@ -173,13 +179,45 @@ describe('Settings', () => {
     kofi.takesBookings = true;
     expect((await save(p)).status).toBe(200);
     const pub = (await call('GET', '/api/s/northgate/public', { cookie: null })).json;
-    expect(pub.barbers.find((b: any) => b.name === 'Reece').services).toEqual(['svc_cut']);
-    expect(pub.estimates.svc_fade.map((e: any) => e.pref)).not.toContain('brb_reece');
+    expect(pub.barbers.find((b: any) => b.name === 'Reece').services).toEqual(['svc_cut', 'svc_fade']);
+    expect(pub.estimates.svc_beard.map((e: any) => e.pref)).not.toContain('brb_reece');
     // Ticking every service again stores "all services" (NULL).
     const p2 = payload(await settings());
     p2.barbers.find((b: any) => b.name === 'Reece').services = ['svc_fade', 'svc_cut', 'svc_beard'];
     await save(p2);
     expect((await settings()).barbers.find((b: any) => b.name === 'Reece').services).toBeNull();
+  });
+
+  test('closing a day, or changing a barber\'s days or services, is refused while it would strand a booking', async () => {
+    const base = payload(await settings());
+    const clone = () => JSON.parse(JSON.stringify(base));
+    // Today (Sat 5 Dec) as a closed day: four bookings would be stranded.
+    const closed = clone();
+    closed.closures = [...closed.closures, '2026-12-05'];
+    let r = await save(closed);
+    expect(r.status).toBe(400);
+    expect(r.json).toMatchObject({ field: 'closures', message: "4 bookings fall on days or services this change removes (the first is Dan's at 3:00 on Sat 5 December). Cancel them on the board first, or undo the change." });
+    // Saturdays closed.
+    const hours = clone();
+    hours.hours = hours.hours.map((h: any) => h.weekday === 6 ? { ...h, opens: null, closes: null } : h);
+    r = await save(hours);
+    expect(r.json.field).toBe('hours');
+    // Kofi no longer works Saturdays (Ellis 3:15 and Nia 4:30 are booked with him).
+    const days = clone();
+    days.barbers.find((b: any) => b.name === 'Kofi').workingDays = '1111100';
+    r = await save(days);
+    expect(r.json).toMatchObject({ field: 'barbers', message: "2 bookings fall on days or services this change removes (the first is Kofi's at 3:15 on Sat 5 December). Cancel them on the board first, or undo the change." });
+    // Beard trims switched off: Nia's beard trim with Kofi.
+    const svc = clone();
+    svc.services.find((s: any) => s.id === 'svc_beard').active = false;
+    r = await save(svc);
+    expect(r.json).toMatchObject({ field: 'services', message: 'Kofi has a booking at 4:30 on Sat 5 December that this change would leave stranded. Cancel it on the board first, or undo the change.' });
+    // Nothing was saved.
+    expect((await settings()).closures).toEqual(base.closures);
+    // Next Saturday has no bookings, so closing it is fine.
+    const later = clone();
+    later.closures = [...later.closures, '2026-12-12'];
+    expect((await save(later)).status).toBe(200);
   });
 
   test('add a barber and a service; reset a learned average', async () => {

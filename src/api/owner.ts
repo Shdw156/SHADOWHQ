@@ -7,7 +7,7 @@ import type { BarberRow, ServiceRow, ShopRow } from '../data/rows.ts';
 import { barberServices, worksOnWeekday } from '../data/rows.ts';
 import { eventStmt, rateClear, rateCount, rateHit } from '../data/writes.ts';
 import { fromB64url, hashPassword, newId, randomToken, verifyPassword } from '../lib/crypto.ts';
-import { accentPair, isHexColour } from '../lib/format.ts';
+import { accentPair, dayLong, dayMid, hm, isHexColour } from '../lib/format.ts';
 import { addDays, fromIso, isDateStr, isHHMM, iso, localDate, monthStart, weekdayOf } from '../lib/time.ts';
 import { appUrl, cleanName, clientIp, fail, nowOf, readJson } from './util.ts';
 import type { AppEnv, C } from './util.ts';
@@ -235,6 +235,32 @@ owner.post('/api/owner/settings', signedIn(async (c, shop, me, now) => {
       if (n > 0) {
         throw new Invalid(`${x.name} has ${n} booking${n === 1 ? '' : 's'} coming up. Cancel ${n === 1 ? 'it' : 'them'} on the board first, or keep ${x.name} taking bookings.`, 'barbers');
       }
+    }
+    // Nor must closing a day, changing a barber's days or services: the board couldn't call or seat those guests.
+    const upcoming = (await db.prepare(`SELECT name, barber_pref, service_id, booked_at FROM tickets WHERE shop_id = ? AND booked_at IS NOT NULL
+        AND status IN ('booked','called') AND booked_at >= ? ORDER BY booked_at`).bind(shop.id, iso(now - 60 * 60_000))
+      .all<{ name: string; barber_pref: string | null; service_id: string; booked_at: string }>()).results;
+    const stranded = upcoming.flatMap((t) => {
+      const x = barbers.find((y) => y.id === t.barber_pref);
+      if (!x) return [];
+      const at = fromIso(t.booked_at) as number;
+      const date = localDate(at, tz);
+      const wd = weekdayOf(date);
+      const why = closures.includes(date) ? 'field:closures'
+        : !hours.get(wd)?.opens ? 'field:hours'
+        : !worksOnWeekday(x.days, wd) ? 'field:barbers'
+        : !activeSvc.includes(t.service_id) ? 'field:services'
+        : x.services && !x.services.includes(t.service_id) ? 'field:barbers'
+        : null;
+      return why ? [{ barber: x.name, at, date, field: why.slice(6) }] : [];
+    });
+    if (stranded.length) {
+      const f = stranded[0];
+      const when = `${hm(f.at, tz)} on ${dayMid(f.date)} ${dayLong(f.date).split(' ').at(-1)}`;
+      throw new Invalid(stranded.length === 1
+        ? `${f.barber} has a booking at ${when} that this change would leave stranded. Cancel it on the board first, or undo the change.`
+        : `${stranded.length} bookings fall on days or services this change removes (the first is ${f.barber}'s at ${when}). Cancel them on the board first, or undo the change.`,
+      f.field);
     }
 
     const stmts: D1PreparedStatement[] = [

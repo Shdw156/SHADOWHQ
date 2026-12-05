@@ -335,6 +335,11 @@ describe('security headers and inputs (§11)', () => {
     }
     const cross = await call('POST', '/api/owner/login', { body: TEST_OWNER, headers: { origin: 'https://evil.example' } });
     expect(cross.status).toBe(403);
+    // "Origin: null" (sandboxed pages) and junk are refused cleanly, not a 500.
+    for (const origin of ['null', 'not a url']) {
+      const odd = await call('POST', '/api/owner/login', { body: TEST_OWNER, headers: { origin } });
+      expect(odd.status, origin).toBe(403);
+    }
     const big = await call('POST', '/api/s/northgate/tickets', { headers: { 'content-length': '5000000' }, body: {} });
     expect(big.status).toBe(413);
     // Errors never leak details.

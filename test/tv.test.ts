@@ -277,8 +277,12 @@ describe('The paired screen', () => {
     expect(v.shop.slug).toBe('northgate');
     const list = (await call('GET', S, { cookie: staffCookie })).json.screens;
     const other = await call('POST', '/api/s/eastside/board/login', { body: { pin: TEST_PIN }, ip: '10.8.8.9' });
+    await t.db.prepare("INSERT INTO pair_codes (code, nonce_hash, created_at, expires_at, screen_id) VALUES ('ZZZZZZ', 'x', '2026-12-05T14:00:00.000Z', '2099-01-01T00:00:00.000Z', ?)")
+      .bind(list[0].id).run();
     const del = await call('DELETE', `/api/s/eastside/board/screens/${list[0].id}`, { cookie: cookieOf(other) });
     expect(del.status).toBe(404);
+    // Its pairing code is untouched too (pair_codes has no shop column, so the delete checks the screen's shop).
+    expect(await t.db.prepare("SELECT screen_id FROM pair_codes WHERE code = 'ZZZZZZ'").first()).toEqual({ screen_id: list[0].id });
     expect((await call('GET', '/api/s/eastside/board/screens', { cookie: cookieOf(other) })).json.screens).toEqual([]);
     expect((await call('GET', '/api/tv', { auth: s.token })).status).toBe(200);
   });

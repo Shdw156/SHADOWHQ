@@ -207,6 +207,57 @@ describe('actions', () => {
     expect((await row('Theo')).status).toBe('no_show');
   });
 
+  test('Undo of a called guest: back to their chair if it is still free', async () => {
+    const amir = await id('Amir');
+    await post(`/tickets/${amir}/call`, { barberId: 'brb_dan' });
+    await post(`/tickets/${amir}/no-show`, {}, SAT_1420 + MIN);
+    const u = await post(`/tickets/${amir}/undo`, {}, SAT_1420 + 2 * MIN);
+    expect(u.status).toBe(200);
+    expect(await row('Amir')).toMatchObject({ status: 'called', chair_barber_id: 'brb_dan', closed_at: null });
+  });
+
+  test('Undo of a called guest whose chair has gone to someone else: back to the line, never two on one chair', async () => {
+    const amir = await id('Amir');
+    await post(`/tickets/${amir}/call`, { barberId: 'brb_dan' });
+    await post(`/tickets/${amir}/no-show`, {}, SAT_1420 + MIN);
+    const c2 = await post(`/tickets/${await id('Jordan')}/call`, { barberId: 'brb_dan' }, SAT_1420 + 2 * MIN);
+    expect(c2.status).toBe(200);
+    const u = await post(`/tickets/${amir}/undo`, {}, SAT_1420 + 3 * MIN);
+    expect(u.status).toBe(200);
+    expect(u.json.toast).toBe('Amir is back.');
+    expect(await row('Amir')).toMatchObject({ status: 'waiting', chair_barber_id: null, called_at: null, closed_at: null });
+    expect(await row('Jordan')).toMatchObject({ status: 'called', chair_barber_id: 'brb_dan' });
+    const n = await t.db.prepare("SELECT COUNT(*) AS n FROM tickets WHERE chair_barber_id = 'brb_dan' AND status IN ('seated','called')").first<{ n: number }>();
+    expect(n?.n).toBe(1);
+    const names = u.json.view.line.map((r: any) => r.name);
+    expect(names.indexOf('Amir')).toBeGreaterThan(-1);
+    expect(names.indexOf('Amir')).toBeLessThan(names.indexOf('Sam')); // keeps his old place, ahead of later joiners
+  });
+
+  test('Undo is refused if the same number has joined again since', async () => {
+    const sam = await id('Sam');
+    await post(`/tickets/${sam}/no-show`);
+    const j = await call('POST', '/api/s/northgate/tickets', { body: { name: 'Sam', phone: '07700900113', serviceId: 'svc_beard', barberPref: 'brb_dan' }, cookie: null });
+    expect(j.status).toBe(200);
+    expect(j.json.existing).toBe(false);
+    const u = await post(`/tickets/${sam}/undo`);
+    expect(u.status).toBe(409);
+    expect(u.json.message).toBe('Sam has joined again since.');
+    expect((await row('Sam')).status).toBe('no_show');
+  });
+
+  test('Undo of a booking is refused if the same number has booked again since', async () => {
+    const theo = await id('Theo');
+    await post(`/tickets/${theo}/no-show`);
+    const b = await call('POST', '/api/s/northgate/bookings', {
+      body: { barberId: 'brb_kofi', serviceId: 'svc_cut', date: '2026-12-05', startAt: at(16, 0), name: 'Theo', phone: '07700900101' }, cookie: null
+    });
+    expect(b.status).toBe(200);
+    const u = await post(`/tickets/${theo}/undo`);
+    expect(u.status).toBe(409);
+    expect(u.json.message).toBe('Theo has booked again since.');
+  });
+
   test('arrived, then seat a booking', async () => {
     const ellis = await id('Ellis');
     const a = await post(`/tickets/${ellis}/arrived`);
@@ -242,6 +293,13 @@ describe('actions', () => {
     const named = await post('/walkins', { name: 'Kai', serviceId: 'svc_beard', barberPref: 'brb_kofi' });
     expect(named.json.toast).toBe('Kai added at No. 07.');
     expect((await row('Kai')).phone).toBeNull();
+  });
+
+  test('the Add booking day picker shows a holiday closure as closed', async () => {
+    await t.db.prepare("INSERT INTO closures (shop_id, date) VALUES ('shop_northgate', '2026-12-08')").run();
+    const v = await view();
+    expect(v.bookDays.find((d: any) => d.date === '2026-12-08').open).toBe(false);
+    expect(v.bookDays.find((d: any) => d.date === '2026-12-09').open).toBe(true);
   });
 
   test('add booking from the board: mobile optional, same free times', async () => {
@@ -313,6 +371,17 @@ describe('two devices at once', () => {
     ]);
     expect([a.status, b.status].sort()).toEqual([200, 409]);
     const n = await t.db.prepare("SELECT COUNT(*) AS n FROM tickets WHERE chair_barber_id = 'brb_reece' AND status = 'seated'").first<{ n: number }>();
+    expect(n?.n).toBe(1);
+  });
+
+  test('a Call and a Seat into the same chair at once: only one gets it', async () => {
+    const other = await login('10.9.9.13');
+    const [a, b] = await Promise.all([
+      call('POST', `${B}/tickets/${await id('Amir')}/call`, { body: { barberId: 'brb_dan', force: true } }),
+      call('POST', `${B}/tickets/${await id('Sam')}/seat`, { body: { barberId: 'brb_dan', force: true }, cookie: other })
+    ]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const n = await t.db.prepare("SELECT COUNT(*) AS n FROM tickets WHERE chair_barber_id = 'brb_dan' AND status IN ('seated','called')").first<{ n: number }>();
     expect(n?.n).toBe(1);
   });
 

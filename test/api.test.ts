@@ -91,6 +91,16 @@ describe('join the line (§3.1)', () => {
     expect(row).toEqual({ phone: '+447700900123', source: 'remote', added_by: 'guest' });
   });
 
+  test('getting your place back again and again never hits the number\'s daily join limit (3 a day)', async () => {
+    const r = await join('Jordan', '07700 900 124');
+    for (let i = 0; i < 4; i++) {
+      await t.db.prepare('DELETE FROM rate_limits WHERE key LIKE ?').bind('join:ip:%').run(); // a different connection each time
+      const again = await join('Jordan', '07700 900 124');
+      expect(again.status, `try ${i + 2}`).toBe(200);
+      expect(again.json.token).toBe(r.json.token);
+    }
+  });
+
   test('names are cleaned: HTML and links are stripped', async () => {
     const r = await join('<script>x</script>Ty www.spam.com', '07700900124');
     const row = await t.db.prepare('SELECT name FROM tickets WHERE token = ?').bind(r.json.token).first<{ name: string }>();

@@ -118,3 +118,14 @@ Choices made where the spec was silent or a check changed the plan. Newest phase
 - **Kept to match the design**: the fine-print grey (`#6E6B65`, 3.7:1 contrast) and the 10.5–11px labels. Lighthouse flags both, but every score is still at least 94. Listed in REVIEW.md for Shadow to decide.
 - **No shop-wide PIN cap**: board PIN lockout stays per connection as §11 says. A shop-wide cap would let a stranger lock the staff out.
 - **Signed cookies must be byte-exact**: a signature is accepted only in its one canonical base64url spelling. Before this, changing the signature's last character between letters that differ only in base64's spare bits gave the same signature bytes. That's not a forgery, but it made a board test fail about 1 run in 20. Every one-character change to a cookie's signature is now refused (tested).
+
+## Pre-launch review (after Phase 7)
+A Claude code review of the whole build (`cf07fa0..HEAD`) found 3 important bugs and 4 small ones. All are fixed, with tests. The engine (`src/queue/`) was not changed.
+- **Undo of a no-show never puts two guests on one chair.** A guest who had been called goes back to their chair only if nobody else has been seated in it or called to it since. Otherwise they go back to the line in their old place (`waiting`, or `near` if they'd had their text; a booking goes back to `booked`), and the barber calls them again. Undo is also refused if the same number has joined the line again or booked again since ("{name} has joined again since."), so one number still holds one place and one upcoming booking.
+- **Seat's database check now matches Call's**: no other guest seated in, *or called to*, the chair. Before, a Call and a Seat on two devices at the same moment could both win.
+- **Owner settings can't strand a booking.** Saving is refused if an upcoming booking would land on a new closed day, a day the shop no longer opens, a day its barber no longer works, or a service the barber no longer does (or that's switched off). The message names the first booking: "Kofi has a booking at 3:15 on Sat 5 December that this change would leave stranded. Cancel it on the board first, or undo the change." Cutting opening hours shorter isn't checked: the board can still call and seat those guests.
+- **Getting your place back** (re-entering your number) no longer counts towards the number's 3-joins-a-day limit. The per-connection limit (5 per 10 minutes) still applies first, so numbers can't be tried in bulk.
+- **`Origin: null`** (and any Origin that isn't a URL) gets a clean 403 instead of a 500.
+- **The board's Add booking day picker** shows holiday closures as closed, like the guest Book page. The closures are read in the same database round trip as the day's bookings.
+- **Removing a screen** only deletes the pairing code of this shop's own screen (`pair_codes` has no shop column, so the delete checks the screen's shop).
+

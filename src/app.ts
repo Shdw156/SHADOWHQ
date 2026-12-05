@@ -29,8 +29,8 @@ export function createApp() {
         return c.json({ error: 'too_large', message: 'That is too big to send.' }, 413);
       }
       const origin = c.req.header('origin');
-      if (origin && new URL(origin).host !== new URL(c.req.url).host) {
-        return c.json({ error: 'forbidden', message: 'Not allowed.' }, 403);
+      if (origin && hostOf(origin) !== new URL(c.req.url).host) {
+        return c.json({ error: 'forbidden', message: 'Not allowed.' }, 403); // includes "Origin: null" and junk
       }
     }
     await next();
@@ -56,4 +56,9 @@ export function createApp() {
     return c.json({ error: 'server', message: 'Something went wrong. Please try again.' }, 500);
   });
   return app;
+}
+
+/** The host of an Origin header, or null when it isn't a URL (e.g. "null" from a sandboxed page). */
+function hostOf(origin: string): string | null {
+  try { return new URL(origin).host; } catch { return null; }
 }

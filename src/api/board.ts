@@ -93,9 +93,15 @@ export async function boardView(c: C, shop: ShopRow, now: number) {
   const db = c.env.DB;
   const ctx = await loadContext(db, shop, now);
   const [from, to] = dateRange(ctx.today, ctx.tz);
-  const dayR = await db.prepare(`SELECT id, name, service_id, barber_pref, status, booked_at, arrived_at FROM tickets
-      WHERE shop_id = ? AND booked_at IS NOT NULL AND booked_at >= ? AND booked_at < ? ORDER BY booked_at`)
-    .bind(shop.id, iso(from), iso(to)).all<{ id: string; name: string; service_id: string; barber_pref: string; status: string; booked_at: string; arrived_at: string | null }>();
+  const ahead = Math.max(1, Math.min(60, shop.book_days_ahead || 14));
+  // Today's bookings, and closed days (holidays) for the Add booking day picker, in one round trip.
+  const [dayQ, closedQ] = await db.batch([
+    db.prepare(`SELECT id, name, service_id, barber_pref, status, booked_at, arrived_at FROM tickets
+      WHERE shop_id = ? AND booked_at IS NOT NULL AND booked_at >= ? AND booked_at < ? ORDER BY booked_at`).bind(shop.id, iso(from), iso(to)),
+    db.prepare('SELECT date FROM closures WHERE shop_id = ? AND date >= ? AND date <= ?').bind(shop.id, ctx.today, addDays(ctx.today, ahead - 1))
+  ]);
+  const dayR = dayQ as D1Result<{ id: string; name: string; service_id: string; barber_pref: string; status: string; booked_at: string; arrived_at: string | null }>;
+  const closedDays = new Set((closedQ.results as { date: string }[]).map((r) => r.date));
   const rowById = new Map(ctx.ticketRows.map((r) => [r.id, r]));
   const hold = shop.hold_minutes * MIN;
   // NO TEXT – ALLOWANCE USED (§8): only looked up while someone with a mobile is still waiting for their text.
@@ -180,7 +186,6 @@ export async function boardView(c: C, shop: ShopRow, now: number) {
 
   const services = activeServices(ctx);
   const first = services[0] ? joinChoices(ctx, services[0].id) : [];
-  const ahead = Math.max(1, Math.min(60, shop.book_days_ahead || 14));
   return {
     shop: { ...shopHeader(shop), holdMinutes: shop.hold_minutes },
     now, today: ctx.today, open: isOpenNow(ctx), paused: !!shop.paused,
@@ -199,7 +204,7 @@ export async function boardView(c: C, shop: ShopRow, now: number) {
     bookDays: Array.from({ length: ahead }, (_, i) => {
       const date = addDays(ctx.today, i);
       const h = ctx.hours.find((x) => x.weekday === weekdayOf(date));
-      return { date, label: i === 0 ? 'TODAY' : dayShort(date), num: Number(date.slice(8)), mid: dayMid(date), long: dayLong(date), open: !!h?.opens && !!h?.closes };
+      return { date, label: i === 0 ? 'TODAY' : dayShort(date), num: Number(date.slice(8)), mid: dayMid(date), long: dayLong(date), open: !closedDays.has(date) && !!h?.opens && !!h?.closes };
     })
   };
 }
@@ -223,7 +228,8 @@ board.get('/api/s/:shop/board', staff(async (c, shop, now) => c.json(await board
 // ── Line and bookings ────────────────────────────────────────────────────────
 
 const WALKIN_OPEN = ['waiting', 'near'];
-const CHAIR_FREE = `NOT EXISTS (SELECT 1 FROM tickets x WHERE x.shop_id = ? AND x.chair_barber_id = ? AND x.status = 'seated' AND x.id <> ?)`;
+/** No other guest seated in, or called to, this chair (the same rule for Call, Seat and Undo). */
+const CHAIR_FREE = `NOT EXISTS (SELECT 1 FROM tickets x WHERE x.shop_id = ? AND x.chair_barber_id = ? AND x.status IN ('seated','called') AND x.id <> ?)`;
 
 board.post('/api/s/:shop/board/tickets/:id/call', staff(async (c, shop, now) => {
   const body = await readJson(c);
@@ -249,7 +255,7 @@ board.post('/api/s/:shop/board/tickets/:id/call', staff(async (c, shop, now) => 
   const ok = await transition(c.env.DB, shop.id, row.id, from,
     { status: 'called', called_at: iso(now), chair_barber_id: barberId, on_the_way: 0 },
     { type: 'call', data: { from: row.status, chair: barber.chair, forced: !!body.force }, now },
-    { sql: `NOT EXISTS (SELECT 1 FROM tickets x WHERE x.shop_id = ? AND x.chair_barber_id = ? AND x.status IN ('seated','called') AND x.id <> ?)`, args: [shop.id, barberId, row.id] });
+    { sql: CHAIR_FREE, args: [shop.id, barberId, row.id] });
   if (!ok) return conflict(c, shop, now);
   return done(c, shop, now, `Called ${row.name} to chair ${barber.chair}.`);
 }));
@@ -320,15 +326,42 @@ board.post('/api/s/:shop/board/tickets/:id/undo', staff(async (c, shop, now) => 
   let prev = '';
   try { prev = String(JSON.parse(ev.data).from ?? ''); } catch { /* bad data */ }
   if (!['waiting', 'near', 'called', 'booked'].includes(prev)) return conflict(c, shop, now);
+  const isBooking = row.booked_at != null;
+  // The same phone may have joined or booked again since: one place (and one upcoming booking) per number.
+  const samePhone = `y.phone = ? AND y.id <> ? AND ${isBooking
+    ? `y.booked_at IS NOT NULL AND y.status IN ('booked','called')`
+    : `y.booked_at IS NULL AND y.status IN ('waiting','near','called','seated')`}`;
+  const phoneArgs: (string | number | null)[] = [shop.id, row.phone, row.id];
+  const phoneGuard = row.phone ? { sql: `NOT EXISTS (SELECT 1 FROM tickets y WHERE y.shop_id = ? AND ${samePhone})`, args: phoneArgs } : null;
+  if (row.phone && await c.env.DB.prepare(`SELECT 1 FROM tickets y WHERE y.shop_id = ? AND ${samePhone} LIMIT 1`).bind(...phoneArgs).first()) {
+    return fail(c, 409, 'conflict', isBooking ? `${row.name} has booked again since.` : `${row.name} has joined again since.`);
+  }
   // A booking's time may have been taken again in the meantime: never double-book.
-  const guard = row.booked_at ? {
+  const slotGuard = isBooking ? {
     sql: `NOT EXISTS (SELECT 1 FROM tickets x WHERE x.shop_id = ? AND x.barber_pref = ? AND x.booked_at IS NOT NULL AND x.id <> ?
       AND x.status IN ('booked','called','seated') AND x.booked_at < ? AND COALESCE(x.booked_end, x.booked_at) > ?)`,
-    args: [shop.id, row.barber_pref, row.id, row.booked_end ?? row.booked_at, row.booked_at]
-  } : undefined;
-  const ok = await transition(c.env.DB, shop.id, row.id, ['no_show'], { status: prev, closed_at: null },
-    { type: 'undo', data: { to: prev }, now }, guard);
-  if (!ok) return conflict(c, shop, now, row.booked_at ? 'That time has been booked again.' : CONFLICT);
+    args: [shop.id, row.barber_pref, row.id, row.booked_end ?? row.booked_at, row.booked_at] as (string | number | null)[]
+  } : null;
+  const guardOf = (...gs: ({ sql: string; args: (string | number | null)[] } | null)[]) => {
+    const list = gs.filter((g): g is { sql: string; args: (string | number | null)[] } => g != null);
+    return list.length ? { sql: list.map((g) => g.sql).join(' AND '), args: list.flatMap((g) => g.args) } : undefined;
+  };
+  const undoEvent = (to: string) => ({ type: 'undo', data: { to }, now });
+  let ok = false;
+  let to = prev;
+  if (prev === 'called' && row.chair_barber_id) {
+    // Back to their chair only if nobody else has been seated in it or called to it since.
+    ok = await transition(c.env.DB, shop.id, row.id, ['no_show'], { status: 'called', closed_at: null }, undoEvent('called'),
+      guardOf({ sql: CHAIR_FREE, args: [shop.id, row.chair_barber_id, row.id] }, phoneGuard, slotGuard));
+    // Otherwise back to the front of the line (their old place), not to a chair that's taken.
+    if (!ok) to = isBooking ? 'booked' : row.near_sent_at ? 'near' : 'waiting';
+  }
+  if (!ok) {
+    const set: Record<string, string | number | null> = { status: to, closed_at: null };
+    if (prev === 'called' && to !== 'called') Object.assign(set, { called_at: null, chair_barber_id: null, on_the_way: 0 });
+    ok = await transition(c.env.DB, shop.id, row.id, ['no_show'], set, undoEvent(to), guardOf(phoneGuard, slotGuard));
+  }
+  if (!ok) return conflict(c, shop, now, isBooking ? 'That time has been booked again.' : CONFLICT);
   return done(c, shop, now, `${row.name} is back.`);
 }));
 

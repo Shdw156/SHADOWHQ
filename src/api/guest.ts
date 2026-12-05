@@ -8,7 +8,7 @@ import {
   loadBookingWindow, slotsFromWindow, nextFreeFromWindow, minutesFor, walkinQueue, bookingDelayMinutes
 } from '../data/context.ts';
 import type { ShopContext } from '../data/context.ts';
-import { createBooking, createWalkin, transition, rateHit } from '../data/writes.ts';
+import { createBooking, createWalkin, findActiveTicketByPhone, transition, rateHit } from '../data/writes.ts';
 import type { TicketRow, ShopRow } from '../data/rows.ts';
 import { barberServices, worksOnWeekday, SHOP_COLS } from '../data/rows.ts';
 import { addDays, fromIso, iso, isDateStr, weekdayOf, localDate } from '../lib/time.ts';
@@ -111,15 +111,16 @@ guest.post('/api/s/:shop/tickets', async (c) => {
   if (!choice) return fail(c, 400, 'invalid', 'Choose a barber.');
   const ip = clientIp(c);
   if (!(await rateHit(c.env.DB, `join:ip:${shop.id}:${ip}`, 5, 600, now))) return fail(c, 429, 'rate', 'Too many tries. Please wait a few minutes.');
-  if (!(await rateHit(c.env.DB, `join:phone:${shop.id}:${phone}`, 3, 86_400, now))) return fail(c, 429, 'rate', 'That number has joined too many times today. Please ask in the shop.');
+  // A phone that already holds a place just gets its ticket back, even if the list has since closed. That
+  // doesn't count towards the number's daily join limit (a guest who lost the link can always get it back).
+  const existing = await findActiveTicketByPhone(c.env.DB, shop.id, phone);
+  if (!existing && !(await rateHit(c.env.DB, `join:phone:${shop.id}:${phone}`, 3, 86_400, now))) {
+    return fail(c, 429, 'rate', 'That number has joined too many times today. Please ask in the shop.');
+  }
   const can = canJoin({ paused: !!shop.paused, now, day: ctx.day, newGuestStartAt: choice.startAt });
-  // A phone that already holds a place just gets its ticket back, even if the list has since closed.
   const res = await (async () => {
-    if (!can.ok) {
-      const existing = await c.env.DB.prepare(`SELECT * FROM tickets WHERE shop_id = ? AND phone = ? AND booked_at IS NULL
-          AND status IN ('waiting','near','called','seated') LIMIT 1`).bind(shop.id, phone).first<TicketRow>();
-      return existing ? { created: false, ticket: existing } : null;
-    }
+    if (existing) return { created: false, ticket: existing };
+    if (!can.ok) return null;
     return createWalkin(c.env.DB, {
       shopId: shop.id, day: ctx.today, name, phone, source: 'remote', serviceId, barberPref: pref, addedBy: 'guest',
       now, position: walkinQueue(ctx).length + 1

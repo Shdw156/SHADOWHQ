@@ -1,6 +1,6 @@
 # Chairline — review before going live
 
-Chairline is built through all eight phases (0–7). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
+Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
 
 ---
 
@@ -29,7 +29,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 
 ## 2. How it was checked
 
-**186 automated tests**, all passing (`npm test`). They run on a real local D1 database (Miniflare), and the API tests use a fake clock.
+**194 automated tests**, all passing (`npm test`). They run on a real local D1 database (Miniflare), and the API tests use a fake clock.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -222,7 +222,7 @@ npx wrangler secret put TCF_ADMIN_PASSWORD_HASH   # make it with: npm run hash-p
 npm install
 npm run setup     # .dev.vars with random secrets, local database, Northgate demo shop
 npm run dev       # http://localhost:8787/s/northgate
-npm test          # 186 tests
+npm test          # 194 tests
 ```
 
 Local logins:
