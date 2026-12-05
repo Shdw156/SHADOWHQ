@@ -35,3 +35,17 @@ Choices made where the spec was silent or a check changed the plan. Newest phase
 - **Slot just gone**: the message shows with the 6 nearest free times; tapping any day shows that day's full list again. **Already booked**: a bottom sheet with "You've already got {day} {time} with {barber}." and **View booking**.
 - **Polling**: the server answers at most one poll per ticket every 5 seconds (in memory, no database writes); a page that polls too soon waits 5 seconds and tries again. The "place held" countdown uses the server's clock, so a phone with the wrong time still counts down correctly.
 - **Test clock**: API tests send `x-test-now`, which the Worker only reads when `TEST_CLOCK=1`. That variable is never set in `wrangler.jsonc`, so production always uses the real time.
+
+## Phase 3 — Barber board
+- **Call puts the guest in `called`** (§4: "sets that ticket to called, assigns this chair, starts the hold"). The design's prototype seats straight away; the spec wins. While called, the chair card shows the guest, the hold countdown (or HOLD EXPIRED / ON THE WAY) and **Seat** / **No-show**.
+- **Board sign-in**: a signed cookie for 90 days that carries a fingerprint of the PIN hash, so **changing the PIN signs every board device out**. Lockout is 5 wrong PINs per connection (IP) per 15 minutes; the IP stands in for "device".
+- **Breaks** start from a small **BREAK** button on each chair card (the design shows no menu): 15 / 30 / 45 minutes or any number from 5 to 240.
+- **Reordering** is **Move up / Move down** in a "⋯" row menu (drag-and-drop is optional in v1 and left out).
+- **Undo** shows for 4 seconds; the server accepts it for 10 minutes. Undoing a booking's no-show is refused if someone has booked that time since ("That time has been booked again."), so Undo can never double-book.
+- **Finished under 3 minutes** (a mis-tap) doesn't change the average; the toast says "Too short to count towards the average."
+- **Every action returns the whole fresh board.** No-show and Arrived update on screen at once; everything else waits for the server (it picks the chair). When another device got there first: "Updated by another device." and the fresh board. Seats and calls use a conditional update that also checks the chair is still empty, so two devices can't put two guests in one chair.
+- **Events are only logged when the change actually happened** (the event insert checks `changes() = 1` in the same transaction).
+- **Staff walk-ins without a name** are called "Walk-in {ticket number}".
+- **Status chip "~{m} MIN"** is the shortest wait a new guest would get for the first service right now (the same number as the join page switch).
+- **Bookings added on the board follow the guest rules** (same free times, same notice period, same conditional insert); mobile is optional.
+- **Free plan budget**: an open board polls every 5 seconds = 720 requests an hour. One board open 10 hours a day ≈ 7,200 requests, so the Free plan's 100,000 a day covers roughly 10 busy shops before Workers Paid is needed. In REVIEW.md.

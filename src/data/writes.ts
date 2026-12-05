@@ -112,14 +112,17 @@ export async function createBooking(db: D1Database, b: NewBooking): Promise<Book
 /** Conditional status change: only applies if the ticket is still in one of `from`. Returns true if it changed. */
 export async function transition(
   db: D1Database, shopId: string, ticketId: string, from: string[], set: Record<string, string | number | null>,
-  event: { type: string; data?: unknown; now: number }
+  event: { type: string; data?: unknown; now: number },
+  guard?: { sql: string; args: (string | number | null)[] }
 ): Promise<boolean> {
   const cols = Object.keys(set);
   const placeholders = from.map(() => '?').join(',');
   const [upd] = await db.batch([
-    db.prepare(`UPDATE tickets SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ? AND shop_id = ? AND status IN (${placeholders})`)
-      .bind(...cols.map((c) => set[c]), ticketId, shopId, ...from),
-    eventStmt(db, shopId, ticketId, event.type, event.data ?? null, event.now)
+    db.prepare(`UPDATE tickets SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE id = ? AND shop_id = ? AND status IN (${placeholders})${guard ? ` AND ${guard.sql}` : ''}`)
+      .bind(...cols.map((c) => set[c]), ticketId, shopId, ...from, ...(guard?.args ?? [])),
+    // Logged only if the update above changed the row (same batch = same transaction and connection).
+    db.prepare('INSERT INTO events (id, shop_id, ticket_id, type, data, created_at) SELECT ?, ?, ?, ?, ?, ? WHERE changes() = 1')
+      .bind(newId('evt'), shopId, ticketId, event.type, event.data == null ? null : JSON.stringify(event.data), iso(event.now))
   ]);
   return (upd.meta.changes ?? 0) === 1;
 }

@@ -3,4 +3,5 @@
 /s/:shop/b/:token   /booking  200
 /s/:shop/book       /book     200
 /s/:shop/privacy    /privacy  200
+/s/:shop/board      /board    200
 /s/:shop            /join     200
