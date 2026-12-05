@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop TV display</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0C}
+a{color:#ECE8DF}a:hover{color:#C9A96E}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #0B0B0C; color: #ECE8DF; font-family: Geist, sans-serif; padding: 52px 64px; display: flex; gap: 64px">
+  <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 20px; padding-bottom: 26px; border-bottom: 1px solid #ECE8DF">
+      <div style="width: 66px; height: 66px; border-radius: 50%; border: 1px solid #ECE8DF; display: flex; align-items: center; justify-content: center">
+        <div style="width: 56px; height: 56px; border-radius: 50%; border: 1px solid #ECE8DF; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 20px">N</div>
+      </div>
+      <div style="font-family: 'Instrument Serif', serif; font-size: 44px; flex-grow: 1">Northgate Barbers</div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end">
+        <span style="font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; color: #8F8A80">Wait if you join now</span>
+        <span style="font-family: 'Instrument Serif', serif; font-size: 56px; line-height: 1.05">35 <span style="font-style: italic; font-size: 28px; color: #C9A96E">minutes</span></span>
+      </div>
+    </div>
+
+    <div style="margin-top: 30px; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; color: #8F8A80">In the chair</div>
+    <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px">
+      <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #2B2A27; padding-top: 14px"><span style="font-size: 16px; letter-spacing: 0.18em; text-transform: uppercase; color: #8F8A80">Dan</span><span style="font-family: 'Instrument Serif', serif; font-size: 44px">Marcus</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #C9A96E; padding-top: 14px"><span style="font-size: 16px; letter-spacing: 0.18em; text-transform: uppercase; color: #C9A96E">Kofi · calling</span><span style="font-family: 'Instrument Serif', serif; font-size: 44px; font-style: italic">Leon, you're up</span></div>
+      <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #2B2A27; padding-top: 14px"><span style="font-size: 16px; letter-spacing: 0.18em; text-transform: uppercase; color: #8F8A80">Reece</span><span style="font-family: 'Instrument Serif', serif; font-size: 44px; color: #6E6A62">Back 2:30</span></div>
+    </div>
+
+    <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; color: #8F8A80"><span>Up next</span><span>Walk-ins and bookings, one line</span></div>
+    <div style="margin-top: 10px; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: baseline; gap: 28px; height: 74px; border-top: 1px solid #2B2A27"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 32px; color: #C9A96E; width: 110px; padding-top: 14px; padding-left: 14px; box-sizing: border-box; white-space: nowrap">5 min</span><span style="font-family: 'Instrument Serif', serif; font-size: 40px; flex-grow: 1; padding-top: 12px">Amir</span><span style="font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #8F8A80">In line · First free</span></div>
+      <div style="display: flex; align-items: baseline; gap: 28px; height: 74px; border-top: 1px solid #2B2A27; box-shadow: inset 3px 0 0 #C9A96E"><span style="font-family: 'Geist Mono', monospace; font-size: 26px; color: #C9A96E; width: 110px; padding-top: 14px; padding-left: 14px; box-sizing: border-box">2:45</span><span style="font-family: 'Instrument Serif', serif; font-size: 40px; flex-grow: 1; padding-top: 12px">Theo</span><span style="font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #C9A96E">Booked · Dan</span></div>
+      <div style="display: flex; align-items: baseline; gap: 28px; height: 74px; border-top: 1px solid #2B2A27"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 32px; color: #C9A96E; width: 110px; padding-top: 14px; padding-left: 14px; box-sizing: border-box; white-space: nowrap">12 min</span><span style="font-family: 'Instrument Serif', serif; font-size: 40px; flex-grow: 1; padding-top: 12px">Sam</span><span style="font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #8F8A80">In line · Dan</span></div>
+      <div style="display: flex; align-items: baseline; gap: 28px; height: 74px; border-top: 1px solid #2B2A27"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 32px; color: #C9A96E; width: 110px; padding-top: 14px; padding-left: 14px; box-sizing: border-box; white-space: nowrap">25 min</span><span style="font-family: 'Instrument Serif', serif; font-size: 40px; flex-grow: 1; padding-top: 12px">Jordan</span><span style="font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #8F8A80">In line · First free</span></div>
+      <div style="display: flex; align-items: baseline; gap: 28px; height: 74px; border-top: 1px solid #2B2A27; border-bottom: 1px solid #2B2A27"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 32px; color: #C9A96E; width: 110px; padding-top: 14px; padding-left: 14px; box-sizing: border-box; white-space: nowrap">30 min</span><span style="font-family: 'Instrument Serif', serif; font-size: 40px; flex-grow: 1; padding-top: 12px">Tyler</span><span style="font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #8F8A80">In line · Reece</span></div>
+    </div>
+  </div>
+
+  <div style="width: 420px; flex-shrink: 0; background: #ECE8DF; color: #121210; border-radius: 2px; padding: 48px 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+      <div style="font-size: 13px; letter-spacing: 0.26em; text-transform: uppercase; color: #6B665D">Don't wait here</div>
+      <div style="font-family: 'Instrument Serif', serif; font-size: 44px; line-height: 1.1">Take your place<br><span style="font-style: italic">from anywhere.</span></div>
+    </div>
+    <div style="position: relative; width: 250px; height: 250px; display: flex; align-items: center; justify-content: center; font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase; color: #6B665D; border: 1px solid #D5CFC3">Shop QR code</div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="font-size: 19px; line-height: 1.5; color: #3B3833">Scan to join the line, or book a time.<br>We text you when you're nearly up.</div>
+      <div style="font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #8F897E">Chairline · Concept demo</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

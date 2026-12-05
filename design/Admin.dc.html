@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owner settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0C}
+a{color:#ECE8DF}a:hover{color:#C9A96E}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; background: #0B0B0C; color: #ECE8DF; font-family: Geist, sans-serif; padding: 30px 36px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 20px; border-bottom: 1px solid #ECE8DF">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: #8F8A80">Northgate Barbers · Starter · /s/northgate</div>
+      <div style="font-family: 'Instrument Serif', serif; font-size: 34px; line-height: 1">The House Settings</div>
+    </div>
+    <button type="button" style="height: 48px; padding: 0 24px; border-radius: 2px; background: #ECE8DF; border: none; color: #0B0B0C; font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; font-family: Geist, sans-serif">Save</button>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; row-gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #2B2A27; padding-bottom: 10px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: #C9A96E">I.</span><span style="font-family: 'Instrument Serif', serif; font-size: 22px">Identity</span></div>
+      <div style="display: flex; align-items: center; gap: 14px">
+        <div style="width: 56px; height: 56px; border-radius: 50%; border: 1px solid #ECE8DF; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 18px">N</div>
+        <button type="button" style="height: 44px; padding: 0 16px; border-radius: 2px; background: transparent; border: 1px solid #4A4842; color: #ECE8DF; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-family: Geist, sans-serif">Replace mark</button>
+      </div>
+      <div style="font-size: 13px; color: #8F8A80">House colour</div>
+      <div style="display: flex; gap: 10px">
+        <span style="width: 30px; height: 30px; border-radius: 50%; background: #8A6A33; outline: 1px solid #ECE8DF; outline-offset: 3px"></span>
+        <span style="width: 30px; height: 30px; border-radius: 50%; background: #7A2E2E"></span>
+        <span style="width: 30px; height: 30px; border-radius: 50%; background: #1F3A5F"></span>
+        <span style="width: 30px; height: 30px; border-radius: 50%; background: #ECE8DF"></span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #2B2A27; padding-bottom: 10px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: #C9A96E">II.</span><span style="font-family: 'Instrument Serif', serif; font-size: 22px">Hours</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Monday – Friday</span><span>9:00 – 19:00</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Saturday</span><span>8:30 – 18:00</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Sunday</span><span>10:00 – 16:00</span></div>
+      <div style="font-size: 13px; line-height: 1.5; color: #8F8A80">The list closes itself when the last wait would run past closing.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #2B2A27; padding-bottom: 10px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: #C9A96E">III.</span><span style="font-family: 'Instrument Serif', serif; font-size: 22px">Texts</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Instrument Serif', serif; font-size: 40px; line-height: 1">142 <span style="font-size: 18px; color: #8F8A80">of 200</span></span><span style="font-size: 12px; color: #8F8A80">this month</span></div>
+      <div style="height: 2px; background: #2B2A27"><div style="width: 71%; height: 2px; background: #C9A96E"></div></div>
+      <div style="font-size: 13px; line-height: 1.5; color: #8F8A80">One text per guest. If they run out, the live page carries on.</div>
+      <div style="display: flex; gap: 10px">
+        <button type="button" style="flex: 1; height: 44px; border-radius: 2px; background: #ECE8DF; border: none; color: #0B0B0C; font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; font-family: Geist, sans-serif">Add 200 · £15</button>
+        <button type="button" style="flex: 1; height: 44px; border-radius: 2px; background: transparent; border: 1px solid #4A4842; color: #ECE8DF; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-family: Geist, sans-serif">Move to Pro</button>
+      </div>
+    </div>
+
+    <div style="grid-column: span 2; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #2B2A27; padding-bottom: 10px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: #C9A96E">IV.</span><span style="font-family: 'Instrument Serif', serif; font-size: 22px; flex-grow: 1">Chairs &amp; services</span><a href="#add" style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase">Add a barber</a></div>
+      <div style="display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 0.9fr 0.8fr; gap: 10px; padding: 12px 0 8px; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: #8F8A80"><span>Barber</span><span>Skin fade</span><span>Haircut</span><span>Beard trim</span><span>Bookings</span><span>Today</span></div>
+      <div style="display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 0.9fr 0.8fr; gap: 10px; align-items: center; height: 50px; border-top: 1px solid #2B2A27; font-size: 14px"><span style="font-family: 'Instrument Serif', serif; font-size: 20px">Dan</span><span>28 min</span><span>24 min</span><span>14 min</span><span>Takes bookings</span><span style="color: #7FB894">Working</span></div>
+      <div style="display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 0.9fr 0.8fr; gap: 10px; align-items: center; height: 50px; border-top: 1px solid #2B2A27; font-size: 14px"><span style="font-family: 'Instrument Serif', serif; font-size: 20px">Kofi</span><span style="color: #5E5B55">Not offered</span><span>26 min</span><span>15 min</span><span>Takes bookings</span><span style="color: #7FB894">Working</span></div>
+      <div style="display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 0.9fr 0.8fr; gap: 10px; align-items: center; height: 50px; border-top: 1px solid #2B2A27; border-bottom: 1px solid #2B2A27; font-size: 14px"><span style="font-family: 'Instrument Serif', serif; font-size: 20px">Reece</span><span>30 min</span><span>25 min</span><span>16 min</span><span>Takes bookings</span><span style="color: #8F8A80">On break</span></div>
+      <div style="padding-top: 10px; font-size: 13px; color: #8F8A80">Averages learn from every Finished tap. A barber is only offered for the services ticked here, in the line and for bookings.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #2B2A27; padding-bottom: 10px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: #C9A96E">V.</span><span style="font-family: 'Instrument Serif', serif; font-size: 22px; flex-grow: 1">Bookings</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Bookings</span><span>On</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">First free on the join page</span><span>On</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Book ahead</span><span>14 days</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Minimum notice</span><span>30 min</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Last booking</span><span>Finishes by closing</span></div>
+      <div style="font-size: 13px; line-height: 1.5; color: #8F8A80">Bookings hold their time. Walk-ins are fitted around them, so every wait is real.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #2B2A27; padding-bottom: 10px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: #C9A96E">VI.</span><span style="font-family: 'Instrument Serif', serif; font-size: 22px; flex-grow: 1">Guest data</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Numbers deleted after</span><span>30 days</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Promotional texts</span><span>Never</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Texts per guest</span><span>One</span></div>
+      <div style="font-size: 13px; line-height: 1.5; color: #8F8A80">Review requests appear on screen after the cut, never by text.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #2B2A27; padding-bottom: 10px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: #C9A96E">VII.</span><span style="font-family: 'Instrument Serif', serif; font-size: 22px; flex-grow: 1">TV screens</span><a href="#pair" style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase">Add a screen</a></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Front window</span><span>Last seen 2:19 PM</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Backup TV link</span><span>Copy · Rotate</span></div>
+      <div style="font-size: 13px; line-height: 1.5; color: #8F8A80">Open chairline.tcfcore.com/tv on the TV and type its code here or on the board.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #2B2A27; padding-bottom: 10px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 18px; color: #C9A96E">VIII.</span><span style="font-family: 'Instrument Serif', serif; font-size: 22px; flex-grow: 1">Board &amp; print</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Board PIN</span><span>Change</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Hold a called place for</span><span>10 min</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #8F8A80">Shop QR code</span><span>SVG · PNG</span></div>
+      <div style="font-size: 13px; line-height: 1.5; color: #8F8A80">The QR opens the join page, with Book a time one tap away.</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

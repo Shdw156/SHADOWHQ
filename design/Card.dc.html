@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Counter card — A5</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EFEBE3}
+a{color:#121210}a:hover{color:#6B665D}
+</style>
+</helmet>
+<div style="width: 559px; height: 794px; box-sizing: border-box; background: #EFEBE3; color: #121210; font-family: Geist, sans-serif; padding: 28px">
+  <div style="width: 100%; height: 100%; box-sizing: border-box; border: 1px solid #121210; padding: 6px">
+    <div style="width: 100%; height: 100%; box-sizing: border-box; border: 1px solid #121210; padding: 38px 40px 30px; display: flex; flex-direction: column; align-items: center; text-align: center">
+      <div style="width: 60px; height: 60px; border-radius: 50%; border: 1px solid #121210; display: flex; align-items: center; justify-content: center">
+        <div style="width: 51px; height: 51px; border-radius: 50%; border: 1px solid #121210; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 18px">N</div>
+      </div>
+      <div style="margin-top: 12px; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: #6B665D">Northgate Barbers</div>
+
+      <div style="margin-top: 30px; font-family: 'Instrument Serif', serif; font-size: 46px; line-height: 1.05">Skip the bench.</div>
+      <div style="margin-top: 6px; font-family: 'Instrument Serif', serif; font-style: italic; font-size: 24px; color: {{accent}}">Take your place from anywhere.</div>
+
+      <div style="margin-top: 30px; width: 200px; height: 200px; border: 1px solid #B9B2A4; display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: #6B665D">Shop QR code</div>
+
+      <div style="margin-top: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%">
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 20px; color: {{accent}}">i.</span><span style="font-size: 16px; line-height: 1.35">Scan the code</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 20px; color: {{accent}}">ii.</span><span style="font-size: 16px; line-height: 1.35">Add your name</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 20px; color: {{accent}}">iii.</span><span style="font-size: 16px; line-height: 1.35">Come back when we text</span></div>
+      </div>
+
+      <div style="margin-top: auto; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: #8F897E">No app · No account · Chairline</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#8A6A33","options":["#8A6A33","#7A2E2E","#1F3A5F","#121210"]},"$preview":{"width":559,"height":794}}'>
+class Component extends DCLogic {
+  renderVals() { return { accent: this.props.accent ?? '#8A6A33' }; }
+}
+</script>
+</body>
+</html>

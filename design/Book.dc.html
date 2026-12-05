@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customer — book a time</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0C}
+a{color:#EDEBE6}a:hover{color:#C9A96E}
+input::placeholder{color:#6A6761}
+input:focus{outline:none;border-color:#EDEBE6}
+button{cursor:pointer}
+.cl-scroll{scrollbar-width:none}.cl-scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0B0C; color: #EDEBE6; font-family: Geist, sans-serif">
+
+  <sc-if value="{{isBook}}" hint-placeholder-val="{{true}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 22px 22px 0; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #EDEBE6; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 17px">N</div>
+          <div style="font-family: 'Instrument Serif', serif; font-size: 22px">Northgate</div>
+        </div>
+        <button type="button" onClick="{{toLine}}" style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #26262A; background: transparent; color: #A9A6A0; font-family: 'Geist Mono', monospace; font-size: 11px">JOIN THE LINE INSTEAD</button>
+      </div>
+
+      <div style="margin-top: 22px; font-family: 'Instrument Serif', serif; font-size: 42px; line-height: 1">Book a time.</div>
+      <div style="margin-top: 6px; font-size: 14px; line-height: 1.5; color: #A9A6A0">Pick your barber, then a time that suits you.</div>
+
+      <div style="margin-top: 14px; display: flex; flex-direction: column; min-height: 0; flex-grow: 1">
+        <sc-for list="{{steps}}" as="st" hint-placeholder-count="4">
+          <div style="{{st.wrap}}">
+            <sc-if value="{{st.closed}}" hint-placeholder-val="{{true}}">
+              <button type="button" onClick="{{st.open}}" style="width: 100%; height: 46px; display: flex; align-items: center; gap: 12px; padding: 0; background: transparent; border: none; color: #EDEBE6; font-family: Geist, sans-serif; text-align: left">
+                <span style="width: 72px; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">{{st.label}}</span>
+                <span style="{{st.valueStyle}}">{{st.value}}</span>
+                <span style="font-size: 12.5px; color: #8E8B85; text-decoration: underline; text-underline-offset: 3px">{{st.action}}</span>
+              </button>
+            </sc-if>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{showBarbers}}" hint-placeholder-val="{{true}}">
+          <div style="padding-top: 12px">
+            <div style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">CHOOSE YOUR BARBER</div>
+            <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{barbers}}" as="b" hint-placeholder-count="3">
+                <button type="button" onClick="{{b.pick}}" style="{{b.card}}">
+                  <span style="{{b.avatar}}">{{b.initial}}</span>
+                  <span style="font-size: 14px; font-weight: 500">{{b.name}}</span>
+                  <span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #8E8B85; text-align: center; line-height: 1.35">NEXT FREE<br><span style="{{b.nextStyle}}">{{b.next}}</span></span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: #6E6B65">Bookings are with a named barber. For whoever's free first, join the line.</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showServices}}" hint-placeholder-val="{{false}}">
+          <div style="padding-top: 10px">
+            <div style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">SERVICE WITH {{barberUpper}}</div>
+            <div style="margin-top: 4px; display: flex; flex-direction: column">
+              <sc-for list="{{services}}" as="v" hint-placeholder-count="3">
+                <button type="button" onClick="{{v.pick}}" style="height: 50px; display: flex; align-items: center; gap: 12px; padding: 0; background: transparent; border: none; border-bottom: 1px solid #1E1E21; color: #EDEBE6; font-family: Geist, sans-serif; text-align: left">
+                  <span style="{{v.dot}}"></span>
+                  <span style="font-size: 15px; flex-grow: 1">{{v.name}}</span>
+                  <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #8E8B85">{{v.mins}}</span>
+                </button>
+              </sc-for>
+            </div>
+            <sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}">
+              <div style="margin-top: 10px; font-size: 12.5px; color: #6E6B65">{{serviceNote}}</div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showTimes}}" hint-placeholder-val="{{false}}">
+          <div style="padding-top: 10px; display: flex; flex-direction: column; min-height: 0; flex-grow: 1">
+            <div class="cl-scroll" style="display: flex; gap: 6px; overflow-x: auto; margin-right: -22px; padding-right: 22px">
+              <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+                <button type="button" onClick="{{d.pick}}" style="{{d.style}}">
+                  <span style="font-family: 'Geist Mono', monospace; font-size: 10px; letter-spacing: 0.06em">{{d.wd}}</span>
+                  <span style="font-family: 'Instrument Serif', serif; font-size: 24px; line-height: 1">{{d.num}}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div class="cl-scroll" style="margin-top: 12px; overflow-y: auto; min-height: 0; flex: 1 1 0; padding-bottom: 12px">
+              <sc-if value="{{fullDay}}" hint-placeholder-val="{{false}}">
+                <div style="padding: 18px 0; font-family: 'Instrument Serif', serif; font-size: 24px; line-height: 1.15; color: #A9A6A0">{{fullText}}</div>
+              </sc-if>
+              <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+                <div style="margin-bottom: 12px">
+                  <div style="font-family: 'Geist Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; color: #8E8B85; margin-bottom: 8px">{{g.label}}</div>
+                  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+                    <sc-for list="{{g.slots}}" as="t" hint-placeholder-count="6">
+                      <button type="button" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{showDetails}}" hint-placeholder-val="{{false}}">
+          <div style="padding-top: 14px">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <label for="bk-name" style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">NAME</label>
+                <input id="bk-name" type="text" autocomplete="given-name" value="{{nameInput}}" onChange="{{onName}}" placeholder="First name" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #2E2E33; background: #141416; color: #EDEBE6; font-size: 16px; font-family: Geist, sans-serif">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <label for="bk-phone" style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">MOBILE</label>
+                <input id="bk-phone" type="tel" autocomplete="tel" inputmode="tel" value="{{phone}}" onChange="{{onPhone}}" placeholder="07…" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #2E2E33; background: #141416; color: #EDEBE6; font-size: 16px; font-family: Geist, sans-serif">
+              </div>
+            </div>
+            <sc-if value="{{err}}" hint-placeholder-val="{{false}}">
+              <div style="margin-top: 8px; font-size: 12.5px; color: #E9A99E">Add your first name and a UK mobile to hold your booking.</div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="margin-left: -22px; margin-right: -22px; padding: 14px 22px 20px; border-top: 1px solid #1E1E21; background: #0B0B0C; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #A9A6A0"><span>{{summary}}</span><span style="font-family: 'Geist Mono', monospace; color: #EDEBE6">{{summaryTime}}</span></div>
+        <button type="button" onClick="{{book}}" style="{{bookStyle}}">{{bookLabel}}</button>
+        <div style="font-size: 11px; line-height: 1.45; color: #6E6B65; text-align: center">One reminder text an hour before. Never marketing. Number deleted 30 days after your visit.</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isBooked}}" hint-placeholder-val="{{false}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid #EDEBE6; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 15px">N</div>
+          <div style="font-family: 'Instrument Serif', serif; font-size: 20px">Northgate</div>
+        </div>
+        <div style="{{chipStyle}}"><span style="{{chipDot}}"></span>{{chipText}}</div>
+      </div>
+
+      <div style="background: #F1EEE7; color: #121210; border-radius: 18px; position: relative">
+        <div style="padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-family: 'Instrument Serif', serif; font-size: 20px">Northgate Barbers</span>
+            <span style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #6E685E">BOOKED</span>
+          </div>
+          <div style="display: flex; align-items: baseline; gap: 8px; padding-top: 2px">
+            <span style="font-family: 'Instrument Serif', serif; font-size: 116px; line-height: 0.95; letter-spacing: -0.01em">{{bkTime}}</span>
+            <span style="font-family: 'Geist Mono', monospace; font-size: 16px; font-weight: 500">{{bkAmPm}}</span>
+          </div>
+          <div style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 23px; color: #7D5F2C">{{bkDay}}</div>
+        </div>
+        <div style="position: relative; height: 0; border-top: 1.5px dashed #CFC8BA; margin: 0 18px"></div>
+        <div style="position: absolute; left: -11px; top: calc(100% - 77px); width: 22px; height: 22px; border-radius: 50%; background: #0B0B0C"></div>
+        <div style="position: absolute; right: -11px; top: calc(100% - 77px); width: 22px; height: 22px; border-radius: 50%; background: #0B0B0C"></div>
+        <div style="padding: 16px 22px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #6E685E">BARBER</span><span style="font-size: 14px; font-weight: 500">{{bkBarber}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #6E685E">SERVICE</span><span style="font-size: 14px; font-weight: 500">{{bkService}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #6E685E">NAME</span><span style="font-size: 14px; font-weight: 500">{{bkName}}</span></div>
+        </div>
+      </div>
+
+      <div style="font-size: 13.5px; line-height: 1.5; color: #A9A6A0">We'll text you an hour before. Nothing else.</div>
+
+      <sc-if value="{{onTheDay}}" hint-placeholder-val="{{false}}">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <button type="button" onClick="{{here}}" style="{{hereStyle}}">{{hereLabel}}</button>
+          <button type="button" onClick="{{late}}" style="{{lateStyle}}">{{lateLabel}}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{notYet}}" hint-placeholder-val="{{true}}">
+        <div style="border-top: 1px solid #1E1E21; border-bottom: 1px solid #1E1E21; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+          <span style="font-size: 13px; line-height: 1.45; color: #8E8B85">{{fromText}}</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #6E6B65; white-space: nowrap">I'M HERE · LATE</span>
+        </div>
+      </sc-if>
+
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+        <button type="button" onClick="{{calendar}}" style="height: 54px; border-radius: 12px; background: transparent; border: 1px solid #EDEBE6; color: #EDEBE6; font-family: Geist, sans-serif; font-size: 15px; font-weight: 500">Add to calendar</button>
+        <button type="button" onClick="{{askCancel}}" style="height: 44px; border: none; background: transparent; color: #E9A99E; font-family: Geist, sans-serif; font-size: 14px">Cancel booking</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isCancelled}}" hint-placeholder-val="{{false}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 26px; display: flex; flex-direction: column; justify-content: center; gap: 14px">
+      <div style="font-family: 'Instrument Serif', serif; font-size: 48px; line-height: 1">Booking cancelled.</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #A9A6A0">Thanks for letting us know. Your time is free for someone else.</div>
+      <button type="button" onClick="{{restart}}" style="margin-top: 14px; height: 52px; border-radius: 12px; border: 1px solid #EDEBE6; background: transparent; color: #EDEBE6; font-family: Geist, sans-serif; font-size: 15px">Book another time</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{confirmCancel}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; background: rgba(5,5,6,0.66); display: flex; align-items: flex-end">
+      <div style="width: 100%; box-sizing: border-box; background: #141416; border-top: 1px solid #2A2A2E; border-radius: 22px 22px 0 0; padding: 12px 22px 24px; display: flex; flex-direction: column; gap: 12px">
+        <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A3F"></div>
+        <div style="font-family: 'Instrument Serif', serif; font-size: 30px; line-height: 1.05">Cancel your booking?</div>
+        <div style="font-size: 14px; line-height: 1.5; color: #A9A6A0">Your time goes back on the list for someone else.</div>
+        <button type="button" onClick="{{keep}}" style="height: 52px; border: none; border-radius: 12px; background: #EDEBE6; color: #0B0B0C; font-family: Geist, sans-serif; font-size: 15px; font-weight: 600">Keep it</button>
+        <button type="button" onClick="{{cancel}}" style="height: 48px; border: none; background: transparent; color: #E9A99E; font-family: Geist, sans-serif; font-size: 15px">Cancel booking</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; left: 22px; right: 22px; bottom: 120px; background: #EDEBE6; color: #0B0B0C; border-radius: 12px; padding: 13px 16px; font-size: 14px; font-weight: 500">{{toastText}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["book","booked"],"default":"book"},"accent":{"editor":"color","default":"#C9A96E","options":["#C9A96E","#B5654A","#7E9CC7","#EDEBE6"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const st = props.start || 'book';
+    // Demo clock: Saturday 28 November, 2:20 PM. Minutes are counted from midnight.
+    this.NOW = 14 * 60 + 20;
+    this.BARBERS = [
+      { k: 'dan', n: 'Dan', services: ['fade', 'cut', 'beard'], off: [] },
+      { k: 'kofi', n: 'Kofi', services: ['cut', 'beard'], off: [] },
+      { k: 'reece', n: 'Reece', services: ['fade', 'cut', 'beard'], off: [1, 8] }
+    ];
+    this.SERVICES = { fade: ['Skin fade', 30], cut: ['Haircut', 25], beard: ['Beard trim', 15] };
+    this.HOURS = { 0: [600, 960], 6: [510, 1080] }; // Sun 10–4, Sat 8:30–6, weekdays 9–7
+    const booked = st === 'booked'
+      ? { barber: 'kofi', service: 'cut', day: 0, time: 14 * 60 + 30, name: 'Jordan' }
+      : null;
+    this.state = { screen: st, step: 1, barber: null, service: null, day: 0, time: null, name: '', phone: '', err: false,
+      booking: booked, late: false, here: false, confirmCancel: false, toast: '' };
+  }
+  componentWillUnmount() { clearTimeout(this.tt); }
+  flash(t) { clearTimeout(this.tt); this.setState({ toast: t }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  dayInfo(i) {
+    const date = new Date(Date.UTC(2026, 10, 28 + i));
+    const wd = date.getUTCDay();
+    const names = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const long = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const h = this.HOURS[wd] || [540, 1140];
+    return { i, wd, short: i === 0 ? 'TODAY' : names[wd], num: date.getUTCDate(), open: h[0], close: h[1],
+      long: (i === 0 ? 'Today, ' : i === 1 ? 'Tomorrow, ' : '') + long[wd] + ' ' + date.getUTCDate() + ' ' + months[date.getUTCMonth()],
+      mid: names[wd].charAt(0) + names[wd].slice(1).toLowerCase() + ' ' + date.getUTCDate() };
+  }
+  taken(barber, day, t) {
+    // Stand-in for other people's bookings: a fixed pattern so the demo looks real.
+    const h = Math.imul(Math.floor(t / 15) * 31 + day * 97 + barber.charCodeAt(0) * 13, 2654435761) >>> 0;
+    return (h >>> 9) % 3 === 0;
+  }
+  slots(barberKey, serviceKey, dayIdx) {
+    const b = this.BARBERS.find((x) => x.k === barberKey);
+    const d = this.dayInfo(dayIdx);
+    if (!b || b.off.includes(dayIdx)) return [];
+    const dur = this.SERVICES[serviceKey || 'cut'][1];
+    const earliest = dayIdx === 0 ? this.NOW + 30 : d.open;
+    const out = [];
+    for (let t = d.open; t + dur <= d.close; t += 15) {
+      if (t < earliest) continue;
+      if (this.taken(barberKey, dayIdx, t)) continue;
+      out.push(t);
+    }
+    return out;
+  }
+  nextFree(barberKey) {
+    for (let i = 0; i < 14; i++) {
+      const s = this.slots(barberKey, this.state.service, i);
+      if (s.length) return (i === 0 ? 'TODAY ' : this.dayInfo(i).short + ' ') + this.hm(s[0]);
+    }
+    return 'FULLY BOOKED';
+  }
+  hm(t) { const h = Math.floor(t / 60), m = t % 60; return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0'); }
+  ampm(t) { return t >= 720 ? 'PM' : 'AM'; }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#C9A96E';
+    const bar = this.BARBERS.find((b) => b.k === s.barber);
+    const svc = s.service ? this.SERVICES[s.service] : null;
+    const di = this.dayInfo(s.day);
+    const stepRow = (n, label, value, mono) => {
+      const done = s.step > n && value;
+      return {
+        closed: !!done, label: label, value: value || '', action: 'Change',
+        valueStyle: 'flex-grow: 1; ' + (mono ? 'font-family: \'Geist Mono\', monospace; font-size: 14px' : 'font-family: \'Instrument Serif\', serif; font-size: 21px'),
+        wrap: done ? 'border-bottom: 1px solid #1E1E21' : 'display: none',
+        open: () => this.setState({ step: n })
+      };
+    };
+    const daySlots = s.barber && s.service ? this.slots(s.barber, s.service, s.day) : [];
+    const groups = [['MORNING', 0, 720], ['AFTERNOON', 720, 1020], ['EVENING', 1020, 1440]]
+      .map(([label, a, b]) => ({ label, slots: daySlots.filter((t) => t >= a && t < b).map((t) => ({
+        label: this.hm(t),
+        pick: () => this.setState({ time: t, step: 4, err: false }),
+        style: 'height: 46px; border-radius: 10px; font-family: \'Geist Mono\', monospace; font-size: 15px; ' + (s.time === t ? 'background: #EDEBE6; color: #0B0B0C; border: 1px solid #EDEBE6; font-weight: 500' : 'background: transparent; color: #EDEBE6; border: 1px solid #2E2E33')
+      })) })).filter((g) => g.slots.length);
+    const nextDayWithSpace = () => { for (let i = s.day + 1; i < 14; i++) if (this.slots(s.barber, s.service, i).length) return this.dayInfo(i).mid; return null; };
+    const nd = !daySlots.length && s.barber && s.service ? nextDayWithSpace() : null;
+    const ready = s.time != null;
+    const bk = s.booking;
+    const bkBar = bk ? this.BARBERS.find((b) => b.k === bk.barber) : null;
+    const bkDayInfo = bk ? this.dayInfo(bk.day) : null;
+    const soon = bk && bk.day === 0 && bk.time - this.NOW <= 15;
+    const ghost = (on) => 'height: 52px; border-radius: 12px; font-family: Geist, sans-serif; font-size: 15px; font-weight: 500; background: transparent; border: 1px solid ' + (on ? '#26262A' : '#EDEBE6') + '; color: ' + (on ? '#6E6B65' : '#EDEBE6');
+    return {
+      isBook: s.screen === 'book', isBooked: s.screen === 'booked', isCancelled: s.screen === 'cancelled',
+      steps: [
+        stepRow(1, 'BARBER', bar ? bar.n : '', false),
+        stepRow(2, 'SERVICE', svc ? svc[0] + ' · ' + svc[1] + ' min' : '', false),
+        stepRow(3, 'TIME', ready ? di.mid + ' · ' + this.hm(s.time) + ' ' + this.ampm(s.time) : '', true)
+      ],
+      showBarbers: s.step === 1, showServices: s.step === 2, showTimes: s.step === 3, showDetails: s.step === 4,
+      barberUpper: bar ? bar.n.toUpperCase() : '',
+      barbers: this.BARBERS.map((b) => {
+        const on = b.k === s.barber;
+        return { name: b.n, initial: b.n.charAt(0), next: this.nextFree(b.k),
+          nextStyle: 'color: ' + accent,
+          pick: () => this.setState({ barber: b.k, service: s.service && b.services.includes(s.service) ? s.service : null, time: null, step: s.service && b.services.includes(s.service) ? 3 : 2 }),
+          card: 'height: 118px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; font-family: Geist, sans-serif; color: #EDEBE6; background: ' + (on ? '#1A1A1D' : 'transparent') + '; border: 1px solid ' + (on ? '#EDEBE6' : '#26262A'),
+          avatar: 'width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: \'Instrument Serif\', serif; font-size: 19px; background: ' + (on ? '#EDEBE6' : '#1A1A1D') + '; color: ' + (on ? '#0B0B0C' : '#EDEBE6') };
+      }),
+      services: (bar ? bar.services : []).map((k) => ({ name: this.SERVICES[k][0], mins: this.SERVICES[k][1] + ' MIN',
+        pick: () => this.setState({ service: k, time: null, step: 3 }),
+        dot: 'width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; flex-shrink: 0; border: ' + (k === s.service ? '6px solid #EDEBE6' : '1.5px solid #4A4A50') })),
+      hasNote: !!bar && bar.services.length < 3,
+      serviceNote: bar && bar.services.length < 3 ? bar.n + " doesn't do skin fades. Dan and Reece do." : '',
+      days: Array.from({ length: 14 }, (_, i) => {
+        const d = this.dayInfo(i);
+        const off = !!bar && bar.off.includes(i);
+        const on = i === s.day;
+        return { wd: d.short, num: String(d.num), off: off,
+          pick: () => { if (!off) this.setState({ day: i, time: null }); },
+          style: 'flex: 0 0 56px; height: 64px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-family: Geist, sans-serif; ' +
+            (on ? 'background: #EDEBE6; color: #0B0B0C; border: 1px solid #EDEBE6' : 'background: transparent; color: #EDEBE6; border: 1px solid #26262A') + (off ? '; opacity: 0.35; cursor: default' : '') };
+      }),
+      groups: groups,
+      fullDay: !daySlots.length && !!s.barber && !!s.service,
+      fullText: bar ? bar.n + ' is fully booked on ' + (s.day === 0 ? 'today' : di.mid) + '.' + (nd ? ' Next with space: ' + nd + '.' : '') : '',
+      nameInput: s.name, phone: s.phone, err: s.err,
+      onName: (e) => this.setState({ name: e.target.value, err: false }),
+      onPhone: (e) => this.setState({ phone: e.target.value, err: false }),
+      summary: bar ? bar.n + (svc ? ' · ' + svc[0] : '') : 'Choose a barber',
+      summaryTime: ready ? di.mid.toUpperCase() + ' · ' + this.hm(s.time) + ' ' + this.ampm(s.time) : '',
+      bookLabel: ready ? 'Book ' + this.hm(s.time) : 'Pick a time',
+      bookStyle: 'height: 54px; border: none; border-radius: 12px; font-family: Geist, sans-serif; font-size: 16px; font-weight: 600; ' + (ready ? 'background: #EDEBE6; color: #0B0B0C' : 'background: #1A1A1D; color: #6E6B65; cursor: default'),
+      book: () => {
+        if (!ready) return;
+        const ok = s.name.trim().length > 0 && s.phone.replace(/\D/g, '').length >= 10;
+        if (!ok) { this.setState({ err: true, step: 4 }); return; }
+        this.setState({ screen: 'booked', booking: { barber: s.barber, service: s.service, day: s.day, time: s.time, name: s.name.trim() }, late: false, here: false });
+      },
+      toLine: () => this.flash('Opens Join the line (board 1).'),
+      chipText: s.here ? 'ARRIVED' : s.late ? 'LATE +10' : 'BOOKED',
+      chipStyle: 'display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: 14px; font-family: \'Geist Mono\', monospace; font-size: 11px; border: 1px solid ' + (s.late && !s.here ? '#6B5630' : '#26262A') + '; color: ' + (s.late && !s.here ? '#E2C48A' : '#A9A6A0'),
+      chipDot: 'width: 6px; height: 6px; border-radius: 50%; background: ' + (s.here ? '#7FC79A' : s.late ? '#E2C48A' : accent),
+      bkTime: bk ? this.hm(bk.time) : '', bkAmPm: bk ? this.ampm(bk.time) : '',
+      bkDay: bkDayInfo ? bkDayInfo.long : '', bkBarber: bkBar ? bkBar.n : '', bkService: bk ? this.SERVICES[bk.service][0] : '', bkName: bk ? bk.name : '',
+      onTheDay: !!soon, notYet: !!bk && !soon,
+      fromText: bk ? 'From ' + (bk.day === 0 ? '' : this.dayInfo(bk.day).mid + ', ') + this.hm(bk.time - 15) + ' you can tell us you\'re here, or running late.' : '',
+      hereLabel: s.here ? 'Here ✓' : 'I\'m here', hereStyle: ghost(s.here),
+      here: () => { if (s.here) return; this.setState({ here: true }); this.flash((bkBar ? bkBar.n : 'Your barber') + ' knows you\'re here.'); },
+      lateLabel: s.late ? 'Late noted' : 'Running late', lateStyle: ghost(s.late),
+      late: () => { if (s.late) return; this.setState({ late: true }); this.flash((bkBar ? bkBar.n : 'Your barber') + ' knows you\'re running late.'); },
+      calendar: () => this.flash('Calendar file saved. No account needed.'),
+      askCancel: () => this.setState({ confirmCancel: true }),
+      keep: () => this.setState({ confirmCancel: false }),
+      cancel: () => this.setState({ confirmCancel: false, screen: 'cancelled' }),
+      restart: () => this.setState({ screen: 'book', step: 1, barber: null, service: null, day: 0, time: null, booking: null }),
+      confirmCancel: s.confirmCancel, toast: !!s.toast, toastText: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

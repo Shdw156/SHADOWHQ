@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Barber board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0C}
+a{color:#EDEBE6}a:hover{color:#C9A96E}
+input::placeholder{color:#6A6761}
+input:focus{outline:none;border-color:#EDEBE6}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; position: relative; overflow: hidden; box-sizing: border-box; background: #0B0B0C; color: #EDEBE6; font-family: Geist, sans-serif; padding: 24px 30px; display: flex; flex-direction: column; gap: 18px">
+
+  <div style="display: flex; align-items: center; gap: 12px">
+    <div style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #EDEBE6; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 19px">N</div>
+    <div style="font-family: 'Instrument Serif', serif; font-size: 28px; margin-left: 4px">Northgate</div>
+    <div style="{{statusStyle}}"><span style="{{statusDot}}"></span>{{statusText}}</div>
+    <div style="flex-grow: 1"></div>
+    <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #8E8B85; margin-right: 6px">SAT 2:20 PM</span>
+    <button type="button" onClick="{{togglePause}}" style="height: 46px; padding: 0 16px; border-radius: 10px; background: transparent; border: 1px solid #34343A; color: #EDEBE6; font-family: Geist, sans-serif; font-size: 14px; font-weight: 500">{{pauseLabel}}</button>
+    <button type="button" onClick="{{openTv}}" style="height: 46px; padding: 0 16px; border-radius: 10px; background: transparent; border: 1px solid #34343A; color: #EDEBE6; font-family: Geist, sans-serif; font-size: 14px; font-weight: 500">TV screens</button>
+    <button type="button" onClick="{{openBook}}" style="height: 46px; padding: 0 16px; border-radius: 10px; background: transparent; border: 1px solid #EDEBE6; color: #EDEBE6; font-family: Geist, sans-serif; font-size: 14px; font-weight: 600">+ Add booking</button>
+    <button type="button" onClick="{{openSheet}}" style="height: 46px; padding: 0 16px; border-radius: 10px; background: #EDEBE6; border: none; color: #0B0B0C; font-family: Geist, sans-serif; font-size: 14px; font-weight: 600">+ Add walk-in</button>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{chairs}}" as="c" hint-placeholder-count="3">
+      <div style="{{c.card}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85"><span>{{c.label}}</span><span style="{{c.tagStyle}}">{{c.tag}}</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px">
+          <span style="font-family: 'Instrument Serif', serif; font-size: 32px; line-height: 1">{{c.barber}}</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #C9A96E; text-align: right">{{c.nextBooking}}</span>
+        </div>
+        <sc-if value="{{c.isBusy}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px">{{c.client}} <span style="color: #8E8B85">· {{c.service}}</span></span><span style="font-family: 'Geist Mono', monospace; font-size: 18px">{{c.timer}}</span></div>
+          <button type="button" onClick="{{c.finish}}" style="height: 44px; border-radius: 10px; background: transparent; border: 1px solid #EDEBE6; color: #EDEBE6; font-family: Geist, sans-serif; font-size: 14px; font-weight: 500">Finished</button>
+        </sc-if>
+        <sc-if value="{{c.isFree}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14.5px; color: #EDEBE6">{{c.nextText}}</span>
+            <span style="font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #8E8B85">{{c.nextSub}}</span>
+          </div>
+          <button type="button" onClick="{{c.callNext}}" style="{{c.callStyle}}">{{c.callLabel}}</button>
+        </sc-if>
+        <sc-if value="{{c.isBreak}}" hint-placeholder-val="{{false}}">
+          <div style="font-size: 15px; color: #8E8B85">On break · back 2:30</div>
+          <button type="button" onClick="{{c.back}}" style="height: 44px; border-radius: 10px; background: transparent; border: 1px solid #34343A; color: #A9A6A0; font-family: Geist, sans-serif; font-size: 14px">Back in the chair</button>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #8E8B85"><span>BOOKED · NEXT 3 HOURS</span><span>{{bookedCount}}</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{bookings}}" as="k" hint-placeholder-count="4">
+        <div style="box-sizing: border-box; height: 134px; padding: 12px 14px 12px 16px; border-radius: 12px; border: 1px solid #26262A; box-shadow: inset 3px 0 0 #C9A96E; display: flex; flex-direction: column; justify-content: space-between">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Geist Mono', monospace; font-size: 18px; font-weight: 500">{{k.time}}</span><span style="{{k.chip}}">{{k.status}}</span></div>
+          <div style="display: flex; align-items: baseline; gap: 6px; min-width: 0"><span style="font-family: 'Instrument Serif', serif; font-size: 22px; line-height: 1.05">{{k.name}}</span><span style="font-size: 12px; color: #8E8B85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{k.meta}}</span></div>
+          <div style="display: flex; gap: 6px">
+            <button type="button" onClick="{{k.main}}" style="{{k.mainStyle}}">{{k.mainLabel}}</button>
+            <button type="button" onClick="{{k.noShow}}" style="height: 44px; padding: 0 12px; border-radius: 10px; background: transparent; border: 1px solid #34343A; color: #A9A6A0; font-family: Geist, sans-serif; font-size: 13px">No-show</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{noBookings}}" hint-placeholder-val="{{false}}">
+      <div style="height: 48px; display: flex; align-items: center; border-top: 1px solid #1E1E21; font-size: 14px; color: #6E6B65">No more bookings in the next 3 hours.</div>
+    </sc-if>
+  </div>
+
+  <div style="display: flex; flex-direction: column; min-height: 0; flex-grow: 1">
+    <div style="display: grid; grid-template-columns: 52px 1.5fr 1fr 1fr 0.8fr 0.9fr 196px; gap: 12px; padding: 0 16px 8px; font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #8E8B85">
+      <span>NO.</span><span>THE LINE</span><span>SERVICE</span><span>BARBER</span><span>WAITED</span><span>STATUS</span><span></span>
+    </div>
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div style="display: grid; grid-template-columns: 52px 1.5fr 1fr 1fr 0.8fr 0.9fr 196px; gap: 12px; align-items: center; height: 52px; padding: 0 16px; border-top: 1px solid #1E1E21">
+        <span style="font-family: 'Geist Mono', monospace; font-size: 14px; color: #8E8B85">{{r.no}}</span>
+        <div style="display: flex; align-items: baseline; gap: 10px; min-width: 0"><span style="font-family: 'Instrument Serif', serif; font-size: 22px; line-height: 1.05">{{r.name}}</span><span style="font-size: 11.5px; color: #8E8B85; white-space: nowrap">{{r.via}}</span></div>
+        <span style="font-size: 14px">{{r.service}}</span>
+        <span style="font-size: 14px; color: #A9A6A0">{{r.pref}}</span>
+        <span style="font-family: 'Geist Mono', monospace; font-size: 13px; color: #A9A6A0">{{r.waited}}</span>
+        <span style="{{r.chip}}">{{r.status}}</span>
+        <div style="display: flex; gap: 8px; justify-content: flex-end">
+          <button type="button" onClick="{{r.seat}}" style="height: 44px; padding: 0 18px; border-radius: 10px; background: #EDEBE6; border: none; color: #0B0B0C; font-family: Geist, sans-serif; font-size: 13px; font-weight: 600">Seat</button>
+          <button type="button" onClick="{{r.noShow}}" style="height: 44px; padding: 0 14px; border-radius: 10px; background: transparent; border: 1px solid #34343A; color: #A9A6A0; font-family: Geist, sans-serif; font-size: 13px">No-show</button>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+      <div style="border-top: 1px solid #1E1E21; padding: 30px 16px; font-family: 'Instrument Serif', serif; font-size: 26px; color: #6E6B65">The list is clear.</div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; left: 30px; bottom: 24px; display: flex; align-items: center; gap: 18px; background: #EDEBE6; color: #0B0B0C; border-radius: 12px; padding: 0 8px 0 18px; height: 52px; font-size: 14px; font-weight: 500">
+      <span>{{toastText}}</span>
+      <sc-if value="{{canAct}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{act}}" style="height: 40px; padding: 0 14px; border-radius: 8px; background: #0B0B0C; color: #EDEBE6; border: none; font-family: Geist, sans-serif; font-size: 13px; font-weight: 600">{{actLabel}}</button></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheet}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; background: rgba(5,5,6,0.6); display: flex; justify-content: flex-end">
+      <div style="width: 420px; height: 100%; box-sizing: border-box; background: #141416; border-left: 1px solid #2A2A2E; padding: 30px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Instrument Serif', serif; font-size: 34px">{{sheetTitle}}</span><button type="button" onClick="{{closeSheet}}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 10px; background: transparent; border: 1px solid #34343A; color: #EDEBE6; font-size: 18px">×</button></div>
+
+        <sc-if value="{{isWalkSheet}}" hint-placeholder-val="{{true}}">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="wk-name" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">NAME</label>
+            <input id="wk-name" type="text" value="{{formName}}" onChange="{{onFormName}}" placeholder="First name" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #2E2E33; background: #0B0B0C; color: #EDEBE6; font-size: 16px; font-family: Geist, sans-serif">
+          </div>
+          <div style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">SERVICE</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px">
+            <sc-for list="{{formServices}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+          </div>
+          <div style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">BARBER</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px">
+            <sc-for list="{{formBarbers}}" as="f" hint-placeholder-count="4"><button type="button" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+          </div>
+          <div style="margin-top: auto; font-size: 13px; color: #8E8B85">Walk-ins go to the back of the line. No phone number needed.</div>
+          <button type="button" onClick="{{addWalkIn}}" style="height: 54px; border-radius: 12px; background: #EDEBE6; border: none; color: #0B0B0C; font-family: Geist, sans-serif; font-size: 15px; font-weight: 600">Add to the line</button>
+        </sc-if>
+
+        <sc-if value="{{isBookSheet}}" hint-placeholder-val="{{false}}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="bk-name" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">NAME</label>
+              <input id="bk-name" type="text" value="{{bkName}}" onChange="{{onBkName}}" placeholder="First name" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #2E2E33; background: #0B0B0C; color: #EDEBE6; font-size: 16px; font-family: Geist, sans-serif">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <label for="bk-phone" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">MOBILE (OPTIONAL)</label>
+              <input id="bk-phone" type="tel" inputmode="tel" value="{{bkPhone}}" onChange="{{onBkPhone}}" placeholder="07…" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #2E2E33; background: #0B0B0C; color: #EDEBE6; font-size: 16px; font-family: Geist, sans-serif">
+            </div>
+          </div>
+          <div style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">BARBER</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px">
+            <sc-for list="{{bkBarbers}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+          </div>
+          <div style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">SERVICE</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px">
+            <sc-for list="{{bkServices}}" as="f" hint-placeholder-count="3"><button type="button" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+          </div>
+          <div style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">FREE TIMES TODAY</div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: -8px">
+            <sc-for list="{{bkTimes}}" as="f" hint-placeholder-count="8"><button type="button" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+          </div>
+          <div style="margin-top: auto; font-size: 13px; line-height: 1.5; color: #8E8B85">{{bkNote}}</div>
+          <button type="button" onClick="{{addBooking}}" style="{{bkBtnStyle}}">{{bkBtnLabel}}</button>
+        </sc-if>
+
+        <sc-if value="{{isTvSheet}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; flex-direction: column">
+            <sc-for list="{{screens}}" as="sc" hint-placeholder-count="1">
+              <div style="display: flex; align-items: center; justify-content: space-between; height: 58px; border-top: 1px solid #26262A">
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Instrument Serif', serif; font-size: 21px">{{sc.name}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #8E8B85">{{sc.seen}}</span></div>
+                <button type="button" onClick="{{sc.remove}}" style="height: 44px; padding: 0 14px; border-radius: 10px; background: transparent; border: 1px solid #34343A; color: #A9A6A0; font-family: Geist, sans-serif; font-size: 13px">Remove</button>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top: 6px; font-family: 'Instrument Serif', serif; font-size: 24px">Add a screen</div>
+          <div style="font-size: 13.5px; line-height: 1.5; color: #A9A6A0">On the TV's browser, open chairline.tcfcore.com/tv. Type the code it shows.</div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="tv-code" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">CODE ON THE TV</label>
+            <input id="tv-code" type="text" autocomplete="off" value="{{tvCode}}" onChange="{{onTvCode}}" placeholder="K7P 2QD" style="height: 58px; box-sizing: border-box; padding: 0 16px; border-radius: 10px; border: 1px solid #2E2E33; background: #0B0B0C; color: #EDEBE6; font-size: 26px; letter-spacing: 0.12em; font-family: 'Geist Mono', monospace; text-transform: uppercase">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="tv-name" style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85">NAME THIS SCREEN</label>
+            <input id="tv-name" type="text" value="{{tvName}}" onChange="{{onTvName}}" placeholder="Front window" style="height: 50px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #2E2E33; background: #0B0B0C; color: #EDEBE6; font-size: 16px; font-family: Geist, sans-serif">
+          </div>
+          <sc-if value="{{tvErr}}" hint-placeholder-val="{{false}}">
+            <div style="font-size: 12.5px; color: #E9A99E">Enter the 6-character code on the TV.</div>
+          </sc-if>
+          <div style="margin-top: auto; font-size: 13px; color: #8E8B85">The TV switches over within a few seconds and stays paired after it's switched off.</div>
+          <button type="button" onClick="{{pair}}" style="height: 54px; border-radius: 12px; background: #EDEBE6; border: none; color: #0B0B0C; font-family: Geist, sans-serif; font-size: 15px; font-weight: 600">Pair screen</button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.nextId = 60;
+    this.NOW = 14 * 60 + 20; // Saturday, 2:20 PM (minutes from midnight)
+    this.DUR = { 'Skin fade': 30, 'Haircut': 25, 'Beard trim': 15 };
+    this.OFFERS = { Dan: ['Skin fade', 'Haircut', 'Beard trim'], Kofi: ['Haircut', 'Beard trim'], Reece: ['Skin fade', 'Haircut', 'Beard trim'] };
+    this.state = {
+      paused: false, sheet: '', toast: '', action: null, actionLabel: '',
+      form: { name: '', service: 'Haircut', pref: 'First free' },
+      bk: { name: '', phone: '', barber: 'Dan', service: 'Haircut', time: null },
+      tv: { code: '', name: '', err: false },
+      screens: [{ id: 1, name: 'Front window', seen: 'LAST SEEN 2:19 PM' }],
+      chairs: [
+        { id: 1, barber: 'Dan', client: 'Marcus', service: 'Skin fade', secs: 1122, brk: false },
+        { id: 2, barber: 'Kofi', client: null, service: '', secs: 0, brk: false },
+        { id: 3, barber: 'Reece', client: null, service: '', secs: 0, brk: true }
+      ],
+      bookings: [
+        { id: 'b1', time: 14 * 60 + 30, name: 'Ellis', barber: 'Kofi', service: 'Haircut', arrived: true, reminded: true },
+        { id: 'b2', time: 14 * 60 + 45, name: 'Theo', barber: 'Dan', service: 'Skin fade', arrived: false, reminded: true },
+        { id: 'b3', time: 15 * 60, name: 'Kwame', barber: 'Reece', service: 'Skin fade', arrived: false, reminded: true },
+        { id: 'b4', time: 15 * 60 + 45, name: 'Nia', barber: 'Kofi', service: 'Beard trim', arrived: false, reminded: false }
+      ],
+      queue: [
+        { id: 41, name: 'Leon', via: 'Joined from home', service: 'Haircut', pref: 'Kofi', waited: 22 },
+        { id: 42, name: 'Amir', via: 'Walked in', service: 'Skin fade', pref: 'First free', waited: 19 },
+        { id: 43, name: 'Sam', via: 'Joined from home', service: 'Beard trim', pref: 'Dan', waited: 15 },
+        { id: 44, name: 'Jordan', via: 'Joined from home', service: 'Skin fade', pref: 'First free', waited: 9 },
+        { id: 45, name: 'Tyler', via: 'Walked in', service: 'Haircut', pref: 'Reece', waited: 6 },
+        { id: 46, name: 'Callum', via: 'Joined from home', service: 'Skin fade', pref: 'First free', waited: 3 }
+      ]
+    };
+  }
+  componentDidMount() { this.iv = setInterval(() => this.setState({ chairs: this.state.chairs.map((c) => c.client ? { ...c, secs: c.secs + 1 } : c) }), 1000); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.tt); }
+  flash(text, action, label) { clearTimeout(this.tt); this.setState({ toast: text, action: action || null, actionLabel: label || 'Undo' }); this.tt = setTimeout(() => this.setState({ toast: '', action: null }), 4000); }
+  hm(t) { const h = Math.floor(t / 60), m = t % 60; return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0'); }
+  booksFor(barber) { return this.state.bookings.filter((b) => b.barber === barber).sort((a, b) => a.time - b.time); }
+  dueFor(barber) { return this.booksFor(barber).find((b) => b.time <= this.NOW + 5) || null; }
+  // Mirrors nextForChair() in src/queue/engine.ts: due booking, else a walk-in that fits before the next booking.
+  nextFor(c) {
+    const books = this.booksFor(c.barber);
+    const due = books.find((b) => b.time <= this.NOW + 5);
+    if (due) return { kind: 'booking', item: due };
+    const nextB = books[0];
+    const mine = this.state.queue.filter((q) => (q.pref === c.barber || q.pref === 'First free') && this.OFFERS[c.barber].includes(q.service));
+    if (!nextB) return mine[0] ? { kind: 'walkin', item: mine[0] } : null;
+    const fit = mine.find((q) => this.NOW + this.DUR[q.service] <= nextB.time);
+    if (fit) return { kind: 'walkin', item: fit, before: nextB };
+    if (nextB.arrived) return { kind: 'booking', item: nextB };
+    return { kind: 'keep', item: nextB };
+  }
+  seatIn(chairId, name, service) {
+    this.setState({ chairs: this.state.chairs.map((c) => c.id === chairId ? { ...c, client: name, service: service, secs: 0 } : c) });
+  }
+  seat(row, chairId, force) {
+    const s = this.state;
+    const free = s.chairs.filter((c) => !c.client && !c.brk && this.OFFERS[c.barber].includes(row.service) && (chairId ? c.id === chairId : (row.pref === 'First free' || c.barber === row.pref)));
+    if (!free.length) { this.flash(row.pref === 'First free' ? 'No free chair yet.' : row.pref + '\'s chair isn\'t free yet.'); return; }
+    const chair = free.find((c) => !this.dueFor(c.barber)) || free[0];
+    // Mirrors runsIntoBooking(): warn if this cut would run into the chair's next booking.
+    const due = this.booksFor(chair.barber).find((x) => x.time < this.NOW + this.DUR[row.service]);
+    if (due && !force) { this.flash(chair.barber + ' has ' + due.name + ' booked at ' + this.hm(due.time) + '.', () => this.seat(row, chair.id, true), 'Seat anyway'); return; }
+    this.setState({ queue: this.state.queue.filter((q) => q.id !== row.id) });
+    this.seatIn(chair.id, row.name, row.service);
+    this.flash(row.name + ' seated with ' + chair.barber + '.');
+  }
+  seatBooking(b) {
+    const chair = this.state.chairs.find((c) => c.barber === b.barber);
+    if (!chair || chair.client || chair.brk) { this.flash(b.barber + '\'s chair isn\'t free yet.'); return; }
+    this.setState({ bookings: this.state.bookings.filter((x) => x.id !== b.id) });
+    this.seatIn(chair.id, b.name, b.service);
+    this.flash(b.name + ' seated with ' + b.barber + '. Booked ' + this.hm(b.time) + '.');
+  }
+  freeTimes(barber, service) {
+    const dur = this.DUR[service];
+    const busy = this.booksFor(barber).map((b) => [b.time, b.time + this.DUR[b.service]]);
+    const chair = this.state.chairs.find((c) => c.barber === barber);
+    if (chair && chair.client) busy.push([this.NOW, this.NOW + Math.max(2, this.DUR[chair.service] - Math.floor(chair.secs / 60))]);
+    if (chair && chair.brk) busy.push([this.NOW, 14 * 60 + 30]);
+    const out = [];
+    for (let t = 14 * 60 + 30; t + dur <= 18 * 60 && out.length < 8; t += 15) {
+      if (!busy.some(([a, z]) => t < z && a < t + dur)) out.push(t);
+    }
+    return out;
+  }
+  renderVals() {
+    const s = this.state;
+    const mmss = (t) => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+    const wait = s.queue.length * 6;
+    const pill = (on, dim) => 'height: 44px; padding: 0 16px; border-radius: 22px; font-family: Geist, sans-serif; font-size: 14px; ' + (on ? 'background: #EDEBE6; color: #0B0B0C; border: 1px solid #EDEBE6; font-weight: 600' : 'background: transparent; color: ' + (dim ? '#4A4A50' : '#EDEBE6') + '; border: 1px solid ' + (dim ? '#1E1E21' : '#34343A'));
+    const timePill = (on) => 'height: 44px; border-radius: 10px; font-family: \'Geist Mono\', monospace; font-size: 14px; ' + (on ? 'background: #EDEBE6; color: #0B0B0C; border: 1px solid #EDEBE6; font-weight: 500' : 'background: transparent; color: #EDEBE6; border: 1px solid #34343A');
+    const upcoming = s.bookings.filter((b) => b.time <= this.NOW + 180).sort((a, b) => a.time - b.time).slice(0, 4);
+    const bkFree = this.freeTimes(s.bk.barber, s.bk.service);
+    const bkReady = !!s.bk.name.trim() && s.bk.time != null;
+    const hasPhone = s.bk.phone.replace(/\D/g, '').length >= 10;
+    return {
+      statusText: s.paused ? 'PAUSED · NOT TAKING NEW GUESTS' : 'OPEN · ' + s.queue.length + ' WAITING · ~' + wait + ' MIN',
+      statusStyle: 'display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 15px; font-family: \'Geist Mono\', monospace; font-size: 11px; margin-left: 6px; border: 1px solid ' + (s.paused ? '#6B5630' : '#26262A') + '; color: ' + (s.paused ? '#E2C48A' : '#A9A6A0'),
+      statusDot: 'width: 6px; height: 6px; border-radius: 50%; background: ' + (s.paused ? '#E2C48A' : '#7FC79A'),
+      pauseLabel: s.paused ? 'Resume list' : 'Pause list',
+      togglePause: () => { this.setState({ paused: !s.paused }); this.flash(s.paused ? 'List open again.' : 'Paused. Guests can\'t join online. Bookings still work.'); },
+      openSheet: () => this.setState({ sheet: 'walk', form: { name: '', service: 'Haircut', pref: 'First free' } }),
+      openBook: () => this.setState({ sheet: 'book', bk: { name: '', phone: '', barber: 'Dan', service: 'Haircut', time: null } }),
+      openTv: () => this.setState({ sheet: 'tv', tv: { code: '', name: '', err: false } }),
+      closeSheet: () => this.setState({ sheet: '' }),
+      sheet: !!s.sheet, isWalkSheet: s.sheet === 'walk', isBookSheet: s.sheet === 'book', isTvSheet: s.sheet === 'tv',
+      sheetTitle: s.sheet === 'book' ? 'Add a booking' : s.sheet === 'tv' ? 'TV screens' : 'Add a walk-in',
+      toast: !!s.toast, toastText: s.toast, canAct: !!s.action, actLabel: s.actionLabel,
+      act: () => { if (s.action) { const f = s.action; clearTimeout(this.tt); this.setState({ toast: '', action: null }); f(); } },
+      empty: s.queue.length === 0,
+      chairs: s.chairs.map((c) => {
+        const busy = !!c.client, brk = c.brk && !busy;
+        const nb = this.booksFor(c.barber)[0];
+        const n = !busy && !brk ? this.nextFor(c) : null;
+        let nextText = 'Nobody waiting for ' + c.barber, nextSub = 'NOTHING BOOKED', callLabel = 'Nobody to call', canCall = false;
+        if (n && n.kind === 'booking') { nextText = 'Booked ' + this.hm(n.item.time) + ': ' + n.item.name + ' · ' + n.item.service; nextSub = n.item.arrived ? 'ARRIVED' : 'DUE · NOT HERE YET'; callLabel = 'Call ' + n.item.name; canCall = true; }
+        if (n && n.kind === 'walkin') { nextText = 'Next for ' + c.barber + ': ' + n.item.name + ' · ' + n.item.service; nextSub = n.before ? 'DONE BY ' + this.hm(this.NOW + this.DUR[n.item.service]) + ', BEFORE ' + n.before.name.toUpperCase() + ' AT ' + this.hm(n.before.time) : 'FROM THE LINE'; callLabel = 'Call ' + n.item.name; canCall = true; }
+        if (n && n.kind === 'keep') { nextText = 'Keeping free for ' + n.item.name + ' · booked ' + this.hm(n.item.time); nextSub = 'NO WALK-IN FITS BEFORE THEN'; callLabel = 'Waiting for ' + n.item.name; }
+        return {
+          label: 'CHAIR ' + c.id, barber: c.barber, client: c.client, service: c.service, timer: mmss(c.secs),
+          nextBooking: nb ? 'NEXT BOOKING ' + this.hm(nb.time) + ' · ' + nb.name.toUpperCase() : '',
+          isBusy: busy, isFree: !busy && !brk, isBreak: brk,
+          tag: busy ? 'IN CHAIR' : brk ? 'BREAK' : 'FREE',
+          tagStyle: 'color: ' + (busy ? '#C9A96E' : brk ? '#6E6B65' : '#7FC79A'),
+          card: 'box-sizing: border-box; height: 168px; padding: 14px 18px; border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between; background: ' + (busy ? '#141416' : 'transparent') + '; border: 1px solid ' + (busy ? '#2A2A2E' : brk ? '#1E1E21' : '#3A4A3F'),
+          nextText, nextSub, callLabel,
+          callStyle: 'height: 44px; border-radius: 10px; font-family: Geist, sans-serif; font-size: 14px; font-weight: 600; ' + (canCall ? 'background: #EDEBE6; border: none; color: #0B0B0C' : 'background: transparent; border: 1px solid #26262A; color: #6E6B65; cursor: default'),
+          callNext: () => {
+            if (!n || n.kind === 'keep') return;
+            if (n.kind === 'booking') this.seatBooking(n.item);
+            else this.seat(n.item, c.id, true);
+          },
+          finish: () => {
+            const mins = Math.max(1, Math.round(c.secs / 60));
+            this.setState({ chairs: s.chairs.map((x) => x.id === c.id ? { ...x, client: null, service: '', secs: 0 } : x) });
+            this.flash(c.client + ' finished · ' + mins + ' min. Average updated.');
+          },
+          back: () => this.setState({ chairs: s.chairs.map((x) => x.id === c.id ? { ...x, brk: false } : x) })
+        };
+      }),
+      bookedCount: s.bookings.length + (s.bookings.length === 1 ? ' BOOKING' : ' BOOKINGS') + ' LEFT TODAY',
+      noBookings: upcoming.length === 0,
+      bookings: upcoming.map((b) => {
+        const due = !b.arrived && b.time <= this.NOW + 5;
+        const st = b.arrived ? ['ARRIVED', 'background: #18241C; color: #9AD3AE'] : due ? ['DUE', 'background: #2A2418; color: #E2C48A'] : b.reminded ? ['REMINDED', 'background: #1A1A1D; color: #A9A6A0'] : ['BOOKED', 'background: #1A1A1D; color: #8E8B85'];
+        return {
+          time: this.hm(b.time), name: b.name, meta: b.barber + ' · ' + b.service, status: st[0],
+          chip: 'height: 22px; padding: 0 8px; display: flex; align-items: center; border-radius: 11px; font-family: \'Geist Mono\', monospace; font-size: 10px; ' + st[1],
+          mainLabel: b.arrived ? 'Seat' : 'Arrived',
+          mainStyle: 'flex: 1; height: 44px; border-radius: 10px; font-family: Geist, sans-serif; font-size: 13px; font-weight: 600; ' + (b.arrived ? 'background: #EDEBE6; border: none; color: #0B0B0C' : 'background: transparent; border: 1px solid #EDEBE6; color: #EDEBE6'),
+          main: () => {
+            if (b.arrived) { this.seatBooking(b); return; }
+            this.setState({ bookings: this.state.bookings.map((x) => x.id === b.id ? { ...x, arrived: true } : x) });
+            this.flash(b.name + ' is here for ' + this.hm(b.time) + ' with ' + b.barber + '.');
+          },
+          noShow: () => {
+            const before = this.state.bookings;
+            this.setState({ bookings: before.filter((x) => x.id !== b.id) });
+            this.flash(b.name + ' marked as a no-show. ' + this.hm(b.time) + ' is free again.', () => this.setState({ bookings: before }));
+          }
+        };
+      }),
+      rows: s.queue.map((q, i) => ({
+        no: String(i + 1).padStart(2, '0'), name: q.name, via: q.via, service: q.service, pref: q.pref,
+        waited: q.waited ? q.waited + ' MIN' : 'NOW',
+        status: i < 2 && q.via !== 'Walked in' ? 'TEXTED' : i < 2 ? 'IN SHOP' : q.via === 'Walked in' ? 'IN SHOP' : 'AWAY',
+        chip: 'justify-self: start; height: 24px; padding: 0 9px; display: flex; align-items: center; border-radius: 12px; font-family: \'Geist Mono\', monospace; font-size: 10.5px; ' + (i < 2 && q.via !== 'Walked in' ? 'background: #2A2418; color: #E2C48A' : q.via === 'Walked in' || i < 2 ? 'background: #18241C; color: #9AD3AE' : 'background: #1A1A1D; color: #8E8B85'),
+        seat: () => this.seat(q),
+        noShow: () => {
+          const before = this.state.queue;
+          this.setState({ queue: before.filter((x) => x.id !== q.id) });
+          this.flash(q.name + ' marked as a no-show.', () => this.setState({ queue: before }));
+        }
+      })),
+      formName: s.form.name,
+      onFormName: (e) => this.setState({ form: { ...s.form, name: e.target.value } }),
+      formServices: ['Skin fade', 'Haircut', 'Beard trim'].map((v) => ({ label: v, style: pill(s.form.service === v), pick: () => this.setState({ form: { ...s.form, service: v, pref: s.form.pref !== 'First free' && !this.OFFERS[s.form.pref].includes(v) ? 'First free' : s.form.pref } }) })),
+      formBarbers: ['First free', 'Dan', 'Kofi', 'Reece'].map((v) => {
+        const can = v === 'First free' || this.OFFERS[v].includes(s.form.service);
+        return { label: v, style: pill(s.form.pref === v, !can), pick: () => { if (can) this.setState({ form: { ...s.form, pref: v } }); } };
+      }),
+      addWalkIn: () => {
+        const nm = s.form.name.trim() || 'Walk-in';
+        this.setState({ sheet: '', queue: s.queue.concat([{ id: this.nextId++, name: nm, via: 'Walked in', service: s.form.service, pref: s.form.pref, waited: 0 }]) });
+        this.flash(nm + ' added at No. ' + String(s.queue.length + 1).padStart(2, '0') + '.');
+      },
+      bkName: s.bk.name, bkPhone: s.bk.phone,
+      onBkName: (e) => this.setState({ bk: { ...s.bk, name: e.target.value } }),
+      onBkPhone: (e) => this.setState({ bk: { ...s.bk, phone: e.target.value } }),
+      bkBarbers: ['Dan', 'Kofi', 'Reece'].map((v) => ({ label: v, style: pill(s.bk.barber === v), pick: () => this.setState({ bk: { ...s.bk, barber: v, service: this.OFFERS[v].includes(s.bk.service) ? s.bk.service : this.OFFERS[v][0], time: null } }) })),
+      bkServices: ['Skin fade', 'Haircut', 'Beard trim'].map((v) => {
+        const can = this.OFFERS[s.bk.barber].includes(v);
+        return { label: v, style: pill(s.bk.service === v, !can), pick: () => { if (can) this.setState({ bk: { ...s.bk, service: v, time: null } }); } };
+      }),
+      bkTimes: bkFree.map((t) => ({ label: this.hm(t), style: timePill(s.bk.time === t), pick: () => this.setState({ bk: { ...s.bk, time: t } }) })),
+      bkNote: hasPhone ? 'They\'ll get one reminder text an hour before. Never marketing.' : 'No mobile, no reminder text. Add one if they want it.',
+      bkBtnLabel: s.bk.time != null ? 'Book ' + this.hm(s.bk.time) + ' with ' + s.bk.barber : 'Pick a time',
+      bkBtnStyle: 'height: 54px; border-radius: 12px; border: none; font-family: Geist, sans-serif; font-size: 15px; font-weight: 600; ' + (bkReady ? 'background: #EDEBE6; color: #0B0B0C' : 'background: #1A1A1D; color: #6E6B65; cursor: default'),
+      addBooking: () => {
+        if (!bkReady) { if (s.bk.time != null) this.flash('Add their first name.'); return; }
+        const b = { id: 'b' + this.nextId++, time: s.bk.time, name: s.bk.name.trim().slice(0, 30), barber: s.bk.barber, service: s.bk.service, arrived: false, reminded: false };
+        this.setState({ sheet: '', bookings: s.bookings.concat([b]) });
+        this.flash('Booked: ' + b.name + ', ' + this.hm(b.time) + ' with ' + b.barber + '.');
+      },
+      screens: s.screens.map((x) => ({ name: x.name, seen: x.seen, remove: () => { this.setState({ screens: s.screens.filter((y) => y.id !== x.id) }); this.flash(x.name + ' removed. It shows a new code now.'); } })),
+      tvCode: s.tv.code, tvName: s.tv.name, tvErr: s.tv.err,
+      onTvCode: (e) => this.setState({ tv: { ...s.tv, code: e.target.value, err: false } }),
+      onTvName: (e) => this.setState({ tv: { ...s.tv, name: e.target.value } }),
+      pair: () => {
+        const code = s.tv.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length !== 6) { this.setState({ tv: { ...s.tv, err: true } }); return; }
+        const nm = s.tv.name.trim() || 'Screen ' + (s.screens.length + 1);
+        this.setState({ screens: s.screens.concat([{ id: this.nextId++, name: nm, seen: 'PAIRED JUST NOW' }]), tv: { code: '', name: '', err: false } });
+        this.flash('Paired. Look at the TV.');
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

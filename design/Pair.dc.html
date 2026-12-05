@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop TV — pair this screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0C}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #0B0B0C; color: #ECE8DF; font-family: Geist, sans-serif; padding: 52px 64px; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 26px; border-bottom: 1px solid #2B2A27">
+    <div style="display: flex; align-items: baseline; gap: 14px">
+      <span style="font-family: 'Instrument Serif', serif; font-size: 34px">Chairline</span>
+      <span style="font-family: 'Geist Mono', monospace; font-size: 13px; letter-spacing: 0.16em; color: #8F8A80">BY TCF</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 16px; border-radius: 19px; border: 1px solid #6B5630; font-family: 'Geist Mono', monospace; font-size: 14px; letter-spacing: 0.08em; color: #E2C48A"><span style="width: 8px; height: 8px; border-radius: 50%; background: #E2C48A"></span>{{chip}}</div>
+  </div>
+
+  <div style="flex-grow: 1; display: flex; gap: 72px; align-items: center">
+    <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 34px">
+      <div style="font-family: 'Instrument Serif', serif; font-size: 92px; line-height: 0.98">Pair this<br><span style="font-style: italic">screen.</span></div>
+      <div style="display: flex; flex-direction: column">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+          <div style="display: flex; align-items: baseline; gap: 26px; padding: 18px 0; border-top: 1px solid #2B2A27">
+            <span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 34px; color: #C9A96E; width: 30px">{{s.n}}</span>
+            <span style="font-size: 26px; line-height: 1.35">{{s.text}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="width: 640px; flex-shrink: 0; background: #ECE8DF; color: #121210; border-radius: 2px; padding: 54px 52px; box-sizing: border-box; display: flex; flex-direction: column; gap: 30px">
+      <div style="font-size: 15px; letter-spacing: 0.26em; text-transform: uppercase; color: #6B665D">Your code</div>
+      <div style="display: flex; gap: 42px; font-family: 'Geist Mono', monospace; font-weight: 500; font-size: 120px; line-height: 1; letter-spacing: 0.06em">
+        <span>{{codeA}}</span><span>{{codeB}}</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="height: 3px; background: #D5CFC3"><div style="{{bar}}"></div></div>
+        <div style="display: flex; justify-content: space-between; font-family: 'Geist Mono', monospace; font-size: 15px; letter-spacing: 0.08em; color: #6B665D"><span>NEW CODE IN {{left}}</span><span>SINGLE USE</span></div>
+      </div>
+      <div style="font-size: 20px; line-height: 1.5; color: #3B3833">The code changes every 10 minutes. Once it's paired, this screen remembers the shop, even after it's switched off.</div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; padding-top: 22px; border-top: 1px solid #2B2A27; font-family: 'Geist Mono', monospace; font-size: 14px; letter-spacing: 0.1em; color: #8F897E">
+    <span>CHAIRLINE.TCFCORE.COM/TV</span><span>NO TYPING ON THE TV · NO LOGIN</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    this.state = { code: 'K7P2QD', left: 581 };
+  }
+  componentDidMount() {
+    this.iv = setInterval(() => {
+      const l = this.state.left - 1;
+      if (l > 0) { this.setState({ left: l }); return; }
+      let c = '';
+      for (let i = 0; i < 6; i++) c += this.ALPHA.charAt(Math.floor(Math.random() * this.ALPHA.length));
+      this.setState({ code: c, left: 600 });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const s = this.state;
+    return {
+      chip: 'SCREEN NOT PAIRED',
+      codeA: s.code.slice(0, 3), codeB: s.code.slice(3),
+      left: Math.floor(s.left / 60) + ':' + String(s.left % 60).padStart(2, '0'),
+      bar: 'height: 3px; background: #121210; width: ' + (s.left / 600 * 100).toFixed(2) + '%',
+      steps: [
+        { n: '1', text: 'On the barber board, open TV screens.' },
+        { n: '2', text: 'Tap Add a screen and type this code.' },
+        { n: '3', text: 'This screen switches to your shop by itself.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

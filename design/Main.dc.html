@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customer — take your place</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0B0C}
+a{color:#EDEBE6}a:hover{color:#C9A96E}
+input::placeholder{color:#6A6761}
+input:focus{outline:none;border-color:#EDEBE6}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0B0B0C; color: #EDEBE6; font-family: Geist, sans-serif">
+
+  <sc-if value="{{isJoin}}" hint-placeholder-val="{{true}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 22px 22px 0; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="width: 36px; height: 36px; border-radius: 50%; border: 1px solid #EDEBE6; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 17px">N</div>
+          <div style="font-family: 'Instrument Serif', serif; font-size: 22px; letter-spacing: 0.01em">Northgate</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border: 1px solid #26262A; border-radius: 14px; font-family: 'Geist Mono', monospace; font-size: 11px; color: #A9A6A0"><span style="width: 6px; height: 6px; border-radius: 50%; background: #7FC79A"></span>LIVE · 7 WAITING</div>
+      </div>
+
+      <div style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+        <button type="button" style="height: 54px; border-radius: 12px; background: #141416; border: 1px solid #EDEBE6; color: #EDEBE6; font-family: Geist, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
+          <span style="font-size: 14px; font-weight: 600">Join the line</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #8E8B85">NOW · ≈ {{lineWait}} MIN</span>
+        </button>
+        <button type="button" onClick="{{toBook}}" style="height: 54px; border-radius: 12px; background: transparent; border: 1px solid #26262A; color: #EDEBE6; font-family: Geist, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">
+          <span style="font-size: 14px; font-weight: 500">Book a time</span>
+          <span style="font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #8E8B85">PICK YOUR TIME</span>
+        </button>
+      </div>
+
+      <div style="margin-top: 20px; font-family: 'Instrument Serif', serif; font-size: 46px; line-height: 1">Take your place.</div>
+      <div style="margin-top: 8px; font-size: 14px; line-height: 1.5; color: #A9A6A0">No app, no account. One text when you're nearly up.</div>
+
+      <div style="margin-top: 20px; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">CHOOSE YOUR BARBER</div>
+      <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{barbers}}" as="b" hint-placeholder-count="4">
+          <button type="button" onClick="{{b.pick}}" style="{{b.card}}">
+            <span style="{{b.avatar}}">{{b.initial}}</span>
+            <span style="font-size: 13px; font-weight: 500">{{b.name}}</span>
+            <span style="{{b.waitStyle}}">{{b.wait}}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <div style="margin-top: 22px; font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">SERVICE</div>
+      <div style="margin-top: 4px; display: flex; flex-direction: column">
+        <sc-for list="{{services}}" as="v" hint-placeholder-count="3">
+          <button type="button" onClick="{{v.pick}}" style="height: 48px; display: flex; align-items: center; gap: 12px; padding: 0; background: transparent; border: none; border-bottom: 1px solid #1E1E21; color: #EDEBE6; font-family: Geist, sans-serif; text-align: left">
+            <span style="{{v.dot}}"></span>
+            <span style="font-size: 15px; flex-grow: 1">{{v.name}}</span>
+            <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #8E8B85">{{v.mins}}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="cl-name" style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">NAME</label>
+          <input id="cl-name" type="text" autocomplete="given-name" value="{{nameInput}}" onChange="{{onName}}" placeholder="First name" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #2E2E33; background: #141416; color: #EDEBE6; font-size: 16px; font-family: Geist, sans-serif">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="cl-phone" style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #8E8B85">MOBILE</label>
+          <input id="cl-phone" type="tel" autocomplete="tel" inputmode="tel" value="{{phone}}" onChange="{{onPhone}}" placeholder="07…" style="height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 10px; border: 1px solid #2E2E33; background: #141416; color: #EDEBE6; font-size: 16px; font-family: Geist, sans-serif">
+        </div>
+      </div>
+      <sc-if value="{{err}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top: 8px; font-size: 12.5px; color: #E9A99E">Add your first name and a UK mobile to hold your place.</div>
+      </sc-if>
+
+      <div style="margin-top: auto; margin-left: -22px; margin-right: -22px; padding: 14px 22px 20px; border-top: 1px solid #1E1E21; background: #0B0B0C; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #A9A6A0"><span>{{summary}}</span><span style="font-family: 'Geist Mono', monospace; color: #EDEBE6">≈ {{eta}}</span></div>
+        <button type="button" onClick="{{join}}" style="height: 54px; border: none; border-radius: 12px; background: #EDEBE6; color: #0B0B0C; font-family: Geist, sans-serif; font-size: 16px; font-weight: 600">Take my place</button>
+        <div style="font-size: 11px; line-height: 1.45; color: #6E6B65; text-align: center">One text only, never marketing. Number deleted after 30 days. <a href="#privacy">Privacy</a></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isTicket}}" hint-placeholder-val="{{false}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid #EDEBE6; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 15px">N</div>
+          <div style="font-family: 'Instrument Serif', serif; font-size: 20px">Northgate</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 7px; font-family: 'Geist Mono', monospace; font-size: 11px; color: #A9A6A0"><span style="width: 6px; height: 6px; border-radius: 50%; background: #7FC79A"></span>LIVE</div>
+      </div>
+
+      <sc-if value="{{isNear}}" hint-placeholder-val="{{false}}">
+        <div style="background: #1A1A1D; border: 1px solid #2A2A2E; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; font-family: 'Geist Mono', monospace; font-size: 10.5px; color: #8E8B85"><span>TEXT MESSAGE · NORTHGATE</span><span>NOW</span></div>
+          <div style="font-size: 14px; line-height: 1.45">{{name}}, you're nearly up at Northgate. Head back now - we'll hold your place for 10 min.</div>
+        </div>
+      </sc-if>
+
+      <div style="background: #F1EEE7; color: #121210; border-radius: 18px; position: relative">
+        <div style="padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <span style="font-family: 'Instrument Serif', serif; font-size: 20px">Northgate Barbers</span>
+            <span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #6E685E">NO. 0047</span>
+          </div>
+          <sc-if value="{{isNear}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 14px 0 4px">
+              <span style="font-family: 'Instrument Serif', serif; font-size: 54px; line-height: 1">Head back now.</span>
+              <span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 22px; color: #7D5F2C">You're {{ordinal}} in line.</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{isFar}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; align-items: baseline; gap: 10px; padding: 2px 0">
+              <span style="font-family: 'Instrument Serif', serif; font-size: 128px; line-height: 0.95">{{ordinal}}</span>
+              <span style="font-family: 'Instrument Serif', serif; font-style: italic; font-size: 24px; color: #7D5F2C">in line</span>
+            </div>
+          </sc-if>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-family: 'Geist Mono', monospace; font-size: 12px"><span style="color: #6E685E">IN THE CHAIR</span><span style="font-size: 15px; font-weight: 500">≈ {{eta}} PM</span></div>
+        </div>
+        <div style="position: relative; height: 0; border-top: 1.5px dashed #CFC8BA; margin: 0 18px"></div>
+        <div style="position: absolute; left: -11px; top: calc(100% - 77px); width: 22px; height: 22px; border-radius: 50%; background: #0B0B0C"></div>
+        <div style="position: absolute; right: -11px; top: calc(100% - 77px); width: 22px; height: 22px; border-radius: 50%; background: #0B0B0C"></div>
+        <div style="padding: 16px 22px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #6E685E">BARBER</span><span style="font-size: 14px; font-weight: 500">{{barberName}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #6E685E">SERVICE</span><span style="font-size: 14px; font-weight: 500">{{service}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Geist Mono', monospace; font-size: 10px; color: #6E685E">NAME</span><span style="font-size: 14px; font-weight: 500">{{name}}</span></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; gap: 4px">
+          <sc-for list="{{segs}}" as="g" hint-placeholder-count="4"><span style="{{g.style}}"></span></sc-for>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-family: 'Geist Mono', monospace; font-size: 11px; color: #8E8B85"><span>{{aheadText}}</span><span>UPDATES BY ITSELF</span></div>
+      </div>
+
+      <div style="font-size: 13.5px; line-height: 1.5; color: #A9A6A0">Lock your phone and go about your day. We'll text you when you're nearly up.</div>
+
+      <div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <button type="button" onClick="{{late}}" style="{{lateStyle}}">{{lateLabel}}</button>
+        <button type="button" onClick="{{askLeave}}" style="height: 52px; border-radius: 12px; background: transparent; border: 1px solid #2E2E33; color: #A9A6A0; font-family: Geist, sans-serif; font-size: 15px">Leave queue</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isCalled}}" hint-placeholder-val="{{false}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 22px 26px 26px; background: #F1EEE7; color: #121210; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid #121210; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 15px">N</div>
+        <div style="font-family: 'Instrument Serif', serif; font-size: 20px">Northgate</div>
+      </div>
+      <div style="margin-top: 120px; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #6E685E">NO. 0047 · {{nameUpper}}</div>
+      <div style="margin-top: 10px; font-family: 'Instrument Serif', serif; font-size: 76px; line-height: 0.95">It's your<br><span style="font-style: italic">turn.</span></div>
+      <div style="margin-top: 22px; font-size: 17px">Chair 2 with <span style="font-weight: 600">Kofi</span></div>
+      <div style="margin-top: 36px; border-top: 1px solid #121210; border-bottom: 1px solid #D9D3C7; padding: 16px 0; display: flex; justify-content: space-between; align-items: baseline">
+        <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #6E685E">PLACE HELD FOR</span>
+        <span style="font-family: 'Geist Mono', monospace; font-size: 34px; font-weight: 500">{{hold}}</span>
+      </div>
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+        <button type="button" onClick="{{coming}}" style="height: 56px; border: none; border-radius: 12px; background: #121210; color: #F1EEE7; font-family: Geist, sans-serif; font-size: 16px; font-weight: 600">{{comingLabel}}</button>
+        <button type="button" onClick="{{askLeave}}" style="height: 44px; border: none; background: transparent; color: #6E685E; font-family: Geist, sans-serif; font-size: 14px; text-decoration: underline; text-underline-offset: 4px">I can't make it</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isLeft}}" hint-placeholder-val="{{false}}">
+    <div style="height: 844px; box-sizing: border-box; padding: 26px; display: flex; flex-direction: column; justify-content: center; gap: 14px">
+      <div style="font-family: 'Instrument Serif', serif; font-size: 48px; line-height: 1">Place released.</div>
+      <div style="font-size: 15px; line-height: 1.5; color: #A9A6A0">Thanks for letting us know. The next person has moved up.</div>
+      <button type="button" onClick="{{restart}}" style="margin-top: 14px; height: 52px; border-radius: 12px; border: 1px solid #EDEBE6; background: transparent; color: #EDEBE6; font-family: Geist, sans-serif; font-size: 15px">Rejoin the queue</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{confirmLeave}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; background: rgba(5,5,6,0.66); display: flex; align-items: flex-end">
+      <div style="width: 100%; box-sizing: border-box; background: #141416; border-top: 1px solid #2A2A2E; border-radius: 22px 22px 0 0; padding: 12px 22px 24px; display: flex; flex-direction: column; gap: 12px">
+        <div style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #3A3A3F"></div>
+        <div style="font-family: 'Instrument Serif', serif; font-size: 30px; line-height: 1.05">Give up your place?</div>
+        <div style="font-size: 14px; line-height: 1.5; color: #A9A6A0">Everyone behind you moves up. If you rejoin, you'll go to the back.</div>
+        <button type="button" onClick="{{cancelLeave}}" style="height: 52px; border: none; border-radius: 12px; background: #EDEBE6; color: #0B0B0C; font-family: Geist, sans-serif; font-size: 15px; font-weight: 600">Keep my place</button>
+        <button type="button" onClick="{{leave}}" style="height: 48px; border: none; background: transparent; color: #E9A99E; font-family: Geist, sans-serif; font-size: 15px">Give it up</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; left: 22px; right: 22px; bottom: 96px; background: #EDEBE6; color: #0B0B0C; border-radius: 12px; padding: 13px 16px; font-size: 14px; font-weight: 500">{{toastText}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["join","ticket","near","called"],"default":"join"},"accent":{"editor":"color","default":"#C9A96E","options":["#C9A96E","#B5654A","#7E9CC7","#EDEBE6"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const st = props.start || 'join';
+    const pos = st === 'near' ? 2 : st === 'called' ? 0 : 4;
+    this.state = { screen: st, barber: 'Any', service: 'Skin fade', name: st === 'join' ? '' : 'Jordan', phone: '', err: false,
+      pos: pos, startPos: 4, sim: false, tick: 0, late: 0, hold: 600, confirmLeave: false, toast: '', coming: false };
+  }
+  componentDidMount() { this.iv = setInterval(() => this.step(), 1000); }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.tt); }
+  flash(t) { clearTimeout(this.tt); this.setState({ toast: t }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  step() {
+    const s = this.state;
+    if (s.screen === 'called') { if (s.hold > 0) this.setState({ hold: s.hold - 1 }); return; }
+    if (!s.sim || (s.screen !== 'ticket' && s.screen !== 'near') || s.confirmLeave) return;
+    const t = s.tick + 1;
+    if (t % 5 !== 0) { this.setState({ tick: t }); return; }
+    const p = s.pos - 1;
+    if (p <= 0) this.setState({ tick: t, pos: 0, screen: 'called', hold: 600 });
+    else this.setState({ tick: t, pos: p, screen: p <= 2 ? 'near' : 'ticket' });
+  }
+  renderVals() {
+    const s = this.state;
+    const accent = this.props.accent ?? '#C9A96E';
+    const B = [
+      { k: 'Any', n: 'First free', i: '1st', w: 15, p: 4 },
+      { k: 'Dan', n: 'Dan', i: 'D', w: 20, p: 2 },
+      { k: 'Kofi', n: 'Kofi', i: 'K', w: 35, p: 5 },
+      { k: 'Reece', n: 'Reece', i: 'R', w: 45, p: 3 }
+    ];
+    const S = [['Skin fade', '30 MIN'], ['Haircut', '25 MIN'], ['Beard trim', '15 MIN']];
+    const cur = B.find((b) => b.k === s.barber) || B[0];
+    const fmt = (m) => { const h = Math.floor(m / 60), mm = m % 60; return (h > 12 ? h - 12 : h) + ':' + String(mm).padStart(2, '0'); };
+    const eta = fmt(14 * 60 + 20 + cur.w + s.late);
+    const ord = (n) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
+    const total = Math.max(s.startPos, 1);
+    const segs = [];
+    for (let i = 0; i < total; i++) segs.push({ style: 'flex: 1; height: 4px; border-radius: 2px; background: ' + (i < total - s.pos ? accent : '#26262A') });
+    const hm = Math.floor(s.hold / 60), hs = s.hold % 60;
+    const ahead = s.pos - 1;
+    return {
+      isJoin: s.screen === 'join', isTicket: s.screen === 'ticket' || s.screen === 'near', isNear: s.screen === 'near', isFar: s.screen === 'ticket',
+      isCalled: s.screen === 'called', isLeft: s.screen === 'left',
+      nameInput: s.name, name: s.name || 'Jordan', nameUpper: (s.name || 'Jordan').toUpperCase(), phone: s.phone, err: s.err,
+      barberName: cur.n, service: s.service, eta: eta, ordinal: ord(Math.max(s.pos, 1)),
+      summary: cur.n + ' · ' + s.service, segs: segs,
+      aheadText: ahead <= 0 ? 'YOU\'RE NEXT' : ahead + (ahead === 1 ? ' PERSON' : ' PEOPLE') + ' AHEAD',
+      hold: hm + ':' + String(hs).padStart(2, '0'),
+      confirmLeave: s.confirmLeave, toast: !!s.toast, toastText: s.toast,
+      barbers: B.map((b) => {
+        const on = b.k === s.barber;
+        return { name: b.n, initial: b.i, wait: b.w + ' MIN', pick: () => this.setState({ barber: b.k }),
+          card: 'height: 108px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: 12px; font-family: Geist, sans-serif; color: #EDEBE6; background: ' + (on ? '#1A1A1D' : 'transparent') + '; border: 1px solid ' + (on ? '#EDEBE6' : '#26262A'),
+          avatar: 'width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: \'Instrument Serif\', serif; font-size: ' + (b.i.length > 1 ? '15px' : '19px') + '; background: ' + (on ? '#EDEBE6' : '#1A1A1D') + '; color: ' + (on ? '#0B0B0C' : '#EDEBE6'),
+          waitStyle: 'font-family: \'Geist Mono\', monospace; font-size: 10.5px; color: ' + (b.k === 'Any' ? accent : '#8E8B85') };
+      }),
+      services: S.map(([n, m]) => ({ name: n, mins: m, pick: () => this.setState({ service: n }),
+        dot: 'width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; flex-shrink: 0; border: ' + (n === s.service ? '6px solid #EDEBE6' : '1.5px solid #4A4A50') })),
+      onName: (e) => this.setState({ name: e.target.value, err: false }),
+      onPhone: (e) => this.setState({ phone: e.target.value, err: false }),
+      join: () => {
+        const ok = s.name.trim().length > 0 && s.phone.replace(/\D/g, '').length >= 10;
+        if (!ok) { this.setState({ err: true }); return; }
+        this.setState({ screen: cur.p <= 2 ? 'near' : 'ticket', pos: cur.p, startPos: cur.p, sim: true, tick: 0, late: 0 });
+      },
+      late: () => { if (s.late) return; this.setState({ late: 10 }); this.flash('Pushed back 10 minutes. Your place is safe.'); },
+      lateLabel: s.late ? 'Late noted' : 'Running late',
+      lateStyle: 'height: 52px; border-radius: 12px; font-family: Geist, sans-serif; font-size: 15px; font-weight: 500; background: transparent; border: 1px solid ' + (s.late ? '#26262A' : '#EDEBE6') + '; color: ' + (s.late ? '#6E6B65' : '#EDEBE6'),
+      askLeave: () => this.setState({ confirmLeave: true }),
+      cancelLeave: () => this.setState({ confirmLeave: false }),
+      leave: () => this.setState({ confirmLeave: false, screen: 'left', sim: false }),
+      restart: () => this.setState({ screen: 'join', sim: false, pos: 4, late: 0, hold: 600, coming: false }),
+      lineWait: String(B[0].w),
+      toBook: () => this.flash('Opens Book a time (board 1b).'),
+      coming: () => { this.setState({ coming: true }); this.flash('Kofi knows you\'re on your way.'); },
+      comingLabel: s.coming ? 'On my way ✓' : 'I\'m on my way'
+    };
+  }
+}
+</script>
+</body>
+</html>
