@@ -4,6 +4,8 @@ import type { AppEnv } from './api/util.ts';
 import { guest } from './api/guest.ts';
 import { board } from './api/board.ts';
 import { tv } from './api/tv.ts';
+import { owner } from './api/owner.ts';
+import { tcf } from './api/tcf.ts';
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -35,6 +37,8 @@ export function createApp() {
   app.route('/', guest);
   app.route('/', board);
   app.route('/', tv);
+  app.route('/', owner);
+  app.route('/', tcf);
 
   app.notFound((c) => c.json({ error: 'not_found', message: 'Not found.' }, 404));
   app.onError((err, c) => {

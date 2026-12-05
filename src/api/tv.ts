@@ -12,6 +12,7 @@ import { PAIR_ALPHABET, newId, randomCode, randomToken, sha256Hex, timingSafeEqu
 import { firstName, hm } from '../lib/format.ts';
 import { fromIso, iso } from '../lib/time.ts';
 import { qrSvg } from '../lib/qr.ts';
+import { qrPng } from '../lib/png.ts';
 import { appUrl, cleanName, clearAppCookie, clientIp, fail, getCookie, nowOf, pollAllowed, readJson, setAppCookie, shopHeader } from './util.ts';
 import type { AppEnv, C } from './util.ts';
 import { closedMessage } from './guest.ts';
@@ -195,6 +196,16 @@ tv.get('/api/s/:shop/qr.svg', async (c) => {
   };
   if (c.req.query('download')) headers['content-disposition'] = `attachment; filename="${shop.slug}-qr.svg"`;
   return c.body(svg, 200, headers);
+});
+
+/** Print version as PNG (owner settings → Board & print). Black on white, 24 px per module. */
+tv.get('/api/s/:shop/qr.png', async (c) => {
+  const shop = await getShopBySlug(c.env.DB, c.req.param('shop'));
+  if (!shop) return fail(c, 404, 'not_found', "This shop link isn't right.");
+  const png = await qrPng(appUrl(c.env, `/s/${shop.slug}`) + '?src=print');
+  const headers: Record<string, string> = { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600' };
+  if (c.req.query('download')) headers['content-disposition'] = `attachment; filename="${shop.slug}-qr.png"`;
+  return c.body(png as Uint8Array<ArrayBuffer>, 200, headers);
 });
 
 // ── Screens on the board / owner settings ───────────────────────────────────
