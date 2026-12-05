@@ -147,3 +147,12 @@ body.board-body { background: var(--ink); }
 }
 .line-row .ph { display: none; }
 @media (max-width: 860px) { .line-row .ph { display: inline; color: var(--muted); } }
+
+/* ── TV screens panel ── */
+.scr-list { display: flex; flex-direction: column; }
+.scr-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 58px; border-top: 1px solid var(--line); }
+.scr-row:last-child { border-bottom: 1px solid var(--line); }
+.scr-row .who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.scr-row .serif { font-size: 21px; }
+.scr-row .mono { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; color: var(--muted); }
+.input.code { height: 58px; font-family: var(--mono); font-size: 26px; letter-spacing: 0.12em; text-transform: uppercase; }

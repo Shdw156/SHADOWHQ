@@ -38,7 +38,7 @@ function serviceName(ctx: ShopContext, id: string): string {
   return ctx.serviceRows.find((s) => s.id === id)?.name ?? 'Service';
 }
 
-function closedMessage(ctx: ShopContext, reason: 'paused' | 'closed' | 'full', opensAt: number | null): string {
+export function closedMessage(ctx: ShopContext, reason: 'paused' | 'closed' | 'full', opensAt: number | null): string {
   if (reason === 'paused') return `${ctx.shop.short_name || ctx.shop.name} isn't taking online places right now. Walk-ins welcome.`;
   if (reason === 'full') return 'The list is full for today.';
   if (opensAt == null) return "We're closed.";

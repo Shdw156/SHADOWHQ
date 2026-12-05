@@ -235,6 +235,7 @@ function render() {
       <div class="bd-grow"></div>
       <span class="bd-clock" id="clock">${clockText()}</span>
       <button type="button" class="tb" data-open="${v.paused ? 'resume' : 'pause'}">${v.paused ? 'Resume list' : 'Pause list'}</button>
+      <button type="button" class="tb" data-open="tv">TV screens</button>
       ${s.bookingsOn ? '<button type="button" class="tb strong" data-open="book">+ Add booking</button>' : ''}
       <button type="button" class="tb fill" data-open="walk">+ Add walk-in</button>
     </header>
@@ -257,11 +258,13 @@ function tick() {
 }
 
 // ── Side panels ──
-type Panel = 'walk' | 'book' | 'day' | 'break' | 'row';
+type Panel = 'walk' | 'book' | 'day' | 'break' | 'row' | 'tv';
+interface Screen { id: string; name: string; pairedAt: number; lastSeenAt: number | null; pending: boolean }
 const form = {
   walk: { name: '', serviceId: '', pref: null as string | null },
   book: { name: '', phone: '', barberId: '', serviceId: '', dayIdx: 0, time: null as number | null, slots: null as number[] | null, err: '' },
-  breakFor: '', breakMins: 15, rowId: ''
+  breakFor: '', breakMins: 15, rowId: '',
+  tv: { code: '', name: '', err: '', busy: false, screens: null as Screen[] | null }
 };
 let panel: Panel | null = null;
 
@@ -278,6 +281,7 @@ function openPanel(p: Panel) {
     if (b && !b.days[0]) form.book.dayIdx = Math.max(0, b.days.findIndex(Boolean));
     loadSlots();
   }
+  if (p === 'tv') { form.tv = { code: '', name: '', err: '', busy: false, screens: null }; loadScreens(); }
   drawPanel();
   ($('.side input') as HTMLInputElement | null)?.focus();
 }
@@ -359,6 +363,26 @@ function panelBody(p: Panel): { title: string; html: string } {
         <button type="button" class="go" data-go="break">Start break</button>`
     };
   }
+  if (p === 'tv') {
+    const f = form.tv;
+    const seen = (s: Screen) => s.pending ? 'PAIRING… LOOK AT THE TV'
+      : s.lastSeenAt == null ? `PAIRED ${t12(s.pairedAt)} ${ampm(s.pairedAt, tz())}`
+      : serverNow() - s.lastSeenAt < 5 * 60_000 ? "ON NOW" : `LAST SEEN ${t12(s.lastSeenAt)} ${ampm(s.lastSeenAt, tz())}`;
+    const list = f.screens == null ? '<div class="lbl">LOADING…</div>'
+      : f.screens.map((s) => `<div class="scr-row"><div class="who"><span class="serif">${esc(s.name)}</span><span class="mono">${seen(s)}</span></div>
+          <button type="button" class="sb quiet" data-rmscreen="${esc(s.id)}">Remove</button></div>`).join('') || '<p class="note" style="margin:0">No screens yet.</p>';
+    return {
+      title: 'TV screens',
+      html: `<div class="scr-list">${list}</div>
+        <div class="serif" style="font-size:24px;margin-top:6px">Add a screen</div>
+        <div class="note" style="margin:0">On the TV's browser, open ${esc(location.host)}/tv. Type the code it shows.</div>
+        <div class="field"><label class="lbl" for="tv-code">CODE ON THE TV</label><input id="tv-code" class="input code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7P 2QD" value="${esc(f.code)}"></div>
+        <div class="field"><label class="lbl" for="tv-name">NAME THIS SCREEN</label><input id="tv-name" class="input" type="text" maxlength="30" autocomplete="off" placeholder="Front window" value="${esc(f.name)}"></div>
+        ${f.err ? `<p class="err">${esc(f.err)}</p>` : ''}
+        <div class="note" style="margin-top:auto">The TV switches over within a few seconds and stays paired after it's switched off.</div>
+        <button type="button" class="go${f.busy ? ' off' : ''}" data-go="tv">Pair screen</button>`
+    };
+  }
   const r = v.line.find((x) => x.id === form.rowId);
   return {
     title: r ? esc(r.name) : 'Guest',
@@ -385,6 +409,21 @@ function drawPanel() {
   if (focusId) { const el = document.getElementById(focusId) as HTMLInputElement | null; if (el) { el.focus(); el.setSelectionRange?.(el.value.length, el.value.length); } }
 }
 
+async function loadScreens() {
+  const res = await api<{ screens: Screen[] }>(API + '/screens');
+  form.tv.screens = res.ok ? res.data.screens : [];
+  if (panel === 'tv') drawPanel();
+}
+
+async function send<T>(method: string, path: string): Promise<{ ok: boolean; data: T }> {
+  try {
+    const r = await fetch(path, { method, headers: { accept: 'application/json' }, credentials: 'same-origin' });
+    return { ok: r.ok, data: (await r.json().catch(() => ({}))) as T };
+  } catch {
+    return { ok: false, data: { message: "Can't reach the shop right now." } as T };
+  }
+}
+
 async function loadSlots() {
   const v = view as View;
   const f = form.book;
@@ -404,6 +443,8 @@ function onPanelInput(e: Event) {
   if (t.id === 'bk-name') { form.book.name = t.value; form.book.err = ''; }
   if (t.id === 'bk-phone') { form.book.phone = t.value; form.book.err = ''; }
   if (t.id === 'brk-mins') form.breakMins = Number(t.value) || 15;
+  if (t.id === 'tv-code') { form.tv.code = t.value; if (form.tv.err) { form.tv.err = ''; drawPanel(); } }
+  if (t.id === 'tv-name') form.tv.name = t.value;
   if (t.id === 'bk-name' || t.id === 'bk-phone') {
     // Only the button and note depend on these; redraw without losing focus.
     drawPanel();
@@ -433,6 +474,13 @@ async function onPanelClick(e: Event) {
   if ((x = el('data-bday'))) { form.book.dayIdx = Number(x.dataset.bday); drawPanel(); await loadSlots(); return; }
   if ((x = el('data-btime'))) { form.book.time = Number(x.dataset.btime); drawPanel(); return; }
   if ((x = el('data-bmins'))) { form.breakMins = Number(x.dataset.bmins); drawPanel(); return; }
+  if ((x = el('data-rmscreen'))) {
+    const res = await send<{ toast?: string; screens?: Screen[]; message?: string }>('DELETE', `${API}/screens/${encodeURIComponent(x.dataset.rmscreen as string)}`);
+    if (res.ok && res.data.screens) form.tv.screens = res.data.screens;
+    else await loadScreens();
+    toast(res.data.toast ?? res.data.message ?? 'Something went wrong. Try again.');
+    drawPanel(); return;
+  }
   if ((x = el('data-cancel'))) { const id = x.dataset.cancel as string; closePanel(); await act(`/tickets/${id}/cancel`); return; }
   if ((x = el('data-move'))) { const id = form.rowId; await act(`/tickets/${id}/move`, { dir: x.dataset.move }); drawPanel(); return; }
   if ((x = el('data-go'))) {
@@ -456,6 +504,23 @@ async function onPanelClick(e: Event) {
         if (res.data.error === 'slot_gone') { await loadSlots(); }
         drawPanel();
       }
+    } else if (what === 'tv') {
+      const f = form.tv;
+      const code = f.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 6) { f.err = 'Enter the 6-character code on the TV.'; drawPanel(); return; }
+      if (f.busy) return;
+      f.busy = true; drawPanel();
+      const res = await api<{ toast?: string; screens?: Screen[]; message?: string }>(API + '/screens/claim', { code, name: f.name.trim() });
+      f.busy = false;
+      if (res.ok) {
+        f.code = ''; f.name = ''; f.err = '';
+        if (res.data.screens) f.screens = res.data.screens;
+        toast(res.data.toast ?? 'Paired. Look at the TV.');
+        setTimeout(() => { if (panel === 'tv') loadScreens(); }, 5000);
+      } else {
+        f.err = res.data.message ?? 'Something went wrong. Try again.';
+      }
+      drawPanel();
     } else if (what === 'break') {
       const id = form.breakFor;
       const mins = Math.round(form.breakMins);

@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from './api/util.ts';
 import { guest } from './api/guest.ts';
 import { board } from './api/board.ts';
+import { tv } from './api/tv.ts';
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -33,6 +34,7 @@ export function createApp() {
   app.get('/api/health', (c) => c.json({ ok: true }));
   app.route('/', guest);
   app.route('/', board);
+  app.route('/', tv);
 
   app.notFound((c) => c.json({ error: 'not_found', message: 'Not found.' }, 404));
   app.onError((err, c) => {

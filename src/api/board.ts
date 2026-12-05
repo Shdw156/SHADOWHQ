@@ -63,7 +63,7 @@ board.post('/api/s/:shop/board/logout', async (c) => {
 
 type Handler = (c: C, shop: ShopRow, now: number) => Promise<Response>;
 
-function staff(h: Handler) {
+export function staff(h: Handler) {
   return async (c: C) => {
     const shop = await getShopBySlug(c.env.DB, c.req.param('shop') ?? '');
     if (!shop) return fail(c, 404, 'not_found', "This shop link isn't right.");
