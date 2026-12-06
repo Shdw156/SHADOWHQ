@@ -2,12 +2,18 @@
 import { $, api, esc, toast } from './_common.ts';
 
 interface Shop {
-  id: string; slug: string; name: string; plan: string; allowance: number; topup: number; used: number; concept: boolean; paused: boolean; senderRefused?: boolean;
+  id: string; slug: string; name: string; plan: string; allowance: number; topup: number; used: number; concept: boolean; paused: boolean; senderRefused?: boolean; undelivered?: number;
   createdAt: string; ownerEmail: string | null; screens: number; barbers: number; today: { walkins: number; bookings: number }; joinUrl: string;
 }
 interface List { now: number; shops: Shop[]; plans: string[]; requests: { kind: string; at: number; shop: string; slug: string }[] }
 interface Usage { configured: boolean; error?: string; days: { date: string; requests: number; errors: number }[]; freeLimit: number }
 type Secret = { title: string; lines: [string, string][] };
+interface Numbers {
+  shop: { id: string; name: string; slug: string }; days: number; from: string; to: string; periods: number[]; sinceSetUp: string | null;
+  walkins: { total: number; fromHome: number; atCounter: number; served: number; left: number; noShows: number; avgWaitMinutes: number | null };
+  bookings: { total: number; online: number; byStaff: number; served: number; cancelled: number; noShows: number };
+  texts: { sent: number; undelivered: number };
+}
 
 const app = document.getElementById('app') as HTMLElement;
 let list: List | null = null;
@@ -15,6 +21,7 @@ let usage: Usage | null = null;
 let creating = false;
 let secret: Secret | null = null;
 let err = '';
+let numbers: Numbers | null = null;
 
 async function load() {
   const r = await api<List>('/api/tcf/shops');
@@ -91,12 +98,12 @@ function render() {
       ${l.shops.map((s) => {
         const full = s.used >= s.allowance + s.topup;
         return `<div class="tcf-row" data-id="${esc(s.id)}">
-          <span><a href="${esc(s.joinUrl)}" target="_blank" rel="noopener" class="serif" style="font-size:20px;text-decoration:none">${esc(s.name)}</a><br><span class="muted mono" style="font-size:11px">/s/${esc(s.slug)}${s.concept ? ' · CONCEPT' : ''}${s.paused ? ' · PAUSED' : ''}${s.senderRefused ? ' · <span style="color:var(--danger)" title="Twilio refused the name on texts in the last 30 days. Texts go from TCF. Change the name on texts or register it.">NAME REFUSED</span>' : ''}</span></span>
+          <span><a href="${esc(s.joinUrl)}" target="_blank" rel="noopener" class="serif" style="font-size:20px;text-decoration:none">${esc(s.name)}</a><br><span class="muted mono" style="font-size:11px">/s/${esc(s.slug)}${s.concept ? ' · CONCEPT' : ''}${s.paused ? ' · PAUSED' : ''}${s.senderRefused ? ' · <span style="color:var(--danger)" title="Twilio refused the name on texts in the last 30 days. Texts go from TCF. Change the name on texts or register it.">NAME REFUSED</span>' : ''}${s.undelivered ? ` · <span style="color:var(--danger)" title="Texts the phone network didn't deliver in the last 30 days. Check Twilio's message log for the error.">${s.undelivered} NOT DELIVERED</span>` : ''}</span></span>
           <span><select class="q" data-plan>${l.plans.map((p) => `<option value="${esc(p)}"${p === s.plan ? ' selected' : ''}>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</option>`).join('')}</select></span>
           <span${full ? ' style="color:var(--danger)"' : ''}>${s.used} of <input class="q mono" data-allow type="number" min="0" value="${s.allowance}" style="width:64px;text-align:left" aria-label="Monthly allowance">${s.topup ? ` <span class="muted">+${s.topup}</span>` : ''}</span>
           <span class="muted">${s.today.walkins} in line · ${s.today.bookings} booked</span>
           <span class="muted">${s.barbers} barber${s.barbers === 1 ? '' : 's'} · ${s.screens} TV</span>
-          <span class="acts"><button type="button" class="btn line sm" data-topup>+200 texts</button><button type="button" class="link quiet" data-concept>${s.concept ? 'Make live' : 'Make concept'}</button><button type="button" class="link quiet" data-reset>Reset owner</button></span>
+          <span class="acts"><button type="button" class="btn line sm" data-topup>+200 texts</button><button type="button" class="link quiet" data-numbers>Numbers</button><button type="button" class="link quiet" data-concept>${s.concept ? 'Make live' : 'Make concept'}</button><button type="button" class="link quiet" data-reset>Reset owner</button></span>
         </div>`;
       }).join('')}
     </div>
@@ -114,7 +121,58 @@ function render() {
            <p class="note">Move to Workers Paid ($5/month) once a day passes 60,000 requests.</p>`}
     </section>
   </div>
-</main>`;
+</main>${numbers ? numbersPanel(numbers) : ''}`;
+}
+
+// ── Pilot numbers (day-14 review) ────────────────────────────────────────────
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dm = (date: string) => `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
+const mins = (m: number | null) => (m == null ? '—' : `${m} min`);
+
+function numbersPanel(n: Numbers) {
+  const row = (k: string, v: string | number) => `<div class="row"><span class="k">${esc(k)}</span><span class="mono">${esc(String(v))}</span></div>`;
+  return `<div class="side-back"><aside class="side" role="dialog" aria-modal="true" aria-label="Numbers for ${esc(n.shop.name)}">
+    <div class="side-head"><span class="serif">${esc(n.shop.name)}</span><button type="button" class="side-x" data-act="close-numbers" aria-label="Close">×</button></div>
+    <div class="ad-kick">Last ${n.days} days · ${esc(dm(n.from))} – ${esc(dm(n.to))}</div>
+    <div class="chips" role="group" aria-label="Period">${n.periods.map((d) => `<button type="button" class="chip${d === n.days ? ' on' : ''}" data-days="${d}" aria-pressed="${d === n.days}">${d} days</button>`).join('')}</div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;column-gap:20px;padding:6px 0 4px">
+      <div><div class="big">${n.walkins.fromHome}</div><div class="note">joined from home</div></div>
+      <div><div class="big">${n.walkins.avgWaitMinutes ?? '—'}${n.walkins.avgWaitMinutes != null ? '<small> min</small>' : ''}</div><div class="note">average wait to the chair</div></div>
+    </div>
+    <div class="sec-h"><span class="t">Walk-ins</span></div>
+    ${row('Joined the line', n.walkins.total)}${row('Joined from home', n.walkins.fromHome)}${row('Added at the counter', n.walkins.atCounter)}
+    ${row('Served', n.walkins.served)}${row('Left the line', n.walkins.left)}${row('No-shows', n.walkins.noShows)}${row('Average wait to the chair', mins(n.walkins.avgWaitMinutes))}
+    <div class="sec-h"><span class="t">Bookings</span></div>
+    ${row('Booked', n.bookings.total)}${row('Booked online', n.bookings.online)}${row('Added by staff', n.bookings.byStaff)}
+    ${row('Served', n.bookings.served)}${row('Cancelled', n.bookings.cancelled)}${row('No-shows', n.bookings.noShows)}
+    <div class="sec-h"><span class="t">Texts</span></div>
+    ${row('Sent', n.texts.sent)}${row("Didn't arrive", n.texts.undelivered)}
+    <p class="note">${n.sinceSetUp ? `Set up on ${esc(dm(n.sinceSetUp))}, so this covers less than ${n.days} days. ` : ''}Walk-outs aren't counted by Chairline: use the shop's tally sheet.</p>
+    <button type="button" class="btn go" data-act="copy-numbers">Copy for WhatsApp</button>
+  </aside></div>`;
+}
+
+/** Plain text for the owner (no internal figures such as texts that didn't arrive). */
+function numbersText(n: Numbers) {
+  return [
+    `${n.shop.name} · Chairline, last ${n.days} days (${dm(n.from)} – ${dm(n.to)})`,
+    `Walk-ins: ${n.walkins.total} (${n.walkins.fromHome} joined from home, ${n.walkins.atCounter} at the counter)`,
+    `Average wait to the chair: ${mins(n.walkins.avgWaitMinutes)}`,
+    `Served: ${n.walkins.served} · left the line: ${n.walkins.left} · no-shows: ${n.walkins.noShows}`,
+    `Bookings: ${n.bookings.total} (${n.bookings.online} online, ${n.bookings.byStaff} by staff)`,
+    `Served: ${n.bookings.served} · cancelled: ${n.bookings.cancelled} · no-shows: ${n.bookings.noShows}`,
+    `Texts sent: ${n.texts.sent}`
+  ].join('\n');
+}
+
+async function openNumbers(id: string, days = 14) {
+  const r = await api<Numbers & { message?: string }>(`/api/tcf/shops/${encodeURIComponent(id)}/numbers?days=${days}`);
+  if (r.status === 401) return showLogin('Your session ended. Sign in again.');
+  if (!r.ok) { toast(r.data.message ?? 'Something went wrong.'); return; }
+  numbers = r.data;
+  render();
+  (document.querySelector('.side-x') as HTMLElement | null)?.focus();
 }
 
 app.addEventListener('click', async (e) => {
@@ -125,6 +183,13 @@ app.addEventListener('click', async (e) => {
   if (a === 'cancel') { creating = false; err = ''; return render(); }
   if (a === 'dismiss') { err = ''; return render(); }
   if (a === 'hide') { secret = null; return render(); }
+  if (a === 'close-numbers' || t.classList.contains('side-back')) { numbers = null; return render(); }
+  if (a === 'copy-numbers' && numbers) {
+    try { await navigator.clipboard.writeText(numbersText(numbers)); toast('Copied. Paste it into WhatsApp.'); } catch { toast('Select the text and copy it.'); }
+    return;
+  }
+  const period = t.closest('[data-days]') as HTMLElement | null;
+  if (period && numbers) return openNumbers(numbers.shop.id, Number(period.dataset.days));
   if (a === 'copy' && secret) {
     const text = secret.lines.map(([k, v]) => `${k}: ${v}`).join('\n');
     try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Select the text and copy it.'); }
@@ -135,6 +200,7 @@ app.addEventListener('click', async (e) => {
   const id = row.dataset.id as string;
   const shop = list.shops.find((s) => s.id === id);
   if (t.closest('[data-topup]')) return update(`/api/tcf/shops/${id}/topup`, { texts: 200 });
+  if (t.closest('[data-numbers]')) return openNumbers(id);
   if (t.closest('[data-concept]') && shop) {
     if (!confirm(shop.concept ? `Make ${shop.name} live? Its texts go to real guests.` : `Make ${shop.name} a concept shop? It will only text the test phones.`)) return;
     return update(`/api/tcf/shops/${id}`, { concept: !shop.concept });
@@ -165,5 +231,7 @@ async function update(path: string, body: unknown) {
   render();
   if (r.data.toast) toast(r.data.toast);
 }
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && numbers) { numbers = null; render(); } });
 
 load();

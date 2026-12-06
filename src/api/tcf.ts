@@ -3,7 +3,7 @@
 import { Hono } from 'hono';
 import { eventStmt, rateClear, rateCount, rateHit } from '../data/writes.ts';
 import { hashPassword, newId, randomCode, randomToken, timingSafeEqual, verifyPassword } from '../lib/crypto.ts';
-import { iso, localDate, monthStart } from '../lib/time.ts';
+import { addDays, iso, localDate, localToEpoch, monthStart } from '../lib/time.ts';
 import { appUrl, cleanName, clientIp, fail, nowOf, readJson } from './util.ts';
 import type { AppEnv, C } from './util.ts';
 import { clearTcfCookie, issueTcfCookie, tcfAllowed } from './auth.ts';
@@ -15,6 +15,10 @@ export const tcf = new Hono<AppEnv>();
 const LOGIN_TRIES = 5;
 const LOCK_SECONDS = 15 * 60;
 export const PLANS = ['starter', 'pro'];
+/** The partial index `events_tcf` (migrations/0005) covers only these event types. SQLite uses it only when a query
+ * repeats this exact condition, so every events query here starts with it. */
+const TCF_EVENTS = "type IN ('request_pro','request_topup','sms_sender_refused','sms_undelivered')";
+const DAY = 86_400_000;
 const RESERVED = new Set(['admin', 'tcf', 'tv', 'api', 'board', 'book', 'join', 'ticket', 'booking', 'privacy', 's', 't', 'b', 'www', 'chairline', 'static', 'js', 'css']);
 const DEFAULT_SERVICES = [['Skin fade', 30], ['Haircut', 25], ['Beard trim', 15]] as const;
 // Monday–Friday 9:00–18:00, Saturday 9:00–17:00, Sunday closed. The owner changes these in settings.
@@ -54,7 +58,7 @@ function admin(h: Handler) {
 interface ShopListRow {
   id: string; slug: string; name: string; plan: string; text_allowance: number; text_topup: number; is_concept: number;
   paused: number; created_at: string; timezone: string; owner_email: string | null; screens: number; barbers: number;
-  sender_refused: number;
+  sender_refused: number; undelivered: number;
 }
 
 async function shopList(c: C, now: number) {
@@ -63,8 +67,9 @@ async function shopList(c: C, now: number) {
       (SELECT email FROM owners o WHERE o.shop_id = s.id LIMIT 1) AS owner_email,
       (SELECT COUNT(*) FROM screens x WHERE x.shop_id = s.id) AS screens,
       (SELECT COUNT(*) FROM barbers x WHERE x.shop_id = s.id AND x.active = 1) AS barbers,
-      (SELECT COUNT(*) FROM events e WHERE e.shop_id = s.id AND e.type = 'sms_sender_refused' AND e.created_at >= ?) AS sender_refused
-      FROM shops s ORDER BY s.created_at`).bind(iso(now - 30 * 86_400_000)).all<ShopListRow>()).results;
+      (SELECT COUNT(*) FROM events e WHERE ${TCF_EVENTS} AND e.type = 'sms_sender_refused' AND e.shop_id = s.id AND e.created_at >= ?1) AS sender_refused,
+      (SELECT COUNT(*) FROM events e WHERE ${TCF_EVENTS} AND e.type = 'sms_undelivered' AND e.shop_id = s.id AND e.created_at >= ?1) AS undelivered
+      FROM shops s ORDER BY s.created_at`).bind(iso(now - 30 * DAY)).all<ShopListRow>()).results;
   const out = [];
   for (const s of shops) {
     const tz = s.timezone || 'Europe/London';
@@ -81,12 +86,14 @@ async function shopList(c: C, now: number) {
       today: { walkins: todayCounts?.walkins ?? 0, bookings: todayCounts?.bookings ?? 0 },
       joinUrl: appUrl(c.env, `/s/${s.slug}`),
       // §8/§15: the shop's own sender name was refused in the last 30 days, so its texts go from TCF's sender.
-      senderRefused: s.sender_refused > 0
+      senderRefused: s.sender_refused > 0,
+      // Texts the network didn't deliver in the last 30 days (Twilio delivery reports).
+      undelivered: s.undelivered
     });
   }
   const requests = (await db.prepare(`SELECT e.type, e.created_at, e.data, s.name, s.slug FROM events e JOIN shops s ON s.id = e.shop_id
-      WHERE e.type IN ('request_topup','request_pro') AND e.created_at >= ? ORDER BY e.created_at DESC LIMIT 30`)
-    .bind(iso(now - 30 * 86_400_000)).all<{ type: string; created_at: string; data: string | null; name: string; slug: string }>()).results;
+      WHERE ${TCF_EVENTS} AND e.type IN ('request_topup','request_pro') AND e.created_at >= ? ORDER BY e.created_at DESC LIMIT 30`)
+    .bind(iso(now - 30 * DAY)).all<{ type: string; created_at: string; data: string | null; name: string; slug: string }>()).results;
   return {
     now, shops: out, plans: PLANS,
     requests: requests.map((r) => ({ kind: r.type === 'request_pro' ? 'pro' : 'topup', at: Date.parse(r.created_at), shop: r.name, slug: r.slug }))
@@ -94,6 +101,68 @@ async function shopList(c: C, now: number) {
 }
 
 tcf.get('/api/tcf/shops', admin(async (c, now) => c.json(await shopList(c, now))));
+
+// ── Pilot numbers (LAUNCH_PLAN step 8: the day-14 review) ────────────────────
+
+const PERIODS = [7, 14, 30];
+
+interface NumbersRow {
+  walkins: number | null; from_home: number | null; walkins_served: number | null; walkins_left: number | null; walkin_no_shows: number | null;
+  avg_wait: number | null; waits: number | null;
+  bookings: number | null; booked_online: number | null; bookings_served: number | null; bookings_cancelled: number | null; booking_no_shows: number | null;
+}
+
+/** One shop's numbers over the last 7, 14 or 30 days (today included, shop time). Counts only: no names or numbers. */
+tcf.get('/api/tcf/shops/:id/numbers', admin(async (c, now) => {
+  const db = c.env.DB;
+  const shop = await db.prepare('SELECT id, name, slug, timezone, created_at FROM shops WHERE id = ?').bind(c.req.param('id') ?? '')
+    .first<{ id: string; name: string; slug: string; timezone: string | null; created_at: string }>();
+  if (!shop) return fail(c, 404, 'not_found', 'That shop has gone.');
+  const days = PERIODS.includes(Number(c.req.query('days'))) ? Number(c.req.query('days')) : 14;
+  const tz = shop.timezone || 'Europe/London';
+  const to = localDate(now, tz);
+  const from = addDays(to, -(days - 1));
+  const since = iso(localToEpoch(from, '00:00', tz));
+  // A booking counts on its booked day, a walk-in on the day it joined (tickets.day), so future bookings aren't in yet.
+  const [ticketsR, textsR, undeliveredR] = await db.batch([
+    db.prepare(`SELECT
+        SUM(booked_at IS NULL) AS walkins,
+        SUM(booked_at IS NULL AND source = 'remote') AS from_home,
+        SUM(booked_at IS NULL AND status = 'done') AS walkins_served,
+        SUM(booked_at IS NULL AND status = 'left') AS walkins_left,
+        SUM(booked_at IS NULL AND status = 'no_show') AS walkin_no_shows,
+        AVG(CASE WHEN booked_at IS NULL AND seated_at IS NOT NULL THEN (julianday(seated_at) - julianday(joined_at)) * 1440 END) AS avg_wait,
+        SUM(booked_at IS NULL AND seated_at IS NOT NULL) AS waits,
+        SUM(booked_at IS NOT NULL) AS bookings,
+        SUM(booked_at IS NOT NULL AND added_by = 'guest') AS booked_online,
+        SUM(booked_at IS NOT NULL AND status = 'done') AS bookings_served,
+        SUM(booked_at IS NOT NULL AND status = 'cancelled') AS bookings_cancelled,
+        SUM(booked_at IS NOT NULL AND status = 'no_show') AS booking_no_shows
+      FROM tickets WHERE shop_id = ? AND day >= ? AND day <= ?`).bind(shop.id, from, to),
+    db.prepare(`SELECT COUNT(*) AS n FROM text_log WHERE shop_id = ? AND created_at >= ? AND ${COUNTED}`).bind(shop.id, since),
+    db.prepare(`SELECT COUNT(*) AS n FROM events WHERE ${TCF_EVENTS} AND type = 'sms_undelivered' AND shop_id = ? AND created_at >= ?`).bind(shop.id, since)
+  ]);
+  const r = (ticketsR.results[0] ?? {}) as NumbersRow;
+  const n = (v: number | null | undefined) => v ?? 0;
+  const walkins = n(r.walkins);
+  const bookings = n(r.bookings);
+  return c.json({
+    shop: { id: shop.id, name: shop.name, slug: shop.slug },
+    days, from, to, periods: PERIODS,
+    // The shop was set up part-way through the period: say so rather than show a short period as a full one.
+    sinceSetUp: localDate(Date.parse(shop.created_at), tz) > from ? localDate(Date.parse(shop.created_at), tz) : null,
+    walkins: {
+      total: walkins, fromHome: n(r.from_home), atCounter: walkins - n(r.from_home),
+      served: n(r.walkins_served), left: n(r.walkins_left), noShows: n(r.walkin_no_shows),
+      avgWaitMinutes: n(r.waits) ? Math.round(r.avg_wait as number) : null
+    },
+    bookings: {
+      total: bookings, online: n(r.booked_online), byStaff: bookings - n(r.booked_online),
+      served: n(r.bookings_served), cancelled: n(r.bookings_cancelled), noShows: n(r.booking_no_shows)
+    },
+    texts: { sent: (textsR.results[0] as { n: number } | undefined)?.n ?? 0, undelivered: (undeliveredR.results[0] as { n: number } | undefined)?.n ?? 0 }
+  });
+}));
 
 /** Create a shop with sensible defaults; the owner login and board PIN are shown once, then only their hashes are kept. */
 tcf.post('/api/tcf/shops', admin(async (c, now) => {

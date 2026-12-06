@@ -6,6 +6,7 @@ import { board } from './api/board.ts';
 import { tv } from './api/tv.ts';
 import { owner } from './api/owner.ts';
 import { tcf } from './api/tcf.ts';
+import { sms } from './api/sms.ts';
 
 export const MAX_BODY_BYTES = 1_000_000;
 
@@ -49,6 +50,7 @@ export function createApp() {
   app.route('/', tv);
   app.route('/', owner);
   app.route('/', tcf);
+  app.route('/', sms);
 
   app.notFound((c) => c.json({ error: 'not_found', message: 'Not found.' }, 404));
   app.onError((err, c) => {

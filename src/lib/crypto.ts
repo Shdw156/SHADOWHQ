@@ -107,3 +107,13 @@ export async function verifyValue<T = Record<string, unknown>>(value: string | u
   if (!ok) return null;
   try { return JSON.parse(new TextDecoder().decode(fromB64url(body))) as T; } catch { return null; }
 }
+
+/** Base64 (standard, padded) HMAC-SHA1: what Twilio signs its webhooks with (X-Twilio-Signature). */
+export async function hmacSha1Base64(secret: string, data: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
+  let s = '';
+  for (const b of sig) s += String.fromCharCode(b);
+  return btoa(s);
+}
+

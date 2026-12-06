@@ -1,6 +1,6 @@
 # Chairline — review before going live
 
-Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
+Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). Two additions for the pilots since then: **pilot numbers** in TCF admin and **text delivery reports** from Twilio (DECISIONS.md, "Pilot numbers and text delivery"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
 
 ---
 
@@ -29,7 +29,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 
 ## 2. How it was checked
 
-**194 automated tests**, all passing (`npm test`). They run on a real local D1 database (Miniflare), and the API tests use a fake clock.
+**204 automated tests**, all passing (`npm test`). They run on a real local D1 database (Miniflare), and the API tests use a fake clock.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -84,11 +84,12 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 1. **A real iPhone 11 in Safari and Android Chrome.** Everything was checked in Chromium at phone size, not on real phones.
    - Check: join in under 20 s; book in under 45 s; lock the phone, unlock, and the ticket updates at once; the `.ics` opens in Calendar.
 2. **Both texts on a real phone** (Phase 6 "Done when"). This needs a paid Twilio account and its keys. Steps are in §5. Tests cover the exact Twilio request, but no real text has been sent.
-3. **The deployed Worker.** Real D1 speed, the cron running on Cloudflare, and the TCF usage chart (Cloudflare GraphQL), which has never been called for real.
-4. **Smart TVs and TV sticks.** The TV page targets old Chromium (Chrome 61 / Safari 12) and was checked at 1080p and 720p in current Chromium. Try a real TV browser or Fire TV stick for an evening.
-5. **Login speed on the Free plan.** PBKDF2 (210,000 rounds, as the spec says) takes about 25–30 ms of CPU, and Workers Free allows 10 ms. Cloudflare allows occasional overruns, so it should be fine. If board, owner or TCF logins ever fail with **error 1102**, move to Workers Paid ($5/month).
-6. **The privacy notice** is the §13 draft. It must be reviewed by a professional before a real shop uses it.
-7. **The Ofcom rule from July 2027.** Texts from a shop's own name will need checks that the name belongs to that business; Twilio will ask. See DECISIONS.md, Phase 6.
+3. **Twilio's delivery reports for real.** The signature check follows Twilio's published method (full URL, then the POST fields sorted by name, HMAC-SHA1 with the Auth Token, Base64). It's tested against an independent HMAC, but not yet against a real Twilio request. Twilio's docs pages couldn't be opened from the build session, so check this on the first real text (§5 step 7, item 4).
+4. **The deployed Worker.** Real D1 speed, the cron running on Cloudflare, and the TCF usage chart (Cloudflare GraphQL), which has never been called for real.
+5. **Smart TVs and TV sticks.** The TV page targets old Chromium (Chrome 61 / Safari 12) and was checked at 1080p and 720p in current Chromium. Try a real TV browser or Fire TV stick for an evening.
+6. **Login speed on the Free plan.** PBKDF2 (210,000 rounds, as the spec says) takes about 25–30 ms of CPU, and Workers Free allows 10 ms. Cloudflare allows occasional overruns, so it should be fine. If board, owner or TCF logins ever fail with **error 1102**, move to Workers Paid ($5/month).
+7. **The privacy notice** is the §13 draft. It must be reviewed by a professional before a real shop uses it.
+8. **The Ofcom rule from July 2027.** Texts from a shop's own name will need checks that the name belongs to that business; Twilio will ask. See DECISIONS.md, Phase 6.
 
 ---
 
@@ -98,7 +99,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 |---|---|---|
 | **Free plan request budget** | An open board polls every 5 s (~7,200 requests a day), a TV every 10 s. About 7 busy shops fit in the 100,000 a day free tier (§15). | Watch TCF admin → usage. Move to Workers Paid ($5/month) before the 5th live shop or past 60,000 requests a day. |
 | **Join limit per connection** | 5 joins per 10 minutes per IP per shop (§11). Guests on the same shop Wi-Fi, or behind a mobile network's shared address, could hit it on a busy day. | Watch for "Too many tries" complaints. Staff can always add walk-ins on the board. Raise the limit in `src/api/guest.ts` if needed. |
-| **Alphanumeric sender blocked later** | Twilio rejects some names at once (handled: falls back to TCF's sender). Others are blocked later by the network (errors 30041/30042). v1 has no delivery-status callback, so that text just doesn't arrive. | At onboarding, check the shop's "name on texts" isn't a famous brand, and have the owner confirm it's theirs. Watch Twilio's logs for the first texts of each shop. |
+| **Alphanumeric sender blocked later** | Twilio rejects some names at once (handled: falls back to TCF's sender). Others are blocked later by the network (errors 30041/30042). That text doesn't arrive, and it isn't re-sent (one text per ticket). | Twilio's delivery report now flags it: TCF admin shows **NAME REFUSED** and **N NOT DELIVERED** for the shop. At onboarding, check the shop's "name on texts" isn't a famous brand, and have the owner confirm it's theirs. |
 | **A failed text is never retried** | One text per ticket comes first. A timeout may still have been delivered. | The live page is the backup. Failed texts don't count against the allowance. |
 | **Fine-print contrast** | The design's fine-print grey (`#6E6B65` on `#0B0B0C`, 3.7:1) is below WCAG AA for 11px text. It was kept to match the approved design. | Decide whether to lighten it (one line in `public/css/app.css`, `--faint`). |
 | **Small labels** | The design's 10.5–11px mono labels make Lighthouse flag "legible font sizes" (still ≥ 94 everywhere). | Design choice, kept. |
@@ -192,6 +193,7 @@ npx wrangler secret put TCF_ADMIN_PASSWORD_HASH   # make it with: npm run hash-p
   1. Join the line from your phone. While you're 1st or 2nd, the "nearly up" text arrives.
   2. Book a time less than an hour ahead. The reminder arrives at once.
   3. Check the board shows TEXTED / REMINDED, and TCF admin shows 2 texts used.
+  4. **Delivery reports:** in Twilio's console (Monitor › Logs › Messaging), open one of the two texts. Its status should reach *Delivered*, and its callback requests to `/api/sms/twilio/status` should show **204**. A **403** means the signature check doesn't match Twilio's: tell Claude before any shop goes live. (No 403s and no NOT DELIVERED in TCF admin is the normal case.)
 
 **8. Optional: usage chart in TCF admin.**
 - Make a second token with Account Analytics: Read only.
@@ -209,8 +211,8 @@ npx wrangler secret put TCF_ADMIN_PASSWORD_HASH   # make it with: npm run hash-p
 
 **10. Watch the first days.**
 - Cloudflare dashboard › chairline › Logs and Cron events (every 15 min).
-- Error 1102: see §3.5.
-- Twilio's message log: errors 30041/30042 mean a refused sender name.
+- Error 1102: see §3, item 6.
+- TCF admin: **N NOT DELIVERED** next to a shop means the network didn't deliver some of its texts in the last 30 days. Twilio's message log shows each error (30041/30042: the shop's name was refused).
 
 **Undo a bad deploy:** `npx wrangler rollback`. Database changes are only ever new indexes (`migrations/0002`–`0004`); no migration drops data.
 
@@ -222,7 +224,7 @@ npx wrangler secret put TCF_ADMIN_PASSWORD_HASH   # make it with: npm run hash-p
 npm install
 npm run setup     # .dev.vars with random secrets, local database, Northgate demo shop
 npm run dev       # http://localhost:8787/s/northgate
-npm test          # 194 tests
+npm test          # 204 tests
 ```
 
 Local logins:

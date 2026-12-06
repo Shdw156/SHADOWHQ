@@ -294,6 +294,9 @@ describe('Twilio adapter (§8, §15)', () => {
     expect(calls[0].auth).toBe('Basic ' + btoa('ACtest:tok'));
     expect(Object.fromEntries(calls[0].body)).toMatchObject({ To: '+447700900101', From: 'Northgate' });
     expect(calls[0].body.get('MessagingServiceSid')).toBeNull();
+    // Every text asks for a delivery report, signed URL with the shop in it (texts that didn't arrive show in TCF admin).
+    expect(calls[0].body.get('StatusCallback')).toBe('https://chairline.test/api/sms/twilio/status?shop=shop_northgate');
+    expect(calls[1].body.get('StatusCallback')).toBe('https://chairline.test/api/sms/twilio/status?shop=shop_northgate');
     expect(calls[1].body.get('MessagingServiceSid')).toBe('MGtest');
     expect(calls[1].body.get('From')).toBeNull();
     expect(calls[1].body.get('Body')).toBe(calls[0].body.get('Body'));

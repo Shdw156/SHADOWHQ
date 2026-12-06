@@ -454,8 +454,14 @@ describe('D1 read budget with months of history (§15)', () => {
       join: await measure('GET', '/api/s/northgate/public'),
       slots: await measure('GET', '/api/s/northgate/slots?barber=brb_dan&service=svc_cut&date=2026-12-07'),
       tv: await measure('GET', '/api/s/northgate/tv/display-key-northgate-0000000000'),
-      cron: 0
+      cron: 0,
+      tcf: 0,
+      numbers: 0
     };
+    // TCF admin: the shop list and a shop's 30-day pilot numbers (opened by hand, a few times a day).
+    const tcfCookie = (await call('POST', '/api/tcf/login', { body: TCF })).headers.get('set-cookie')!.split(';')[0];
+    budget.tcf = await measure('GET', '/api/tcf/shops', { cookie: tcfCookie });
+    budget.numbers = await measure('GET', `/api/tcf/shops/${N}/numbers?days=30`, { cookie: tcfCookie });
     // The first run clears the history's backlog (names and numbers over 30 days old): a one-off. Then a normal run.
     await runCron(env, SAT_1420 + 15 * MIN);
     const c = countingDb(t.db);
@@ -471,5 +477,9 @@ describe('D1 read budget with months of history (§15)', () => {
     expect(budget.tv).toBeLessThan(100);
     // A cron run every 15 minutes = 96 a day: keep each run to a few hundred rows for a handful of shops.
     expect(budget.cron).toBeLessThan(500);
+    // TCF admin never scans the event log (events_tcf, migrations/0005): before that index, the shop list read
+    // every event once per shop (20,000 here for each of 3 shops). Pilot numbers read 30 days of one shop's tickets and texts.
+    expect(budget.tcf).toBeLessThan(1000);
+    expect(budget.numbers).toBeLessThan(3500);
   });
 });
