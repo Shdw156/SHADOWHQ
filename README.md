@@ -10,7 +10,7 @@ This repo holds the whole product: the guest pages (join the line, book a time, 
 - How it looks: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) and `design/`
 - Decisions made during the build: [`DECISIONS.md`](DECISIONS.md)
 - What changed in each phase: [`CHANGELOG.md`](CHANGELOG.md)
-- Before going live: [`REVIEW.md`](REVIEW.md) (written at the end of Phase 7)
+- Before going live: [`REVIEW.md`](REVIEW.md) (written at the end of Phase 7), then [`GO_LIVE.md`](GO_LIVE.md)
 
 ---
 
@@ -114,4 +114,4 @@ scripts/        setup, seed, build, password hashing
 test/           database and API tests (Vitest + local D1)
 ```
 
-Going live is covered step by step in `REVIEW.md`. **Don't deploy before the review.**
+Going live: [`GO_LIVE.md`](GO_LIVE.md) is the plain-English guide (no terminal needed), and `REVIEW.md` §5 has the exact commands. **Don't deploy before the review.**

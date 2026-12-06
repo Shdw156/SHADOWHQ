@@ -139,3 +139,23 @@ Two small additions so the founding-shop pilots can be run and judged (LAUNCH_PL
 - **Local runs don't ask for reports**: Twilio can't reach `localhost`.
 - **A new partial index** (`migrations/0005`, `events_tcf`) covers just the four event types TCF admin reads (requests and the two text problems). The read-budget test found the TCF shop list reading every event once per shop: about 100,000 rows a page load with 90 days of history for 3 shops (2% of the free daily reads each time). It now reads 115, and a shop's 30-day numbers read about 2,300. Ordinary events aren't in the index, so writing them costs nothing extra. Queries repeat the index's condition word for word (`TCF_EVENTS`), because SQLite only uses a partial index when they do.
 
+## Going live without a terminal
+Shadow isn't a developer. Going live used to need a terminal on Shadow's side (Node, `wrangler secret put`, `npm run hash-password`); now it doesn't. No change to the engine or the data model, and no new dependency.
+- **The setup kit is on `/tcf`, not a separate page.** It shows only while the server says the TCF login doesn't exist yet:
+  - 403 `not_set_up` from every `/api/tcf/*` call (checked before the cookie, so the page can tell it apart from "sign in");
+  - or 503 `not_configured` when the sign-in key is missing too.
+
+  Once the secrets exist, `/tcf` is a normal login again. So nobody can use the page to change a working login, and forgetting the password is fixed by deleting `TCF_ADMIN_PASSWORD_HASH` in Cloudflare, which brings the page back.
+- **Everything is made in the browser.** The sign-in key is 32 random bytes from `crypto.getRandomValues`. The password hash uses `hashPassword` from `src/lib/crypto.ts`, the same code the server verifies with, bundled into `tcf.js`. Nothing is sent to the server, and the values are lost on reload. Passwords must be 12+ characters.
+- **Secrets are added in Cloudflare's dashboard, type Secret**, then Deploy. Not as Text: `wrangler deploy` replaces plain-text variables with `wrangler.jsonc`'s `vars`, but keeps secrets.
+- **Claude sets the sign-in key itself at deploy time** (`openssl rand -hex 32 | wrangler secret put SESSION_SECRET`), so it's never printed or seen. The kit only offers one if it's missing.
+- **The checklist (`GET /api/tcf/setup`, TCF sign-in only) returns facts, not values:**
+  - whether each secret is set, and whether it has the right shape: `AC` + 32 hex for the Account SID, 32 hex for the auth token, `MG` + 32 hex for a Messaging Service;
+  - how many test phones are valid UK mobiles, and how many are ignored;
+  - whether texts are real or practice;
+  - the shop and concept-shop counts.
+
+  `APP_DOMAIN` and `TCF_CONTACT_URL` are shown as they are: they're plain settings that already appear in every text and owner page. A test checks that no secret, hash or phone number is in the response.
+- **What counts as "to do":** the web address, both Twilio secrets, real texts on, and test phones if any concept shop exists. The backup sender, contact link and request counts are optional.
+- **Real texts stay a deliberate switch.** `SMS_PROVIDER` stays `"fake"` in `wrangler.jsonc` until Twilio is connected and Shadow asks; Claude then changes it and redeploys. Real texts never start just because Twilio keys appeared.
+- **Claude deploys from a "Chairline" environment.** The Cloudflare token goes in through the secure credential form, never chat, and only once the session is on a personal environment called Chairline (`START_HERE.md` §3). The Default environment is shared with SHDW's sessions, and a credential saved there would be sent from them too.

@@ -2,6 +2,7 @@
 # NEVER commit .dev.vars. In production these are Wrangler secrets: npx wrangler secret put NAME
 SESSION_SECRET=replace-with-64-random-hex-characters
 # TCF super-admin (/tcf). Make the hash with: npm run hash-password -- 'your password'
+# (or leave it empty, open /tcf, and the setup page makes it in the browser)
 TCF_ADMIN_EMAIL=shadow@example.com
 TCF_ADMIN_PASSWORD_HASH=
 # Texts. Leave empty locally; SMS_PROVIDER=fake logs texts instead. To try real texts locally, fill these in and

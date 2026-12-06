@@ -1,5 +1,7 @@
 // TCF super-admin (/tcf): Shadow creates shops, sets plans and allowances, adds top-ups and sees usage.
 import { $, api, esc, toast } from './_common.ts';
+import { checklist, checklistHtml, kitHtml, kitValue, makeLogin, newKit } from './_setup.ts';
+import type { Kit, Setup } from './_setup.ts';
 
 interface Shop {
   id: string; slug: string; name: string; plan: string; allowance: number; topup: number; used: number; concept: boolean; paused: boolean; senderRefused?: boolean; undelivered?: number;
@@ -22,19 +24,36 @@ let creating = false;
 let secret: Secret | null = null;
 let err = '';
 let numbers: Numbers | null = null;
+let kit: Kit | null = null;
+let setup: Setup | null = null;
 
-async function load() {
+async function load(recheck = false) {
   const r = await api<List>('/api/tcf/shops');
+  // Not set up yet: show the page that makes the secrets, instead of a login nobody can use.
+  const noSession = r.status === 503 && r.data.error === 'not_configured';
+  if (noSession || (r.status === 403 && r.data.error === 'not_set_up')) {
+    if (!kit || kit.mode !== 'first') kit = newKit('first', noSession);
+    else if (!noSession) kit.session = null;
+    else if (!kit.session) kit.session = newKit('first', true).session;
+    render();
+    if (recheck) toast("Not set up yet. Cloudflare can take a minute after Deploy: try again shortly.");
+    else ($('#k-em') as HTMLInputElement | null)?.focus();
+    return;
+  }
   if (r.status === 401) return showLogin();
   if (!r.ok) { app.innerHTML = `<div class="loading">${esc((r.data as { message?: string }).message ?? 'Something went wrong.')}</div>`; return; }
+  if (kit?.mode === 'first') { kit = null; toast('TCF admin is set up.'); }
   list = r.data;
   render();
-  const u = await api<Usage>('/api/tcf/usage');
-  if (u.ok) { usage = u.data; render(); }
+  const [u, s] = await Promise.all([api<Usage>('/api/tcf/usage'), api<Setup>('/api/tcf/setup')]);
+  if (u.ok) usage = u.data;
+  if (s.ok) setup = s.data;
+  render();
 }
 
 function showLogin(msg = '') {
   list = null;
+  kit = null;
   app.innerHTML = `<main class="login"><form id="login" novalidate>
     <div class="ad-kick">TCF Firm Ltd · Chairline</div>
     <h1>TCF admin</h1>
@@ -54,6 +73,19 @@ app.addEventListener('submit', async (e) => {
     if (!r.ok) { ($('#login-err') as HTMLElement).textContent = (r.data as { message?: string }).message ?? 'Something went wrong.'; return; }
     return load();
   }
+  if (f.id === 'kit' && kit) {
+    const k = kit;
+    const email = ($('#k-em') as HTMLInputElement | null)?.value ?? '';
+    const pw = ($('#k-pw') as HTMLInputElement).value;
+    const pw2 = ($('#k-pw2') as HTMLInputElement).value;
+    k.busy = true; k.err = ''; render();
+    k.err = await makeLogin(k, email, pw, pw2);
+    k.busy = false;
+    if (k.err) k.email = email.trim();
+    render();
+    if (k.err) ($('#k-pw') as HTMLInputElement | null)?.focus();
+    return;
+  }
   if (f.id === 'create') {
     const val = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
     const r = await api<List & { created?: { slug: string; name: string; ownerEmail: string; password: string; pin: string; joinUrl: string; adminUrl: string; boardUrl: string }; message?: string }>('/api/tcf/shops', {
@@ -69,8 +101,10 @@ app.addEventListener('submit', async (e) => {
 });
 
 function render() {
+  if (kit) { app.innerHTML = kitHtml(kit); return; }
   if (!list) return;
   const l = list;
+  const ready = setup ? checklist(setup).ready : true;
   const max = usage?.days.length ? Math.max(...usage.days.map((d) => d.requests), 1) : 1;
   app.innerHTML = `<main class="ad">
   <header class="ad-top">
@@ -92,6 +126,7 @@ function render() {
       <div class="btns"><button type="submit" class="btn flex">Create shop</button><button type="button" class="btn line flex" data-act="cancel">Cancel</button></div>
       <p class="note">Starts with Monday–Saturday hours, three services and one barber. The owner changes them in settings.</p>
     </form></section>` : ''}
+  ${setup && !ready ? checklistHtml(setup) : ''}
   <section class="sec">
     <div class="tbl">
       <div class="tcf-row tbl-head"><span>Shop</span><span>Plan</span><span>Texts this month</span><span>Today</span><span>Setup</span><span></span></div>
@@ -121,6 +156,7 @@ function render() {
            <p class="note">Move to Workers Paid ($5/month) once a day passes 60,000 requests.</p>`}
     </section>
   </div>
+  ${setup && ready ? checklistHtml(setup) : ''}
 </main>${numbers ? numbersPanel(numbers) : ''}`;
 }
 
@@ -179,6 +215,15 @@ app.addEventListener('click', async (e) => {
   const t = e.target as HTMLElement;
   const a = (t.closest('[data-act]') as HTMLElement | null)?.dataset.act;
   if (a === 'logout') { await api('/api/tcf/logout', {}); return showLogin(); }
+  if (a === 'kit-check') return load(true);
+  if (a === 'kit-redo' && kit) { kit.hash = ''; render(); return (($('#k-em') ?? $('#k-pw')) as HTMLInputElement | null)?.focus(); }
+  if (a === 'change-pw') { kit = newKit('password', false); render(); scrollTo(0, 0); return ($('#k-pw') as HTMLInputElement | null)?.focus(); }
+  if (a === 'kit-back') { kit = null; return render(); }
+  const copy = (t.closest('[data-copy]') as HTMLElement | null)?.dataset.copy;
+  if (copy && kit) {
+    try { await navigator.clipboard.writeText(kitValue(kit, copy)); toast('Copied. Paste it into Cloudflare as the Value.'); } catch { toast('Select the text and copy it.'); }
+    return;
+  }
   if (a === 'new') { creating = true; secret = null; render(); return ($('#c-name') as HTMLInputElement).focus(); }
   if (a === 'cancel') { creating = false; err = ''; return render(); }
   if (a === 'dismiss') { err = ''; return render(); }

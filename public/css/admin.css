@@ -134,6 +134,35 @@ button.chip.on { border-color: var(--text); color: var(--text); }
 .login h1 { margin: 0 0 4px; font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1.05; }
 .login .btn { margin-top: 6px; }
 
+/* TCF setup kit (/tcf before the login exists, and "Change my password") */
+.kit { width: min(620px, 100%); margin: 0 auto; padding: 48px 24px 80px; display: flex; flex-direction: column; gap: 18px; }
+.kit h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1.05; }
+.kit h2 { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 24px; line-height: 1.1; }
+.kit-step { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding-top: 18px; border-top: 1px solid var(--line); }
+.kit-n { font-family: var(--serif); font-style: italic; font-size: 24px; line-height: 1; color: var(--accent); }
+.kit-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kit-form { display: flex; flex-direction: column; gap: 14px; }
+.kit-val { display: flex; flex-direction: column; gap: 8px; }
+.kit-name { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+.kit-name .btn.sm { height: 36px; }
+.kit-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
+.kit-list b { font-weight: 600; }
+.kit-body .link { align-self: flex-start; }
+.kit-foot { padding-top: 18px; border-top: 1px solid var(--line); display: flex; }
+.kit-foot .btn { flex: 1; }
+
+/* Going-live checklist (TCF admin) */
+.checks { display: flex; flex-direction: column; }
+.check { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.check-m { font-family: var(--mono); font-size: 14px; line-height: 20px; text-align: center; color: var(--muted); }
+.check.is-done .check-m { color: var(--ok); }
+.check.is-todo .check-m { color: var(--warn); }
+.check.is-check .check-m { color: var(--danger); }
+.check-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.check-l { font-size: 14px; }
+.check-l .mono { font-size: 10.5px; margin-left: 6px; }
+.check-w { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warn); line-height: 20px; white-space: nowrap; }
+
 /* Toast */
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 40; max-width: calc(100% - 32px); min-height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 18px; border-radius: 12px; background: var(--bone); color: var(--bone-ink); font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); animation: up 0.18s ease-out; }
 .secret { font-family: var(--mono); font-size: 15px; background: var(--ink); border: 1px dashed var(--btn-line); border-radius: 2px; padding: 12px 14px; line-height: 1.7; word-break: break-all; }

@@ -32,3 +32,22 @@ One line (or so) per phase: what you can try, and anything not done.
 ## Before the first pilot: pilot numbers and text delivery
 - **Pilot numbers** in TCF admin: a **Numbers** button on each shop opens the last 7, 14 or 30 days. It shows walk-ins (from home, at the counter, served, left, no-shows, average wait), bookings (online, by staff, served, cancelled, no-shows) and texts, plus **Copy for WhatsApp** for the day-14 review. **Text delivery reports:** every text asks Twilio for a delivery report, checked by its signature. A text the network didn't deliver shows as **N NOT DELIVERED** next to the shop, and a name the network blocked shows **NAME REFUSED**. A new partial index cut the TCF page from about 100,000 rows read to 115 with 90 days of history. 10 new tests (204 in total). **Try:** `npm run setup && npm run dev`, then `/tcf` (tcf@local.test / tcf-local-password) › Northgate › **Numbers**. **Not done:** delivery reports checked against a real Twilio account (REVIEW.md §3, item 3). Nothing is deployed.
 
+## Going live without a terminal
+- **Set up TCF admin from a web page.** Until the TCF login exists, `/tcf` shows a setup page in place of a login nobody can use.
+  - It makes the secrets Cloudflare needs, on Shadow's own computer: the sign-in key (if missing), `TCF_ADMIN_EMAIL` and `TCF_ADMIN_PASSWORD_HASH`. The password is hashed in the browser with the same PBKDF2 the server checks, and nothing typed is sent anywhere.
+  - It has Copy buttons and click-by-click steps for Cloudflare's Variables and Secrets page.
+  - **Change my password** in TCF admin uses the same page.
+- **A Going live checklist** in TCF admin. It shows each setting as ✓ done, • to do, ! check or – optional, and who does it (You, in Cloudflare / Claude):
+  - web address, sign-in key, admin login;
+  - Twilio SID and token, real texts on;
+  - test phones, backup sender, contact link, request counts.
+
+  The server only ever sends yes/no facts and whether a value is the right shape, never a value. The checklist sits at the top until everything needed is done, then moves to the bottom.
+- **`GO_LIVE.md`**: the plain-English guide, split into what Shadow clicks and what Claude runs. `REVIEW.md` §5 now uses this flow.
+- 11 new tests (215 in total).
+
+**Try:** `npm run setup && npm run dev`.
+- Empty `TCF_ADMIN_PASSWORD_HASH` in `.dev.vars`, restart, and open `/tcf`.
+- Or sign in as tcf@local.test / tcf-local-password and look at **Going live**.
+
+**Not done:** the live deploy itself, which waits for Shadow's "go live". Nothing is deployed.

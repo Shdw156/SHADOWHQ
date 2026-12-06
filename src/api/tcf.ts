@@ -7,7 +7,7 @@ import { addDays, iso, localDate, localToEpoch, monthStart } from '../lib/time.t
 import { appUrl, cleanName, clientIp, fail, nowOf, readJson } from './util.ts';
 import type { AppEnv, C } from './util.ts';
 import { clearTcfCookie, issueTcfCookie, tcfAllowed } from './auth.ts';
-import { COUNTED } from '../sms/texts.ts';
+import { allowlist, COUNTED } from '../sms/texts.ts';
 import { afterChange } from './hooks.ts';
 
 export const tcf = new Hono<AppEnv>();
@@ -26,14 +26,12 @@ const DEFAULT_HOURS: Record<number, [string, string] | null> = { 1: ['09:00', '1
 
 tcf.post('/api/tcf/login', async (c) => {
   const now = nowOf(c);
-  if (!c.env.TCF_ADMIN_EMAIL || !c.env.TCF_ADMIN_PASSWORD_HASH) {
-    return fail(c, 403, 'not_set_up', "TCF admin isn't set up yet. Add TCF_ADMIN_EMAIL and TCF_ADMIN_PASSWORD_HASH as Wrangler secrets.");
-  }
+  if (!tcfLoginSet(c)) return notSetUp(c);
   const key = `tcflogin:${clientIp(c)}`;
   if ((await rateCount(c.env.DB, key, LOCK_SECONDS, now)) >= LOGIN_TRIES) return fail(c, 423, 'locked', 'Too many tries. Try again in 15 minutes.');
   const b = await readJson(c);
   const email = String(b.email ?? '').trim().toLowerCase();
-  const okEmail = timingSafeEqual(email.padEnd(200), c.env.TCF_ADMIN_EMAIL.trim().toLowerCase().padEnd(200));
+  const okEmail = timingSafeEqual(email.padEnd(200), (c.env.TCF_ADMIN_EMAIL ?? '').trim().toLowerCase().padEnd(200));
   const okPw = await verifyPassword(String(b.password ?? '').slice(0, 200), c.env.TCF_ADMIN_PASSWORD_HASH);
   if (!okEmail || !okPw) {
     await rateHit(c.env.DB, key, 1_000_000, LOCK_SECONDS, now);
@@ -46,10 +44,15 @@ tcf.post('/api/tcf/login', async (c) => {
 
 tcf.post('/api/tcf/logout', (c) => { clearTcfCookie(c); return c.json({ ok: true }); });
 
+const tcfLoginSet = (c: C) => !!c.env.TCF_ADMIN_EMAIL && !!c.env.TCF_ADMIN_PASSWORD_HASH;
+/** Before the TCF login secrets exist, /tcf shows the page that makes them (in the browser) instead of a login. */
+const notSetUp = (c: C) => fail(c, 403, 'not_set_up', "TCF admin isn't set up yet. Add TCF_ADMIN_EMAIL and TCF_ADMIN_PASSWORD_HASH as secrets in Cloudflare.");
+
 type Handler = (c: C, now: number) => Promise<Response>;
 function admin(h: Handler) {
   return async (c: C) => {
     const now = nowOf(c);
+    if (!tcfLoginSet(c)) return notSetUp(c);
     if (!(await tcfAllowed(c, now))) return fail(c, 401, 'auth', 'Sign in to TCF admin.');
     return h(c, now);
   };
@@ -280,4 +283,32 @@ tcf.get('/api/tcf/usage', admin(async (c, now) => {
   } catch (e) {
     return c.json({ configured: true, error: String((e as Error).message ?? e), days: [], freeLimit: 100_000 });
   }
+}));
+
+/**
+ * The go-live checklist on /tcf: what's connected and what's missing. Only yes/no facts and shapes ("looks like a
+ * Twilio Account SID") ever leave the server, never a secret's value. APP_DOMAIN and TCF_CONTACT_URL are plain vars
+ * (they appear in every text and page anyway), so they're shown as they are.
+ */
+tcf.get('/api/tcf/setup', admin(async (c) => {
+  const e = c.env;
+  const domain = (e.APP_DOMAIN ?? '').trim();
+  const shape = (v: string | undefined, re: RegExp) => (!v ? 'missing' : re.test(v.trim()) ? 'ok' : 'check');
+  const row = await e.DB.prepare('SELECT COUNT(*) AS shops, COALESCE(SUM(is_concept), 0) AS concept FROM shops').first<{ shops: number; concept: number }>();
+  return c.json({
+    appDomain: domain,
+    appDomainLive: !!domain && !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(domain),
+    sessionSecret: (e.SESSION_SECRET ?? '').length >= 32,
+    tcfLogin: true,
+    smsProvider: e.SMS_PROVIDER === 'twilio' ? 'twilio' : 'fake',
+    twilioSid: shape(e.TWILIO_ACCOUNT_SID, /^AC[0-9a-f]{32}$/i),
+    twilioToken: shape(e.TWILIO_AUTH_TOKEN, /^[0-9a-f]{32}$/i),
+    messagingService: shape(e.TWILIO_MESSAGING_SERVICE_SID, /^MG[0-9a-f]{32}$/i),
+    testPhones: allowlist(e).size,
+    testPhonesIgnored: (e.TEST_PHONE_ALLOWLIST ?? '').split(',').filter((p) => p.trim()).length - allowlist(e).size,
+    contactUrl: e.TCF_CONTACT_URL ?? null,
+    analytics: !!e.CF_ACCOUNT_ID && !!e.CF_ANALYTICS_TOKEN,
+    shops: row?.shops ?? 0,
+    conceptShops: row?.concept ?? 0
+  });
 }));

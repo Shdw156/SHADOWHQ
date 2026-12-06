@@ -1,6 +1,6 @@
 # Chairline — review before going live
 
-Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). Two additions for the pilots since then: **pilot numbers** in TCF admin and **text delivery reports** from Twilio (DECISIONS.md, "Pilot numbers and text delivery"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
+Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). Two additions for the pilots since then: **pilot numbers** in TCF admin and **text delivery reports** from Twilio (DECISIONS.md, "Pilot numbers and text delivery"). Going live no longer needs a terminal on Shadow's side (GO_LIVE.md, and DECISIONS.md "Going live without a terminal"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
 
 ---
 
@@ -29,7 +29,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 
 ## 2. How it was checked
 
-**204 automated tests**, all passing (`npm test`). They run on a real local D1 database (Miniflare), and the API tests use a fake clock.
+**215 automated tests**, all passing (`npm test`). They run on a real local D1 database (Miniflare), and the API tests use a fake clock.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -40,6 +40,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 | `test/tv.test.ts` | 19 | QR maths (checked against an independent decoder), single-use pairing codes, nonce, lockout, revoke, first names only, isolation |
 | `test/owner.test.ts` | 20 | Owner settings, mark upload and SVG safety, QR downloads, TCF admin creating a second shop |
 | `test/texts.test.ts` | 23 | Exact text words; one text per ticket under a race; reminder timing across BST; allowance, top-ups, failed sends; concept shops; the Twilio request and fallback; end of day; 30-day deletion |
+| `test/golive.test.ts` | 11 | The `/tcf` setup kit: its browser-made sign-in key and password code are accepted by the server; weak or mismatched passwords refused; a replaced code ends old sessions. The Going live checklist: TCF sign-in only, no secret's value ever in the response, badly pasted Twilio values flagged |
 | `test/hardening.test.ts` | 17 | Two-shop isolation on every surface, "every query has a shop scope" scan, rate limits, API double-booking races, headers, fail-closed without a secret, cookie tampering, D1 read budget |
 
 **Phase 7 "Done when":**
@@ -128,16 +129,23 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 
 ## 5. Exact deploy steps (when Shadow says go)
 
-Do these on a computer with Node 22.6+ and this repo, from the repo folder.
+Shadow's plain-English version is [`GO_LIVE.md`](GO_LIVE.md): Shadow does the dashboard clicks, and Claude runs the commands below. Shadow never needs a terminal:
+- `/tcf` makes the TCF login secrets in the browser;
+- TCF admin's **Going live** checklist shows what's still missing.
+
+Run them from a Claude Code session on the **Chairline** environment (or a computer with Node 22.6+), in the repo folder.
 
 **1. Cloudflare access (Chairline only).**
-- In the Cloudflare dashboard, make an API token named "Chairline" with Account › Workers Scripts: Edit and Account › D1: Edit. Add Zone › Workers Routes: Edit only if you'll use `chairline.tcfcore.com`.
-- Then:
-  ```
-  export CLOUDFLARE_API_TOKEN=…   # paste in your terminal only, never into chat or a file in the repo
-  npm ci
-  npx wrangler whoami
-  ```
+- Shadow makes an API token named "Chairline" (GO_LIVE.md Step 1): the **Edit Cloudflare Workers** template plus Account › D1: Edit.
+- **In a Claude Code session:**
+  1. If the session is on the Default environment, first move it to a personal **Chairline** environment, so the token never reaches SHDW's sessions. Use `create_environment` with `switch_session: network_only`.
+  2. Ask for the token with `request_credential` for `api.cloudflare.com`. The proxy injects it, so wrangler gets a dummy value:
+     ```
+     export CLOUDFLARE_API_TOKEN=dummy-replaced-by-proxy
+     npm ci
+     npx wrangler whoami
+     ```
+- **On a computer instead:** `export CLOUDFLARE_API_TOKEN=…`. Paste it in the terminal only, never into chat or a file in the repo.
 - Check nothing named `chairline` exists yet: `npx wrangler d1 list` (no `chairline-db`), and Workers & Pages in the dashboard (no `chairline`). Never touch anything else in the account.
 
 **2. Database.**
@@ -162,12 +170,16 @@ npx wrangler d1 create chairline-db
 npx wrangler deploy
 ```
 
-**5. Secrets.** Each command asks for the value; type or paste it there.
-```
-npx wrangler secret put SESSION_SECRET            # 64 random hex characters: openssl rand -hex 32
-npx wrangler secret put TCF_ADMIN_EMAIL
-npx wrangler secret put TCF_ADMIN_PASSWORD_HASH   # make it with: npm run hash-password -- 'a long password'
-```
+**5. Secrets.**
+- **The sign-in key.** Claude sets it without it ever being printed:
+  ```
+  openssl rand -hex 32 | tr -d '\n' | npx wrangler secret put SESSION_SECRET
+  ```
+- **The TCF login.** Shadow opens `https://<APP_DOMAIN>/tcf`, which shows **Set up TCF admin** until the login exists.
+  - It makes `TCF_ADMIN_EMAIL` and `TCF_ADMIN_PASSWORD_HASH` in the browser (PBKDF2, the same as the server).
+  - Shadow adds them in the dashboard: Workers & Pages › chairline › Settings › Variables and Secrets › Add › **Secret**, then Deploy.
+  - Or, on a computer: `npx wrangler secret put TCF_ADMIN_EMAIL` and `npx wrangler secret put TCF_ADMIN_PASSWORD_HASH`. Make the hash with `npm run hash-password -- 'a long password'`.
+- **Dashboard values must be type Secret, not Text.** `wrangler deploy` replaces every plain-text variable with the `vars` in `wrangler.jsonc`, so a Text value would vanish at the next deploy. Secrets are kept.
 - Check `https://<APP_DOMAIN>/api/health` says `{"ok":true,"configured":true}`.
 
 **6. First shop.** Sign in at `/tcf`.
@@ -181,13 +193,12 @@ npx wrangler secret put TCF_ADMIN_PASSWORD_HASH   # make it with: npm run hash-p
   - Allow SMS to the United Kingdom (Messaging › Settings › Geo permissions).
   - Make sure alphanumeric sender IDs are on.
   - Optionally, create a Messaging Service whose sender pool holds TCF's own sender ("TCF" or a UK number), for when a shop's name is refused.
-- Then:
-  ```
-  npx wrangler secret put TWILIO_ACCOUNT_SID
-  npx wrangler secret put TWILIO_AUTH_TOKEN
-  npx wrangler secret put TWILIO_MESSAGING_SERVICE_SID   # optional
-  npx wrangler secret put TEST_PHONE_ALLOWLIST           # your mobile, e.g. 07700900123 (comma-separate several)
-  ```
+- Then add these secrets: Shadow in the dashboard (GO_LIVE.md Step 4), or `npx wrangler secret put NAME` on a computer.
+  - `TWILIO_ACCOUNT_SID`
+  - `TWILIO_AUTH_TOKEN`
+  - `TWILIO_MESSAGING_SERVICE_SID` (optional)
+  - `TEST_PHONE_ALLOWLIST`: Shadow's mobile, e.g. 07700900123 (comma-separate several)
+- TCF admin's **Going live** checklist then shows each one as ✓. It shows **!** if a value doesn't look like a Twilio SID or token.
 - Set `"SMS_PROVIDER": "twilio"` in `wrangler.jsonc` and run `npx wrangler deploy` again.
 - **Test both texts (Phase 6 "Done when")** on the concept shop:
   1. Join the line from your phone. While you're 1st or 2nd, the "nearly up" text arrives.
@@ -214,7 +225,7 @@ npx wrangler secret put TCF_ADMIN_PASSWORD_HASH   # make it with: npm run hash-p
 - Error 1102: see §3, item 6.
 - TCF admin: **N NOT DELIVERED** next to a shop means the network didn't deliver some of its texts in the last 30 days. Twilio's message log shows each error (30041/30042: the shop's name was refused).
 
-**Undo a bad deploy:** `npx wrangler rollback`. Database changes are only ever new indexes (`migrations/0002`–`0004`); no migration drops data.
+**Undo a bad deploy:** `npx wrangler rollback`. Database changes are only ever new indexes (`migrations/0002`–`0005`); no migration drops data.
 
 ---
 
@@ -224,7 +235,7 @@ npx wrangler secret put TCF_ADMIN_PASSWORD_HASH   # make it with: npm run hash-p
 npm install
 npm run setup     # .dev.vars with random secrets, local database, Northgate demo shop
 npm run dev       # http://localhost:8787/s/northgate
-npm test          # 204 tests
+npm test          # 215 tests
 ```
 
 Local logins:
