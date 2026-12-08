@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Chairline — the full walkthrough</title>
+<!-- Source of docs/Chairline-walkthrough.pdf (printed with Chromium, A4). Screenshots come from preview/. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  :root { --ink: #121210; --bone: #F1EEE7; --muted: #6B6860; --line: #D8D3C8; --accent: #9A7B45; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: 'Geist', system-ui, sans-serif; font-size: 10.5pt; line-height: 1.5; }
+  h1, h2, h3 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; margin: 0; }
+  h1 { font-size: 44pt; line-height: 1; }
+  h2 { font-size: 24pt; line-height: 1.1; margin: 0 0 4mm; padding-top: 2mm; }
+  h2 .n { font-style: italic; color: var(--accent); margin-right: 3mm; }
+  h3 { font-size: 15pt; margin: 5mm 0 2mm; }
+  p { margin: 0 0 3mm; }
+  .kick { font-size: 8pt; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+  .mono, code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9pt; }
+  code { background: var(--bone); padding: 0.3mm 1.2mm; border-radius: 1mm; }
+  .muted { color: var(--muted); }
+  section { break-before: page; }
+  section.first { break-before: auto; }
+  ol, ul { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin: 0 0 1.6mm; }
+  li > ul, li > ol { margin-top: 1.4mm; }
+  b { font-weight: 600; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .lead { font-family: 'Instrument Serif', Georgia, serif; font-size: 20pt; line-height: 1.2; max-width: 150mm; }
+  .box { background: var(--bone); border-radius: 2mm; padding: 4mm 5mm; margin: 0 0 4mm; break-inside: avoid; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  .rule { border-left: 1mm solid var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.5pt; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 2mm 2.5mm; border-bottom: 0.3mm solid var(--line); }
+  th { font-size: 7.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .when { white-space: nowrap; font-weight: 600; }
+  .shots { display: grid; gap: 4mm; margin: 0 0 5mm; }
+  .shots.phones { grid-template-columns: repeat(4, 1fr); }
+  .shots.wide { grid-template-columns: repeat(2, 1fr); }
+  figure { margin: 0; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 0.3mm solid var(--line); border-radius: 1.5mm; }
+  .shots.wide figure img { height: 56mm; object-fit: cover; object-position: top center; }
+  h2, h3 { break-after: avoid; }
+  section.flow { break-before: auto; margin-top: 10mm; }
+  figcaption { font-size: 8.5pt; line-height: 1.4; margin-top: 1.5mm; }
+  figcaption b { display: block; font-size: 9pt; }
+  .who { display: inline-block; font-size: 7pt; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.4mm 1.6mm; border-radius: 1mm; vertical-align: 1px; }
+  .who.you { background: var(--ink); color: var(--bone); }
+  .who.claude { background: #E6DCC6; color: var(--ink); }
+  .who.free { background: #DDEAD8; color: #234A2C; }
+  .who.cost { background: #F2DCD6; color: #6A2A1E; }
+</style>
+</head>
+<body>
+
+<section class="first cover">
+  <div>
+    <div class="kick">TCF Firm Ltd · For Shadow · 8 December 2026</div>
+    <h1 style="margin-top:6mm">Chairline:<br>the full walkthrough</h1>
+  </div>
+  <p class="lead">What's built, what each screen does, your week, going live, switching texts on, and selling to the first shops. Plain English, no terminal.</p>
+  <div class="box rule">
+    <p><b>Where things stand.</b> The build is finished:</p>
+    <ul>
+      <li>all 8 phases, a full review with every finding fixed, and the pilot extras;</li>
+      <li>215 automated tests, all passing.</li>
+    </ul>
+    <p><b>Nothing is live yet.</b> It's all saved on GitHub at <span class="mono">Shdw156/SHADOWHQ</span>, branch <span class="mono">claude/great-carson-35aiuk</span>.</p>
+    <p><b>Money.</b> Hosting on Cloudflare is free. <b>Only the texts cost money</b> (Twilio, a few pence each), so you can go live and start demos before you spend anything.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">I.</span>The plan at a glance</h2>
+  <table>
+    <tr><th>When</th><th>What</th><th>Cost</th></tr>
+    <tr><td class="when">This week</td><td>Go live in practice mode (texts logged, not sent). Make your demo shop and try it on your phone. Shortlist 40 barbers. Practise the 2-minute demo.</td><td><span class="who free">Free</span></td></tr>
+    <tr><td class="when">Next week</td><td>Money in: Twilio account, texts on, test both texts on your iPhone. Start shop visits and sign founding shops.</td><td><span class="who cost">Twilio credit</span></td></tr>
+    <tr><td class="when">Before a real shop's guests use it</td><td>A professional checks the privacy notice and the service agreement (with its data-protection section).</td><td><span class="who cost">Adviser's fee</span></td></tr>
+    <tr><td class="when">Install + 14 days</td><td>Install the founding shops, support their first Saturday, then the day-14 review: numbers, Stripe link, quote and referrals.</td><td><span class="who free">Free month for them</span></td></tr>
+    <tr><td class="when">Early January</td><td>First paying shops (Starter £29 or Pro £49 a month). After 5 shops have had 14 days, decide whether to go wide.</td><td></td></tr>
+  </table>
+  <div class="box">
+    <p><b>Who does what.</b> <span class="who you">You</span> do the clicks in websites. <span class="who claude">Claude</span> runs the commands. You never need a terminal.</p>
+    <p><b>One rule throughout:</b> keys, passwords and tokens never go in a chat message or an email. They go in Cloudflare's settings page, or in the secure box Claude shows you in the chat.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">II.</span>The tour: what each screen does</h2>
+  <h3>For guests (on their own phone, no app)</h3>
+  <div class="shots phones">
+    <figure><img src="../preview/1-join.png" alt=""><figcaption><b>Join</b>Scan the QR or open the link. See the wait, join the line or book a time.</figcaption></figure>
+    <figure><img src="../preview/2-ticket-nearly-up.png" alt=""><figcaption><b>Your place</b>Live position and wait. Leave the shop and come back when you're nearly up.</figcaption></figure>
+    <figure><img src="../preview/3-book.png" alt=""><figcaption><b>Book a time</b>Barber, service, day, time. Never double-books.</figcaption></figure>
+    <figure><img src="../preview/4-booking.png" alt=""><figcaption><b>Your booking</b>Add to calendar, "I'm here", running late, cancel.</figcaption></figure>
+  </div>
+  <h3>For the shop</h3>
+  <div class="shots wide">
+    <figure><img src="../preview/5-board.png" alt=""><figcaption><b>Barber board</b> (tablet at the counter, PIN-locked). Call, seat and finish guests. Add walk-ins and bookings. Warns before a walk-in runs into a booking.</figcaption></figure>
+    <figure><img src="../preview/6-tv.png" alt=""><figcaption><b>TV screen</b>Who's in the chair, who's up next, the current wait and a QR to join. First names only.</figcaption></figure>
+    <figure><img src="../preview/7-owner-settings.png" alt=""><figcaption><b>Owner settings</b>Name and colour, hours, barbers and services, bookings, TV screens, QR posters to print.</figcaption></figure>
+  </div>
+  <h3>For you (TCF admin, at <span class="mono">/tcf</span>)</h3>
+  <div class="shots wide">
+    <figure><img src="../preview/8-tcf-pilot-numbers.png" alt=""><figcaption><b>All shops + Numbers</b>Create shops, set plans and text allowances, add top-ups. <b style="display:inline">Numbers</b> gives the day-14 review figures, with Copy for WhatsApp.</figcaption></figure>
+    <figure><img src="../preview/10-tcf-going-live.png" alt=""><figcaption><b>Going live checklist</b>What's connected (✓), what's left (•) and who does it. Flags anything pasted wrong (!).</figcaption></figure>
+    <figure><img src="../preview/9-tcf-setup-kit.png" alt=""><figcaption><b>Set up TCF admin</b>The first time you open <span class="mono">/tcf</span>, this page makes your login codes with Copy buttons. Nothing you type is sent anywhere.</figcaption></figure>
+    <figure><div class="box" style="height:56mm;font-size:9.5pt"><p><b>The texts</b>, service messages only and at most one per guest:</p>
+      <ul><li>a walk-in gets <b>"nearly up"</b> when they're 1st or 2nd;</li><li>a booking gets a <b>reminder</b> an hour before.</li></ul>
+      <p>Texts come from the shop's name. Each shop has a monthly allowance; when it's used up, texts stop but the live page keeps working. Phone numbers are deleted 30 days after the visit.</p></div></figure>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">III.</span>This week: free</h2>
+  <h3>1. A Cloudflare key for Claude <span class="who you">You</span> <span class="muted">· 5 minutes</span></h3>
+  <ol>
+    <li>Sign in at <span class="mono">dash.cloudflare.com</span>. Your existing account is fine: Claude only ever touches things named <span class="mono">chairline</span>.</li>
+    <li>Click your profile icon (top right), then <b>My Profile › API Tokens › Create Token</b>.</li>
+    <li>Next to <b>Edit Cloudflare Workers</b>, click <b>Use template</b>. Click the pencil next to the name and call it <b>Chairline</b>.</li>
+    <li>Click <b>+ Add more</b>, then choose <b>Account › D1 › Edit</b>.</li>
+    <li>Set <b>Account Resources</b> to <i>Include › your account</i>, and <b>Zone Resources</b> to <i>All zones</i>.</li>
+    <li>Click <b>Continue to summary</b>, then <b>Create Token</b>. Leave the page open: the token is shown once. If you close it, make another.</li>
+  </ol>
+  <h3>2. Tell Claude "go live" <span class="who you">You</span></h3>
+  <p>Send three things in the chat:</p>
+  <ul>
+    <li><b>"go live"</b>;</li>
+    <li>the address: the free <span class="mono">chairline.&lt;name&gt;.workers.dev</span> (best for now) or <span class="mono">chairline.tcfcore.com</span> (only if tcfcore.com is on Cloudflare);</li>
+    <li>your WhatsApp link for shop owners, like <span class="mono">https://wa.me/447…</span>. That isn't secret.</li>
+  </ul>
+  <p>Two pop-ups appear:</p>
+  <ol>
+    <li>A <b>"Chairline" environment</b>: click <b>Allow</b>. It keeps the key away from SHDW.</li>
+    <li>A <b>secure box</b>: paste the Cloudflare token there, never in the chat.</li>
+  </ol>
+  <h3>3. Claude puts it online <span class="who claude">Claude</span> <span class="muted">· about 10 minutes</span></h3>
+  <p>Claude:</p>
+  <ol>
+    <li>checks that nothing named <span class="mono">chairline</span> already exists;</li>
+    <li>creates the database, sets the address and your contact link, and deploys;</li>
+    <li>adds the sign-in key without anyone seeing it;</li>
+    <li>sends you the link to <span class="mono">/tcf</span>.</li>
+  </ol>
+  <p>Texts stay in <b>practice mode</b> (logged, not sent), which is free.</p>
+  <h3>4. Your admin login <span class="who you">You</span> <span class="muted">· 5 minutes</span></h3>
+  <ol>
+    <li>Open the <span class="mono">/tcf</span> link. You'll see <b>Set up TCF admin</b>.</li>
+    <li>Type your email and a password of 12 or more characters (three or four random words). <b>Save the password in your password manager.</b> Click <b>Make my login</b>.</li>
+    <li>In Cloudflare, go to <b>Workers &amp; Pages › chairline › Settings › Variables and Secrets › Add</b>.</li>
+    <li>For each code: set <b>Type</b> to <b>Secret</b>, type the name exactly, and paste the value with the page's Copy button. Then click <b>Deploy</b>.</li>
+    <li>Back on the page, click <b>I've clicked Deploy: check again</b>, then sign in.</li>
+  </ol>
+  <div class="box rule"><p><b>Always choose "Secret" in Cloudflare</b>, even for things like phone numbers. Anything saved as "Text" is wiped the next time Claude updates Chairline.</p></div>
+  <h3>5. Your demo shop <span class="who you">You</span> <span class="muted">· 20 minutes</span></h3>
+  <ol>
+    <li>In TCF admin, click <b>New shop</b> and tick <b>Concept (demo) shop</b>. Write down the owner password and board PIN: they're shown once.</li>
+    <li>Sign in at <span class="mono">/admin</span> as that owner. Set the name, colour, hours, barbers and services.</li>
+    <li>Try it like a guest on your iPhone: join the line, then book a time.</li>
+    <li>Open the board link on a tablet or a second phone. Call, seat and finish yourself.</li>
+    <li>If you have a smart TV, open <span class="mono">/tv</span> on it and pair it from the owner settings.</li>
+  </ol>
+  <h3>6. Meanwhile <span class="who you">You</span></h3>
+  <ul>
+    <li><b>Shortlist 40 barbers</b> from Google Maps and Instagram. Look for shops with walk-ins, 2+ chairs, busy Saturdays and a premium look. Rank your top 15.</li>
+    <li><b>Search the name "Chairline"</b> on the free GOV.UK trade mark search, classes 9 and 42, before printing anything.</li>
+    <li><b>Practise the 2-minute demo</b>: your phone shows the board, and the owner joins the line on their own phone.</li>
+  </ul>
+</section>
+
+<section class="flow">
+  <h2><span class="n">IV.</span>When the money's in: switch texts on</h2>
+  <h3>1. Twilio <span class="who you">You</span> <span class="muted">· 10 minutes</span></h3>
+  <ol>
+    <li>Sign up at <span class="mono">twilio.com</span>, then <b>upgrade from the trial</b> by adding a card and credit. Trial accounts can't send from a shop's name.</li>
+    <li>Go to <b>Messaging › Settings › Geo permissions</b> and tick <b>United Kingdom</b>.</li>
+  </ol>
+  <h3>2. Add the Twilio keys in Cloudflare <span class="who you">You</span></h3>
+  <p>Same place as before: <b>chairline › Settings › Variables and Secrets › Add › Secret</b>, then <b>Deploy</b>.</p>
+  <table>
+    <tr><th>Name</th><th>What to paste</th><th>Where it is</th></tr>
+    <tr><td class="mono">TWILIO_ACCOUNT_SID</td><td>Starts with AC</td><td>Twilio console home, Account Info</td></tr>
+    <tr><td class="mono">TWILIO_AUTH_TOKEN</td><td>32 letters and numbers</td><td>Next to the SID: click Show, then copy</td></tr>
+    <tr><td class="mono">TEST_PHONE_ALLOWLIST</td><td>Your mobile, like +447700900123</td><td>Demo shops only ever text these numbers</td></tr>
+  </table>
+  <p>Reload TCF admin: the Twilio rows in <b>Going live</b> turn ✓. If one shows <b>!</b>, copy it again from Twilio.</p>
+  <h3>3. Tell Claude "switch texts on" <span class="who claude">Claude</span></h3>
+  <h3>4. Test both texts <span class="who you">You</span> <span class="muted">· 15 minutes</span></h3>
+  <ol>
+    <li>On your iPhone, join the demo shop's line. When you're 1st or 2nd, the <b>"nearly up"</b> text arrives.</li>
+    <li>Book a time less than an hour ahead. The <b>reminder</b> arrives straight away.</li>
+    <li>The board shows TEXTED and REMINDED, and TCF admin shows 2 texts used.</li>
+    <li>In Twilio, go to <b>Monitor › Logs › Messaging</b> and open a text. It should say <b>Delivered</b>. If you see a 403, or NOT DELIVERED in TCF admin, tell Claude.</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">V.</span>Selling and installing</h2>
+  <h3>Signing the 5 founding shops</h3>
+  <ul>
+    <li><b>When to visit:</b> quiet weekday mornings. Run the 2-minute demo.</li>
+    <li><b>Founding terms:</b> free setup and the first month free, in return for written OK to name the shop and use a quote and photo.</li>
+    <li><b>What to collect:</b>
+      <ul>
+        <li>the logo;</li>
+        <li>barbers, services and times, and which barber does which;</li>
+        <li>the opening hours, and which barbers take bookings;</li>
+        <li>which device runs the board, and whether the TV has a browser (if not, a TV stick).</li>
+      </ul>
+    </li>
+    <li><b>Moving from another booking app?</b> Staff copy upcoming bookings in with Add booking. Don't promise an automatic import.</li>
+    <li><b>Aim:</b> 20 visits for 5 founding shops. That's a target, not a forecast.</li>
+  </ul>
+  <div class="box rule"><p><b>Before a real shop's guests use it:</b> get the privacy notice (at <span class="mono">/s/&lt;shop&gt;/privacy</span>) and the one-page service agreement checked by a professional. The agreement needs a data-protection section, because TCF handles guests' phone numbers for the shop. Claude can draft it for the adviser to check.</p></div>
+  <h3>Installing a shop</h3>
+  <ol>
+    <li>In TCF admin, click <b>New shop</b> (not Concept). Send the owner their login and the board PIN privately.</li>
+    <li>With the owner, fill in the settings: name on texts, hours, barbers, services and bookings.</li>
+    <li>Set up the board on the counter device and pair the TV.</li>
+    <li>Print the QR posters from <b>owner settings › Board &amp; print</b>. Put up the counter card, window poster and mirror cards.</li>
+    <li>First Saturday: be on WhatsApp all day and drop in mid-morning.</li>
+  </ol>
+  <h3>Day-14 review</h3>
+  <ol>
+    <li>In TCF admin, click <b>Numbers</b> next to the shop, then <b>Copy for WhatsApp</b>, and send it to the owner.</li>
+    <li>Send the Stripe subscription link: <b>Starter £29</b> or <b>Pro £49</b> a month.</li>
+    <li>Ask for the quote and photo (with written consent) and 2 referrals.</li>
+  </ol>
+  <h3>The decision (after 5 shops have had 14 days)</h3>
+  <p>Go wide across the UK if:</p>
+  <ul>
+    <li>3+ shops still use it daily;</li>
+    <li>guests are actually joining from their phones;</li>
+    <li>2+ shops have moved to paid.</li>
+  </ul>
+  <p>If not, find out why before visiting another shop.</p>
+  <p class="muted">Hosting stays free for about the first 4 live shops. Before the 5th, move to Workers Paid ($5 a month). The request chart in TCF admin shows when you're getting close.</p>
+</section>
+
+<section class="flow">
+  <h2><span class="n">VI.</span>If something goes wrong</h2>
+  <table>
+    <tr><th>Problem</th><th>Fix</th></tr>
+    <tr><td>"Not set up yet" after you clicked Deploy</td><td>Wait a minute and check again. Check that the names are spelled exactly, capitals and underscores included.</td></tr>
+    <tr><td>You forgot your TCF password</td><td>In Cloudflare, delete <span class="mono">TCF_ADMIN_PASSWORD_HASH</span> and click Deploy. Open <span class="mono">/tcf</span>: the setup page is back, so make a new login.</td></tr>
+    <tr><td>You want a new TCF password</td><td>TCF admin › <b>Change my password</b>.</td></tr>
+    <tr><td>A shop owner forgot their password</td><td>TCF admin › <b>Reset owner</b> next to the shop.</td></tr>
+    <tr><td>NOT DELIVERED or NAME REFUSED next to a shop</td><td>Some texts didn't arrive, or the network refused the shop's name. Send Claude a screenshot.</td></tr>
+    <tr><td>An update broke something</td><td>Tell Claude <b>"roll back"</b>. The previous version comes back in seconds.</td></tr>
+    <tr><td>A shop runs out of texts</td><td>The owner sees a top-up prompt and the live page keeps working. Click <b>+200 texts</b> in TCF admin once they've paid.</td></tr>
+  </table>
+  <h2 style="margin-top:8mm"><span class="n">VII.</span>Where everything is</h2>
+  <ul>
+    <li><b>The code:</b> GitHub, <span class="mono">Shdw156/SHADOWHQ</span>, branch <span class="mono">claude/great-carson-35aiuk</span>. The zip Claude sent is a copy of the same thing.</li>
+    <li><b>Starting a new Claude session?</b> Pick that branch, or ask Claude to merge it into <span class="mono">main</span> first.</li>
+    <li><b>In the code folder:</b>
+      <ul>
+        <li><span class="mono">GO_LIVE.md</span>: the go-live steps;</li>
+        <li><span class="mono">REVIEW.md</span>: what was checked, the risks, and Claude's exact commands;</li>
+        <li><span class="mono">CHANGELOG.md</span>: what each phase added;</li>
+        <li><span class="mono">DECISIONS.md</span>: why things work the way they do;</li>
+        <li><span class="mono">docs/LAUNCH_PLAN.md</span>: the sales plan.</li>
+      </ul>
+    </li>
+    <li><b>Running it on your own computer</b> (optional): <span class="mono">README.md</span> walks you through it.</li>
+  </ul>
+</section>
+
+</body>
+</html>

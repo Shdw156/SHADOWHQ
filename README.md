@@ -11,6 +11,7 @@ This repo holds the whole product: the guest pages (join the line, book a time, 
 - Decisions made during the build: [`DECISIONS.md`](DECISIONS.md)
 - What changed in each phase: [`CHANGELOG.md`](CHANGELOG.md)
 - Before going live: [`REVIEW.md`](REVIEW.md) (written at the end of Phase 7), then [`GO_LIVE.md`](GO_LIVE.md)
+- The whole journey for Shadow, start to first paying shops: [`docs/Chairline-walkthrough.pdf`](docs/Chairline-walkthrough.pdf)
 
 ---
 
