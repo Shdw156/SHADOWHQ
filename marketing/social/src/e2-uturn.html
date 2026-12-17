@@ -160,6 +160,7 @@
       K.$('#rc' + i).style.opacity = 0; fl.style.opacity = 1;
       fl.setAttribute('d', S.d(S.straighten(S.thin(fulls[i], 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
     });
+    if (document.body.classList.contains('isCover')) K.$('#roses').setAttribute('transform', 'translate(0 150)');
     S.finAnim(t, 15.95);
   }
   S.mount(18.5, render, 14.7);
