@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>V5 · Hair: book the next one</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  .st { position: absolute; left: 90px; top: 300px; width: 900px; }
+  .ss { position: absolute; left: 90px; top: 428px; width: 900px; font-size: 40px; line-height: 1.35; color: var(--t2); }
+</style>
+</head>
+<body>
+<div id="stage" class="hair">
+  <div id="hook" class="abs" style="left:90px;top:560px;width:900px">
+    <div class="label" id="hookLbl">For hair salons</div>
+    <div class="h1" id="hookH" style="margin-top:30px;font-size:136px"><span class="ln"><span>Book the next one</span></span><span class="ln"><span>before they leave</span></span><span class="ln"><span class="it acc">the chair.</span></span></div>
+  </div>
+  <div id="stepsWrap"></div>
+  <div class="st h2" id="t0"><span class="ln"><span>Scan at the mirror.</span></span></div>
+  <div class="ss" id="s0">A small card at every station.</div>
+  <div class="st h2" id="t1"><span class="ln"><span>Pick a time.</span></span></div>
+  <div class="ss" id="s1">Same stylist, any free slot. No phone call.</div>
+  <div class="st h2" id="t2"><span class="ln"><span>Booked. <span class="it acc">Reminded.</span></span></span></div>
+  <div class="ss" id="s2">One text an hour before. That’s the only one.</div>
+
+  <div id="v0"></div>
+  <div id="ph1" class="abs" style="left:280px;top:560px;width:520px;height:1143px;transform-origin:50% 0"></div>
+  <div id="ph2" class="abs" style="left:280px;top:600px;width:520px;height:1143px;transform-origin:50% 0"></div>
+  <div id="sms" class="abs" style="left:90px;top:540px;width:900px"></div>
+  <div id="endWrap"></div>
+</div>
+<script>
+  K.$('#stepsWrap').innerHTML = K.steps(3);
+  K.$('#v0').innerHTML = K.poster({ id: 'poster', style: 'left:260px;top:590px', head: 'Love it?<br>Book the next one.', hs: 54, sub: 'Before you leave the chair.' })
+    + K.viewfinder({ id: 'vf', style: 'left:0;top:0' }) + K.linkPill('chairline.tcfcore.com/s/your-salon', { id: 'pill', style: 'left:0;top:1400px' });
+  K.$('#ph1').innerHTML = K.phone(K.bookScreen(), { style: 'left:0;top:0' });
+  K.$('#ph2').innerHTML = K.phone(K.bookedScreen(), { style: 'left:0;top:0' });
+  K.$('#sms').innerHTML = K.sms('Your Salon', "Hannah, see you at Your Salon at 2:00pm with Ella. Running late or can't make it? <u>chairline.tcfcore.com/b/…</u>", { style: 'position:relative;width:900px' });
+  K.$('#endWrap').innerHTML = K.endCard({ label: 'For hair salons' });
+  const steps = [[2.6, 5.3, '01 / 03 · Scan'], [5.3, 8.9, '02 / 03 · Book'], [8.9, 13.0, '03 / 03 · Reminder']];
+  const ph1 = K.$('#ph1'), ph2 = K.$('#ph2');
+
+  K.mount(16.4, (t) => {
+    K.show(K.$('#hookLbl'), t, 0, 0.4, { y: 0, out: 2.4 });
+    K.lines(K.$('#hookH'), t, 0.05, { st: 0.1, d: 0.75, out: 2.35 });
+    const sw = K.$('#steps');
+    sw.style.opacity = (K.p(t, 2.55, 0.4) * (1 - K.p(t, 12.85, 0.35))).toFixed(3);
+    let label = '';
+    steps.forEach(([a, b, l], i) => {
+      K.k('bar' + i).style.transform = `scaleX(${K.clamp((t - a) / (b - a)).toFixed(4)})`;
+      if (t >= a) label = l;
+      K.lines(K.$('#t' + i), t, a + 0.1, { d: 0.7, out: b - 0.35 });
+      K.show(K.$('#s' + i), t, a + 0.3, 0.6, { y: 24, out: b - 0.4, outD: 0.3, outY: -16 });
+    });
+    K.k('stepn').textContent = label;
+
+    // 1 · Scan the mirror card
+    const poster = K.$('#poster');
+    K.show(poster, t, 2.7, 0.8, { y: 120, s: 0.94, out: 5.0, outD: 0.4, outY: 0, outX: -260 });
+    const qr = K.k('qrbox', poster).getBoundingClientRect();
+    const vf = K.$('#vf');
+    const vIn = K.p(t, 3.4, 0.5, 'back'), vOut = K.p(t, 4.85, 0.3);
+    vf.style.left = (qr.left + qr.width / 2 - 190) + 'px';
+    vf.style.top = (qr.top + qr.height / 2 - 190) + 'px';
+    vf.style.opacity = (K.clamp((t - 3.4) / 0.2) * (1 - vOut)).toFixed(3);
+    vf.style.transform = `scale(${((1.3 - 0.3 * vIn) * 0.82).toFixed(4)})`;
+    const sl = K.k('scanline', poster), sp = K.p(t, 3.7, 0.7, 'io3');
+    sl.style.top = (sp * 290).toFixed(1) + 'px';
+    sl.style.opacity = t > 3.65 && t < 4.45 ? 1 : 0;
+    const pill = K.$('#pill');
+    pill.style.left = (540 - pill.offsetWidth / 2) + 'px';
+    K.show(pill, t, 4.35, 0.5, { y: 40, s: 0.9, e: 'back', out: 4.95, outD: 0.3, outY: 20 });
+
+    // 2 · Pick a day and time
+    const r1 = K.p(t, 5.3, 0.9, 'out5'), d1 = K.p(t, 8.65, 0.5, 'in3');
+    ph1.style.transform = `translateY(${((1 - r1) * 1400 + d1 * 1400).toFixed(1)}px) scale(1.1)`;
+    ph1.style.opacity = t < 5.25 || t > 9.2 ? 0 : 1;
+    const day = t > 6.25, tm = t > 7.0;
+    K.pick(K.k('day3', ph1), day);
+    K.k('dayl3', ph1).style.color = day ? '#3A3934' : '';
+    K.pick(K.k('tm11', ph1), tm);
+    K.k('bsum', ph1).textContent = tm ? 'Thursday · with Ella' : day ? 'Thursday · pick a time' : 'Pick a day and time';
+    K.k('btime', ph1).textContent = tm ? '2:00 PM' : '';
+    const press = K.p(t, 8.1, 0.12) * (1 - K.p(t, 8.24, 0.16));
+    const cta = K.k('bcta', ph1);
+    cta.style.transform = `scale(${(1 - 0.05 * press).toFixed(4)})`;
+    cta.style.background = press > 0.2 ? 'var(--accent)' : '';
+    cta.style.opacity = tm ? 1 : 0.35;
+
+    // 3 · Booked, then the reminder an hour before
+    const r2 = K.p(t, 8.95, 0.9, 'out5'), d2 = K.p(t, 12.75, 0.5, 'in3');
+    ph2.style.transform = `translateY(${((1 - r2) * 1400 + d2 * 1400).toFixed(1)}px) scale(1.3)`;
+    ph2.style.opacity = t < 8.9 || t > 13.3 ? 0 : 1;
+    const sms = K.$('#sms');
+    const sIn = K.p(t, 10.6, 0.7, 'back'), sOut = K.p(t, 12.7, 0.35, 'in3');
+    sms.style.transform = `translateY(${((1 - sIn) * -700 - sOut * 300).toFixed(1)}px)`;
+    sms.style.opacity = (K.clamp((t - 10.6) / 0.2) * (1 - sOut)).toFixed(3);
+
+    K.endAnim(t, 13.4);
+  });
+</script>
+</body>
+</html>

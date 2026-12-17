@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>V4 · Walk-ins fit around bookings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  .hl { position: absolute; left: 90px; top: 300px; width: 900px; }
+  .row { position: absolute; left: 90px; width: 900px; height: 140px; border-radius: 18px; background: #131315; }
+  .rn { position: absolute; left: 22px; top: 0; height: 140px; display: flex; align-items: center; font-family: var(--mono); font-size: 24px; letter-spacing: .1em; color: var(--muted); }
+  .hr { position: absolute; top: 596px; font-family: var(--mono); font-size: 24px; color: var(--muted); transform: translateX(-50%); }
+  .tick { position: absolute; top: 636px; width: 1px; height: 520px; background: #1E1E21; }
+  .blk { position: absolute; height: 112px; border-radius: 14px; padding: 14px 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+  .blk .n { font-family: var(--serif); font-size: 36px; line-height: 1; white-space: nowrap; }
+  .blk .m { font-family: var(--mono); font-size: 19px; letter-spacing: .06em; white-space: nowrap; }
+  .bk { background: var(--bone); color: var(--bink); }
+  .bk .m { color: var(--bmuted); }
+  .wk { border: 3px solid var(--accent); background: rgba(217,163,160,0.10); color: var(--text); }
+  .wk .m { color: var(--accent); }
+  .tag { position: absolute; font-family: var(--mono); font-size: 26px; letter-spacing: .08em; white-space: nowrap; padding: 10px 16px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="label abs" style="left:90px;top:226px">Walk-ins + bookings · one line</div>
+  <div class="hl h2" id="hA"><span class="ln"><span>Walk-ins and bookings</span></span><span class="ln"><span class="it acc">on the same day?</span></span></div>
+  <div class="hl h2" id="hB"><span class="ln"><span>Walk-ins fit</span></span><span class="ln"><span class="it acc">around your bookings.</span></span></div>
+  <div class="hl h2" id="hC"><span class="ln"><span>And bookings</span></span><span class="ln"><span class="it acc">never double up.</span></span></div>
+
+  <div id="grid">
+    <div id="hours"></div>
+    <div class="row" style="top:660px"><span class="rn">MIA</span></div>
+    <div class="row" style="top:830px"><span class="rn">JADE</span></div>
+    <div class="row" style="top:1000px"><span class="rn">LEAH</span></div>
+    <div id="now" class="abs" style="left:290px;top:620px;width:3px;height:540px;background:var(--accent);transform-origin:50% 0">
+      <span style="position:absolute;left:10px;top:-2px;font-family:var(--mono);font-size:20px;letter-spacing:.1em;color:var(--accent)">NOW</span></div>
+    <div id="blocks"></div>
+    <div class="tag" id="clash" style="background:#2A1615;color:#E9A99E">WON'T FIT BEFORE 1:00</div>
+    <div class="tag" id="fits" style="background:#1D2620;color:var(--ok)">≈ 2:00 PM WITH MIA</div>
+    <div class="tag" id="taken" style="background:#2A1615;color:#E9A99E">2:00 IS TAKEN</div>
+    <div class="tag" id="next" style="background:#1D2620;color:var(--ok)">BOOKED · 2:45 WITH JADE</div>
+  </div>
+  <div class="abs body" id="bB" style="left:90px;top:1256px;width:900px">Each walk-in goes where it fits, so booked clients aren't kept waiting.</div>
+  <div class="abs body" id="bC" style="left:90px;top:1256px;width:900px">Two people, one time? Only one gets it.</div>
+  <div id="endWrap"></div>
+</div>
+<script>
+  const PX = 182.5, X = (h) => 260 + h * PX;   // h = hours after 12:00, window 12–4
+  const rowY = [675, 845, 1015];
+  K.$('#hours').innerHTML = ['12', '1', '2', '3', '4'].map((l, i) => `<span class="hr" style="left:${X(i)}px">${l}</span><span class="tick" style="left:${X(i)}px"></span>`).join('');
+  // [id, kind, name, meta, row, startH, durH]
+  const B = [
+    ['b0', 'bk', 'Grace', 'BOOKED', 0, 1, 1],
+    ['b1', 'bk', 'Amara', 'BOOKED', 1, 2, 0.75],
+    ['b2', 'bk', 'Niamh', 'BOOKED', 2, 2.5, 1],
+    ['w0', 'wk', 'Sophie', 'WALK-IN', 0, 1 / 6, 0.75],
+    ['w1', 'wk', 'Zara', 'WALK-IN', 1, 1 / 6, 1],
+    ['w2', 'wk', 'Priya', 'WALK-IN', 2, 1 / 6, 0.75],
+    ['w3', 'wk', 'Kim', 'WALK-IN', 0, 2, 1],
+    ['w4', 'wk', 'Ella', 'WALK-IN', 2, 11 / 12, 0.75],
+    ['n0', 'bk', 'Hannah', 'NEW', 1, 2, 1],
+  ];
+  K.$('#blocks').innerHTML = B.map(([id, k, n, m, r, s, d]) => `<div class="blk ${k}" id="${id}" style="left:${X(s) + 3}px;top:${rowY[r]}px;width:${d * PX - 6}px"><span class="n">${n}</span><span class="m">${m}</span></div>`).join('');
+  K.$('#endWrap').innerHTML = K.endCard();
+
+  const place = (id, x, y, op, s = 1) => { const el = K.$('#' + id); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.opacity = op.toFixed(3); el.style.transform = `scale(${s})`; };
+  const tag = (id, x, y, a, out) => { const el = K.$('#' + id); el.style.left = x + 'px'; el.style.top = y + 'px'; K.show(el, t0, a, 0.4, { y: 16, s: 0.92, e: 'back', out, outD: 0.3, outY: -10 }); };
+  let t0 = 0;
+
+  K.mount(14.6, (t) => {
+    t0 = t;
+    K.lines(K.$('#hA'), t, 0.05, { out: 2.2 });
+    K.lines(K.$('#hB'), t, 2.4, { out: 7.75 });
+    K.lines(K.$('#hC'), t, 7.95, { out: 11.0 });
+    K.show(K.$('#bB'), t, 4.6, 0.6, { y: 20, out: 7.7 });
+    K.show(K.$('#bC'), t, 8.4, 0.6, { y: 20, out: 11.0 });
+    K.$('#grid').style.opacity = (K.p(t, 0.3, 0.6) * (1 - K.p(t, 11.0, 0.4))).toFixed(3);
+
+    // Bookings drop in first
+    ['b0', 'b1', 'b2'].forEach((id, i) => {
+      const [, , , , r, s] = B.find((b) => b[0] === id);
+      const p = K.p(t, 0.6 + i * 0.22, 0.6, 'back');
+      place(id, X(s) + 3, rowY[r] - 60 * (1 - p), K.clamp((t - 0.6 - i * 0.22) / 0.25));
+    });
+    K.$('#now').style.transform = `scaleY(${K.p(t, 2.5, 0.6, 'io3')})`;
+
+    // Walk-ins come in from below and slot into the gaps
+    [['w0', 2.9], ['w1', 3.3], ['w2', 3.7], ['w4', 4.1]].forEach(([id, a]) => {
+      const [, , , , r, s] = B.find((b) => b[0] === id);
+      const p = K.p(t, a, 0.65, 'out5');
+      place(id, X(s) + 3, rowY[r] + 420 * (1 - p), K.clamp((t - a) / 0.2));
+    });
+    // Kim: tries Mia before Grace's booking, can't fit, goes to Jade at 1:10
+    {
+      const tryX = X(55 / 60) + 3, tryY = rowY[0], goX = X(2) + 3, goY = rowY[0];
+      let x = tryX, y = tryY + 420 * (1 - K.p(t, 5.0, 0.6, 'out5'));
+      if (t > 5.6 && t < 6.4) x += Math.sin((t - 5.6) * 40) * 12 * (1 - K.p(t, 5.6, 0.8));
+      const mv = K.p(t, 6.4, 0.6, 'io3');
+      x = K.lerp(x, goX, mv); y = K.lerp(y, goY, mv);
+      place('w3', x, y, K.clamp((t - 5.0) / 0.2));
+      const k = K.$('#w3');
+      k.style.borderColor = t > 5.55 && t < 6.45 ? '#E9A99E' : '';
+      k.style.background = t > 5.55 && t < 6.45 ? 'rgba(233,169,158,0.16)' : '';
+    }
+    tag('clash', 300, 1172, 5.6, 6.4);
+    tag('fits', 600, 1172, 7.0, 7.7);
+
+    // New booking for 3:00 with Jade: taken, so it books 3:45
+    {
+      const p = K.p(t, 8.2, 0.6, 'out5');
+      let x = X(2) + 3, y = rowY[1] - 260 * (1 - p);
+      if (t > 8.8 && t < 9.6) x += Math.sin((t - 8.8) * 40) * 12 * (1 - K.p(t, 8.8, 0.8));
+      const mv = K.p(t, 9.6, 0.6, 'io3');
+      x = K.lerp(x, X(2.75) + 3, mv);
+      place('n0', x, y, K.clamp((t - 8.2) / 0.2));
+      const n = K.$('#n0');
+      n.style.boxShadow = t > 8.75 && t < 9.65 ? '0 0 0 4px #E9A99E' : '0 0 0 4px var(--accent)';
+      n.style.zIndex = 2;
+    }
+    tag('taken', 560, 1172, 8.8, 9.6);
+    tag('next', 560, 1172, 10.1, 11.0);
+    K.endAnim(t, 11.4);
+  });
+</script>
+</body>
+</html>

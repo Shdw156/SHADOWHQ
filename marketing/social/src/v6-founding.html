@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>V6 · Founding salons wanted</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  .item { position: absolute; left: 90px; width: 900px; height: 92px; display: flex; align-items: center; gap: 28px; font-size: 46px; }
+  .item svg { width: 46px; height: 46px; flex-shrink: 0; }
+  .item svg path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; }
+  .item .rl { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); transform-origin: 0 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="brand" style="left:90px;top:200px;display:flex;align-items:baseline;justify-content:space-between;width:900px">
+    <span class="serif" style="font-size:56px;line-height:1">Chairline</span><span class="label">Nail bars + hair salons · UK</span></div>
+  <div class="abs rule" id="brandRule" style="left:90px;top:286px;width:900px;color:var(--text)"></div>
+
+  <div id="A">
+    <div class="abs h1" id="h" style="left:90px;top:360px;font-size:176px"><span class="ln"><span>Founding</span></span><span class="ln"><span>salons</span></span><span class="ln"><span class="it acc">wanted.</span></span></div>
+    <div class="abs body" id="what" style="left:90px;top:880px;width:900px">Walk-ins and bookings, <span class="acc">one live line.</span></div>
+    <div id="list"></div>
+    <div class="abs body" id="ret" style="left:90px;top:1376px;width:900px">In return: your honest feedback, and your OK to share a quote and a photo.</div>
+  </div>
+
+  <div id="B" class="abs" style="left:90px;top:520px;width:900px">
+    <div class="label" id="bl">To join</div>
+    <div class="h1" id="bh" style="margin-top:30px;font-size:190px"><span class="ln"><span>DM us</span></span><span class="ln"><span class="it acc">“FOUNDING”</span></span></div>
+    <div class="body" id="bs" style="margin-top:50px;color:var(--text)">We’ll reply, show you a live demo and set it up with you.</div>
+    <div class="label" id="bs2" style="margin-top:28px">Then £29 a month · No commission</div>
+  </div>
+</div>
+<script>
+  const items = ['Free setup, done with you', 'First month free', 'Poster, cards and a TV screen', 'Then £29 a month. No commission.'];
+  K.$('#list').innerHTML = items.map((s, i) => `<div class="item" id="i${i}" style="top:${990 + i * 88}px">
+    <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>${s}</span><i class="rl"></i></div>`).join('');
+
+  K.mount(11.5, (t) => {
+    K.show(K.$('#brand'), t, 0, 0.5, { y: 0 });
+    K.$('#brandRule').style.transform = `scaleX(${K.p(t, 0.1, 0.9, 'io3')})`;
+    const outA = 6.0;
+    K.lines(K.$('#h'), t, 0.1, { st: 0.1, d: 0.8, out: outA });
+    items.forEach((_, i) => {
+      const el = K.$('#i' + i), a = 1.5 + i * 0.4;
+      K.show(el, t, a, 0.6, { y: 30, out: outA + 0.05 * i, outD: 0.4, outY: -40 });
+      K.$('path', el).style.strokeDashoffset = (30 * (1 - K.p(t, a + 0.15, 0.45, 'io3'))).toFixed(2);
+      K.$('.rl', el).style.transform = `scaleX(${K.p(t, a, 0.8, 'io3')})`;
+    });
+    K.show(K.$('#what'), t, 0.9, 0.6, { y: 20, out: outA, outD: 0.4, outY: -40 });
+    K.show(K.$('#ret'), t, 3.6, 0.7, { y: 24, out: outA + 0.2, outD: 0.4, outY: -40 });
+
+    K.show(K.$('#bl'), t, 6.6, 0.5, { y: 20 });
+    K.lines(K.$('#bh'), t, 6.65, { st: 0.12, d: 0.85 });
+    K.show(K.$('#bs'), t, 7.4, 0.6, { y: 24 });
+    K.show(K.$('#bs2'), t, 7.6, 0.6, { y: 24 });
+  });
+</script>
+</body>
+</html>

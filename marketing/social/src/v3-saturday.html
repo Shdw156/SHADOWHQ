@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>V3 · Saturday, 11am</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  .wall { position: absolute; background: #3A3A40; }
+  .chair { position: absolute; width: 96px; height: 96px; border-radius: 22px; border: 3px solid #34343A; background: #121214; }
+  .chair::after { content: ''; position: absolute; left: 10px; right: 10px; top: -14px; height: 10px; border-radius: 5px; background: #34343A; }
+  .pp { position: absolute; left: 0; top: 0; box-sizing: border-box; }
+  .hl { position: absolute; left: 90px; top: 300px; width: 900px; }
+  .chip { position: absolute; font-family: var(--mono); font-size: 28px; letter-spacing: .1em; color: var(--t2); }
+  .chip b { font-weight: 500; color: var(--text); }
+  .gone { position: absolute; font-family: var(--mono); font-size: 34px; letter-spacing: .08em; color: #E9A99E; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="label abs" style="left:90px;top:226px"><span id="clock">Saturday · 11:00</span><span id="with" class="acc"> · With Chairline</span></div>
+  <div class="hl h2" id="hA"><span class="ln"><span>Your waiting area,</span></span><span class="ln"><span class="it acc">Saturday morning.</span></span></div>
+  <div class="hl h2" id="hB"><span class="ln"><span>Some won’t wait.</span></span><span class="ln"><span class="it acc">They walk out.</span></span></div>
+  <div class="hl h2" id="hC"><span class="ln"><span>With Chairline,</span></span><span class="ln"><span class="it acc">they scan and go.</span></span></div>
+  <div class="hl h2" id="hD"><span class="ln"><span>And come back</span></span><span class="ln"><span class="it acc">when it’s their turn.</span></span></div>
+
+  <div id="room">
+    <div class="chip" style="left:90px;top:566px">WAITING AREA</div>
+    <div class="chip" style="right:180px;top:566px;text-align:right">IN THE ROOM · <b id="nRoom">0</b></div>
+    <div class="wall" style="left:90px;top:620px;width:813px;height:3px"></div>
+    <div class="wall" style="left:90px;top:620px;width:3px;height:720px"></div>
+    <div class="wall" style="left:90px;top:1337px;width:813px;height:3px"></div>
+    <div class="wall" style="left:900px;top:620px;width:3px;height:440px"></div>
+    <div class="wall" style="left:900px;top:1220px;width:3px;height:120px"></div>
+    <div class="chip" style="left:930px;top:1124px;font-size:20px;color:var(--muted)">DOOR</div>
+    <div class="abs" style="left:130px;top:1220px;width:300px;height:80px;border:3px solid #34343A;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:22px;letter-spacing:.12em;color:var(--muted)">DESK</div>
+    <div id="chairs"></div>
+    <div id="people"></div>
+    <div class="gone" id="g0" style="left:940px;top:990px">−1</div>
+    <div class="gone" id="g1" style="left:940px;top:1090px">−1</div>
+    <div class="gone" id="goneLbl" style="left:520px;top:1250px;font-size:28px">WALKED OUT · 2</div>
+    <div class="chip" id="lineChip" style="left:90px;top:1380px;font-size:34px;color:var(--text)">IN THE LINE · <b class="acc" id="nLine">12</b> <span style="color:var(--muted)">· FROM ANYWHERE</span></div>
+    <div class="chip" id="back" style="left:150px;top:800px;font-size:24px;color:var(--accent)">CHLOE · BACK ON TIME</div>
+  </div>
+  <div id="endWrap"></div>
+</div>
+<script>
+  const chairX = [195, 315, 435, 555, 675, 795], chairY = 728;
+  K.$('#chairs').innerHTML = chairX.map((x, i) => `<div class="chair" id="c${i}" style="left:${x - 48}px;top:${chairY - 48}px"></div>`).join('');
+  const seats = [...chairX.map((x) => [x, chairY]), [470, 930], [600, 1000], [380, 1050], [560, 1120], [730, 940], [790, 1060]];
+  const N = seats.length, W0 = N - 2;
+  K.$('#people').innerHTML = seats.map((_, i) => `<div class="pp" id="p${i}"></div>`).join('');
+  K.$('#endWrap').innerHTML = K.endCard();
+  const door = [900, 1140], outside = [1170, 1140], walked = [[985, 1080], [1000, 1200]];
+
+  // Position along a polyline, by distance.
+  function along(pts, p) {
+    const seg = []; let L = 0;
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(d); L += d; }
+    let s = p * L;
+    for (let i = 0; i < seg.length; i++) {
+      if (s <= seg[i] || i === seg.length - 1) { const q = seg[i] ? Math.min(1, s / seg[i]) : 1; return [K.lerp(pts[i][0], pts[i + 1][0], q), K.lerp(pts[i][1], pts[i + 1][1], q)]; }
+      s -= seg[i];
+    }
+  }
+  // m = 0 person (circle), 1 phone
+  function draw(el, x, y, m, op = 1) {
+    const w = K.lerp(76, 46, m), h = K.lerp(76, 78, m), r = K.lerp(38, 11, m);
+    el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.borderRadius = r + 'px';
+    el.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px)`;
+    el.style.background = m < 0.5 ? `rgba(237,235,230,${(1 - m * 2).toFixed(3)})` : 'transparent';
+    el.style.border = `4px solid ${m > 0.02 ? 'var(--accent)' : 'transparent'}`;
+    el.style.boxShadow = m < 0.5 ? '0 10px 24px rgba(0,0,0,.45)' : 'none';
+    el.style.opacity = op.toFixed(3);
+  }
+
+  K.mount(14.8, (t) => {
+    const mins = Math.min(42, Math.floor(t * 3));
+    K.$('#clock').textContent = `Saturday · 11:${String(mins).padStart(2, '0')}`;
+    K.$('#with').style.opacity = K.p(t, 6.3, 0.4).toFixed(3);
+    K.lines(K.$('#hA'), t, 0.05, { out: 4.0 });
+    K.lines(K.$('#hB'), t, 4.2, { out: 6.2 });
+    K.lines(K.$('#hC'), t, 6.45, { out: 9.0 });
+    K.lines(K.$('#hD'), t, 9.2, { out: 11.25 });
+
+    let inRoom = 0, inLine = 0;
+    seats.forEach((s, i) => {
+      const el = K.$('#p' + i);
+      const enter = 0.3 + i * 0.25;
+      let pos = along([outside, door, s], K.p(t, enter, 0.95, 'io3'));
+      let m = 0, op = t < enter ? 0 : 1, here = t >= enter + 0.5;
+      if (i >= W0) { // the two who walk out
+        const lv = i === N - 1 ? 4.35 : 4.95, w = walked[i - W0];
+        if (t >= lv) { pos = along([s, door, w], K.p(t, lv, 1.0, 'io3')); here = t < lv + 0.5; }
+        if (t >= lv + 1.0) op = 0.35;
+        if (t >= 6.7) { m = K.p(t, 6.7, 0.3); op = K.lerp(0.35, 1, m); pos = along([w, outside], K.p(t, 7.0, 0.5, 'in3')); }
+        if (t >= 6.7) inLine++;
+      } else {
+        const lv = 6.7 + i * 0.17;
+        if (t >= lv) {
+          m = K.p(t, lv, 0.3);
+          pos = along([s, door, outside], K.p(t, lv + 0.15, 0.85, 'io3'));
+          here = t < lv + 0.55;
+          inLine++;
+        }
+        if (i === 0 && t >= 9.4) { // Chloe comes back
+          pos = along([outside, door, s], K.p(t, 9.4, 1.0, 'io3'));
+          m = 1 - K.p(t, 10.05, 0.35);
+          here = t > 9.9; inLine--;
+        }
+      }
+      if (here && op === 1) inRoom++;
+      draw(el, pos[0], pos[1], m, op);
+    });
+    K.$('#nRoom').textContent = inRoom;
+    K.$('#nLine').textContent = inLine;
+    K.show(K.$('#lineChip'), t, 6.6, 0.5, { y: 20, out: 11.25 });
+    K.$('#c0').style.borderColor = t > 10.3 && t < 11.3 ? 'var(--accent)' : '';
+    K.show(K.$('#back'), t, 10.4, 0.5, { y: 14, out: 11.2 });
+
+    [[K.$('#g0'), 4.85], [K.$('#g1'), 5.45]].forEach(([g, a]) => {
+      const p = K.p(t, a, 1.1, 'out3');
+      g.style.opacity = (t < a ? 0 : 1 - K.p(t, a + 0.7, 0.4)).toFixed(3);
+      g.style.transform = `translateY(${(-90 * p).toFixed(1)}px)`;
+    });
+    K.show(K.$('#goneLbl'), t, 5.6, 0.5, { y: 10, out: 6.5 });
+    K.$('#room').style.opacity = (1 - K.p(t, 11.2, 0.4)).toFixed(3);
+    K.endAnim(t, 11.6);
+  });
+</script>
+</body>
+</html>

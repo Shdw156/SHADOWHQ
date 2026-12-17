@@ -51,3 +51,6 @@ One line (or so) per phase: what you can try, and anything not done.
 - Or sign in as tcf@local.test / tcf-local-password and look at **Going live**.
 
 **Not done:** the live deploy itself, which waits for Shadow's "go live". Nothing is deployed.
+
+## Marketing — Social ads for salons
+- `marketing/social/`: 6 vertical videos for TikTok and Instagram Reels (1080×1920 MP4, 12–18 s, with covers), 4 feed posts, a 6-slide "how it works" carousel, 2 stories and a profile picture. All use the real app screens with a made-up "Your Salon". `POSTING_GUIDE.md` has a caption for each, hashtags, a two-week plan and the do's and don'ts (no cold DMs, no music without rights, never caption the demo as a real client). Sources are animated HTML pages; `render.cjs` turns them into MP4/PNG with Playwright and ffmpeg. **Try:** open `marketing/social/src/v1-wait.html` in a browser to watch it loop. No app code changed.

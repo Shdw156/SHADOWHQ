@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>V1 · How long's the wait?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  .q { position: absolute; left: 90px; }
+  .q .ln > span { position: relative; }
+  .q2 { font-family: var(--serif); font-size: 100px; line-height: 1; letter-spacing: -0.015em; }
+  #glow { position: absolute; left: 50%; top: 1100px; width: 1300px; height: 1300px; margin: -650px 0 0 -650px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(217,163,160,0.16), rgba(217,163,160,0) 70%); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <div id="sceneA">
+    <div class="label abs" id="lbl" style="left:90px;top:380px">Heard at every salon, every Saturday</div>
+    <div class="q h1" id="q0" style="top:470px;font-size:172px"><span class="ln"><span>“How long’s<i class="strike"></i></span></span><span class="ln"><span>the wait?”<i class="strike"></i></span></span></div>
+    <div class="q q2" id="q1" style="top:870px"><span class="ln"><span>“Am I next?”<i class="strike"></i></span></span></div>
+    <div class="q q2" id="q2" style="top:990px"><span class="ln"><span>“Can I pop out?”<i class="strike"></i></span></span></div>
+    <div class="q q2" id="q3" style="top:1110px"><span class="ln"><span>“Did you forget me?”<i class="strike"></i></span></span></div>
+    <div class="abs body" id="sub" style="left:90px;top:1300px;width:860px;font-size:46px;color:var(--text)">Chairline puts the answer <span class="acc">on their phone.</span></div>
+  </div>
+
+  <div id="sceneB">
+    <div class="abs h3" id="hB" style="left:90px;top:250px;width:900px"><span class="ln"><span>Their place in line,</span></span><span class="ln"><span class="it acc">live on their phone.</span></span></div>
+    <div id="phoneWrap" class="abs" style="left:280px;top:560px;width:520px;height:1143px;transform-origin:50% 0"></div>
+    <div id="smsWrap" class="abs" style="left:90px;top:236px;width:900px"></div>
+  </div>
+
+  <div id="endWrap"></div>
+</div>
+<script>
+  K.$('#phoneWrap').innerHTML = K.phone(K.ticketScreen({ name: 'Chloe', tech: 'Mia', svc: 'BIAB infill' }), { style: 'left:0;top:0' });
+  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Chloe, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.tcfcore.com/t/…</u>", { style: 'position:relative;width:900px' });
+  K.$('#endWrap').innerHTML = K.endCard({ cta: 'DM us to see it in your salon.' });
+  const qs = [0, 1, 2, 3].map((i) => K.$('#q' + i));
+  const inAt = [0.05, 1.75, 2.55, 3.35], strikeAt = [1.35, 2.25, 3.05, 3.85];
+
+  K.mount(14.5, (t) => {
+    // Scene A — the questions, struck out one by one
+    const outA = 5.55;
+    K.show(K.$('#lbl'), t, 0, 0.4, { y: 0, out: outA, outY: -60 });
+    qs.forEach((q, i) => {
+      K.lines(q, t, inAt[i], { st: 0.07, d: 0.7, out: outA + i * 0.05 });
+      K.$$('.strike', q).forEach((s, j) => { s.style.transform = `scaleX(${K.p(t, strikeAt[i] + j * 0.12, 0.35, 'io3')})`; });
+      q.style.opacity = (1 - 0.62 * K.p(t, strikeAt[i] + 0.25, 0.4)).toFixed(3);
+    });
+    K.show(K.$('#sub'), t, 4.35, 0.7, { y: 30, out: outA, outY: -60 });
+
+    // Scene B — the live ticket, then the one text
+    const b = K.$('#sceneB');
+    b.style.opacity = t < 6 || t > 11.2 ? 0 : 1;
+    K.lines(K.$('#hB'), t, 6.5, { out: 8.55 });
+    const ph = K.$('#phoneWrap');
+    const rise = K.p(t, 6.2, 1.1, 'out5'), drop = K.p(t, 10.6, 0.6, 'in3');
+    ph.style.transform = `translateY(${((1 - rise) * 1300 + drop * 1300).toFixed(1)}px) scale(1.36)`;
+    const root = ph;
+    const pos = t < 7.6 ? 4 : t < 8.4 ? 3 : 2;
+    K.ticketAt(root, pos, pos === 4 ? '≈ 2:52 PM' : pos === 3 ? '≈ 2:46 PM' : '≈ 2:40 PM');
+    const farOut = K.p(t, 9.15, 0.25, 'in3'), near = K.p(t, 9.4, 0.45);
+    K.k('far', root).style.opacity = (1 - farOut).toFixed(3);
+    K.k('far', root).style.transform = `translateY(${(-20 * farOut).toFixed(1)}px)`;
+    K.k('near', root).style.opacity = near.toFixed(3);
+    K.k('near', root).style.transform = `translateY(${(14 * (1 - near)).toFixed(1)}px)`;
+    const sms = K.$('#smsWrap');
+    const sIn = K.p(t, 8.95, 0.7, 'back'), sOut = K.p(t, 10.5, 0.45, 'in3');
+    sms.style.transform = `translateY(${((1 - sIn) * -520 - sOut * 520).toFixed(1)}px)`;
+    sms.style.opacity = (K.clamp((t - 8.95) / 0.2) * (1 - sOut)).toFixed(3);
+    K.$('#glow').style.opacity = (K.p(t, 6, 1) * (1 - K.p(t, 10.8, 0.6))).toFixed(3);
+
+    // End card
+    K.endAnim(t, 11.35);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Chairline · posts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  .foot { position: absolute; left: 90px; right: 90px; bottom: 80px; display: flex; align-items: baseline; justify-content: space-between; padding-top: 22px; border-top: 2px solid currentColor; }
+  .foot .wm { font-family: var(--serif); font-size: 46px; line-height: 1; }
+  .foot .label { font-size: 22px; }
+  .tbar { position: absolute; left: 90px; right: 90px; top: 80px; display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 22px; border-bottom: 2px solid currentColor; }
+  .tbar .wm { font-family: var(--serif); font-size: 40px; line-height: 1; }
+  .tbar .label { font-size: 22px; }
+  .chk { display: flex; align-items: center; gap: 24px; height: 84px; border-bottom: 2px solid var(--line); font-size: 40px; }
+  .boneBg .chk { border-color: var(--bline); }
+  .chk svg { width: 40px; height: 40px; flex-shrink: 0; }
+  .chk svg path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .boneBg .chk svg path { stroke: var(--accent-b); }
+  .cta { display: flex; align-items: center; justify-content: space-between; padding: 34px 40px; border-radius: 4px; background: var(--bink); color: var(--bone); }
+  .callout { font-family: var(--mono); font-size: 24px; letter-spacing: .1em; color: var(--bmuted); display: flex; align-items: center; gap: 16px; }
+  .callout i { display: block; width: 40px; height: 2px; background: var(--accent-b); }
+</style>
+</head>
+<body>
+<div id="stage" class="post"></div>
+<script>
+  const tick = '<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  const foot = (label = 'Walk-ins + bookings · one live line') => `<div class="foot"><span class="wm">Chairline</span><span class="label">${label}</span></div>`;
+  const topBar = (n) => `<div class="tbar"><span class="wm">Chairline</span><span class="label">${n}</span></div>`;
+  const wrap = (html, style) => `<div class="abs" style="width:520px;height:1143px;${style}">${html}</div>`;
+  const ticketPhone = () => K.phone(K.ticketScreen(), { style: 'left:0;top:0' });
+
+  const P = {
+    // ── Feed posts (1080×1350) ──
+    f1: () => `<div class="label abs" style="left:90px;top:120px">For nail bars and hair salons</div>
+      <div class="h1 abs" style="left:90px;top:190px;font-size:156px">No app.<br>No account.<br>No crowded<br><span class="it acc">waiting area.</span></div>
+      <div class="body abs" style="left:90px;top:840px;width:860px">Clients scan a code, wait wherever they like, and get one text when they’re nearly up.</div>${foot()}`,
+
+    f2: () => `<div class="label abs" style="left:90px;top:120px">What your clients see</div>
+      <div class="h2 abs" style="left:90px;top:180px">Your waiting area,<br><span class="it acc">now in their pocket.</span></div>
+      <div class="abs" style="left:90px;top:520px;display:flex;flex-direction:column;gap:44px">
+        <div class="callout">Live place in line<i></i></div><div class="callout">The time they’re up<i></i></div><div class="callout">Running late? One tap<i></i></div><div class="callout">One text, no adverts<i></i></div></div>
+      ${wrap(ticketPhone(), 'left:585px;top:430px;transform:rotate(-5deg) scale(.95);transform-origin:0 0')}
+      <div class="abs" style="left:90px;bottom:80px;font-family:var(--serif);font-size:46px;line-height:1">Chairline</div>`,
+
+    f3: () => `<div class="label abs" style="left:90px;top:120px">Chairline · nail bars + hair salons · UK</div>
+      <div class="h1 abs" style="left:90px;top:180px;font-size:150px">Founding<br><span class="it acc">salons wanted.</span></div>
+      <div class="abs" style="left:90px;right:90px;top:520px;border-top:2px solid var(--bline)">
+        ${['Free setup, done with you', 'First month free', 'Poster, cards and a TV screen', 'Then £29 a month. No commission.'].map((s) => `<div class="chk">${tick}<span>${s}</span></div>`).join('')}</div>
+      <div class="body abs" style="left:90px;top:900px;width:900px;font-size:34px">In return: your honest feedback, and your OK to share a quote and a photo.</div>
+      <div class="cta abs" style="left:90px;right:90px;top:1060px"><span class="serif" style="font-size:68px;line-height:1">DM us <span class="it" style="color:#E8C3C0">“FOUNDING”</span></span><span class="mono" style="font-size:22px;letter-spacing:.1em;color:#CFC8BA">WE’LL REPLY</span></div>`,
+
+    f4: () => `<div class="label abs" style="left:90px;top:120px">For hair salons</div>
+      <div class="h2 abs" style="left:90px;top:180px">Booked cuts.<br>Walk-in blow-dries.<br><span class="it acc">One live line.</span></div>
+      <div class="abs" style="left:90px;top:640px;width:420px;display:flex;flex-direction:column">
+        ${['Clients rebook from the mirror', 'One reminder an hour before', 'Walk-ins fit around bookings'].map((s) => `<div class="chk" style="font-size:30px;height:auto;padding:22px 0;align-items:flex-start;gap:18px">${tick.replace('<svg', '<svg style="width:32px;height:32px;margin-top:2px"')}<span>${s}</span></div>`).join('')}</div>
+      ${wrap(K.phone(K.bookedScreen(), { style: 'left:0;top:0' }), 'left:560px;top:600px;transform:rotate(5deg)')}`,
+
+    // ── Carousel (1080×1350): how it works ──
+    c1: () => `${topBar('1 / 6')}
+      <div class="label abs" style="left:90px;top:250px">A 4-step guide for nail bars and hair salons</div>
+      <div class="h1 abs" style="left:90px;top:320px;font-size:138px">How to empty<br>your waiting area<br><span class="it acc">without turning<br>walk-ins away.</span></div>
+      <div class="abs label" style="right:90px;bottom:90px;color:var(--text);font-size:26px">Swipe →</div>`,
+    c2: () => `${topBar('2 / 6')}
+      <div class="label abs" style="left:90px;top:200px">Step 01</div>
+      <div class="h2 abs" style="left:90px;top:250px;font-size:92px">Clients scan the code<br><span class="it acc">in your window.</span></div>
+      ${K.poster({ id: 'poster', style: 'left:260px;top:500px;transform:scale(.98);transform-origin:50% 0' })}`,
+    c3: () => `${topBar('3 / 6')}
+      <div class="label abs" style="left:90px;top:200px">Step 02</div>
+      <div class="h2 abs" style="left:90px;top:250px;font-size:92px">They pick a nail tech<br><span class="it acc">and a treatment.</span></div>
+      ${wrap(K.phone(K.joinScreen(), { style: 'left:0;top:0' }), 'left:280px;top:500px;transform:scale(1.12);transform-origin:50% 0')}`,
+    c4: () => `${topBar('4 / 6')}
+      <div class="label abs" style="left:90px;top:200px">Step 03</div>
+      <div class="h2 abs" style="left:90px;top:250px;font-size:92px">They wait wherever<br><span class="it acc">they like.</span></div>
+      ${wrap(ticketPhone(), 'left:280px;top:500px;transform:scale(1.25);transform-origin:50% 0')}`,
+    c5: () => `${topBar('5 / 6')}
+      <div class="label abs" style="left:90px;top:200px">Step 04</div>
+      <div class="h2 abs" style="left:90px;top:250px;font-size:92px">One text when they’re<br><span class="it acc">nearly up.</span></div>
+      ${K.sms('Your Salon', "Chloe, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.tcfcore.com/t/…</u>", { style: 'left:90px;top:540px' })}
+      <div class="abs" style="left:90px;right:90px;top:900px;border-top:2px solid var(--line)">
+        ${['One text per visit. Never marketing.', 'Your team sees who’s called on the board.', 'Phone numbers deleted after 30 days.'].map((s) => `<div class="chk" style="font-size:34px">${tick}<span>${s}</span></div>`).join('')}</div>`,
+    c6: () => `${topBar('6 / 6')}
+      <div class="h1 abs" style="left:90px;top:240px;font-size:138px">Want this<br><span class="it acc">in your salon?</span></div>
+      <div class="abs" style="left:90px;right:90px;top:580px;border-top:2px solid var(--line)">
+        ${['Founding salons: free setup', 'First month free', 'Then £29 a month. No commission.'].map((s) => `<div class="chk">${tick}<span>${s}</span></div>`).join('')}</div>
+      <div class="cta abs" style="left:90px;right:90px;top:960px;background:var(--bone);color:var(--bink)"><span class="serif" style="font-size:68px;line-height:1">DM us <span class="it" style="color:var(--accent-b)">“FOUNDING”</span></span><span class="mono" style="font-size:22px;letter-spacing:.1em;color:var(--bmuted)">WE’LL REPLY</span></div>`,
+
+    // ── Profile picture (1080×1080, shown as a circle) ──
+    av: () => `<div class="abs" style="left:160px;top:160px;width:760px;height:760px;border-radius:50%;border:4px solid var(--text);display:flex;align-items:center;justify-content:center">
+      <div style="width:676px;height:676px;border-radius:50%;border:4px solid var(--accent);display:flex;align-items:center;justify-content:center">
+        <span class="serif" style="font-size:430px;line-height:1;margin-top:-30px;color:var(--text)">C</span></div></div>`,
+
+    // ── Stories (1080×1920) ──
+    s1: () => `<div class="tbar" style="top:200px"><span class="wm">Chairline</span><span class="label">Nail bars + hair salons · UK</span></div>
+      <div class="h1 abs" style="left:90px;top:330px;font-size:168px">Founding<br>salons<br><span class="it acc">wanted.</span></div>
+      <div class="body abs" style="left:90px;top:860px">Walk-ins and bookings, <span class="acc">one live line.</span></div>
+      <div class="abs" style="left:90px;right:90px;top:960px;border-top:2px solid var(--line)">
+        ${['Free setup, done with you', 'First month free', 'Then £29 a month. No commission.'].map((s) => `<div class="chk" style="font-size:42px;height:92px">${tick}<span>${s}</span></div>`).join('')}</div>
+      <div class="cta abs" style="left:90px;right:90px;top:1300px;background:var(--bone);color:var(--bink)"><span class="serif" style="font-size:76px;line-height:1">DM us <span class="it" style="color:var(--accent-b)">“FOUNDING”</span></span></div>`,
+    s2: () => `<div class="tbar" style="top:200px"><span class="wm">Chairline</span><span class="label">Quick question</span></div>
+      <div class="label abs" style="left:90px;top:330px">Salon owners</div>
+      <div class="h2 abs" style="left:90px;top:390px;width:900px;font-size:110px">On a Saturday, how long do walk-ins <span class="it acc">wait at yours?</span></div>
+      <div class="abs" style="left:90px;right:90px;top:1360px;font-size:34px;line-height:1.4;color:var(--t2)">Chairline fixes this: walk-ins and bookings, one live line. Answer and we’ll share the results.</div>`,
+  };
+
+  const q = new URLSearchParams(location.search);
+  const id = q.get('p') || 'f1';
+  const stage = K.$('#stage');
+  const tall = id[0] === 's';
+  stage.className = (tall ? '' : 'post ') + (['f2', 'f3'].includes(id) ? 'boneBg ' : '') + (id === 'f4' ? 'hair' : '');
+  stage.innerHTML = P[id]();
+  if (id === 'av') stage.style.height = '1080px';
+  // Static states for the phones
+  if (['f2', 'c4'].includes(id)) K.ticketAt(stage, 3, '≈ 2:46 PM');
+  if (id === 'c3') {
+    K.pick(K.k('tech0'), true, false);
+    K.k('techdot0').style.background = 'var(--bone)'; K.k('techdot0').style.color = 'var(--bink)';
+    K.k('techmin0').style.color = 'var(--accent)';
+    K.k('radi1').style.opacity = 1; K.k('rad1').style.borderColor = 'var(--text)';
+    K.k('sum').textContent = 'First free · BIAB infill';
+    K.k('name').textContent = 'Chloe'; K.k('mob').textContent = '07700 900123';
+  }
+  if (id === 'c2') {
+    const v = document.createElement('div');
+    v.innerHTML = K.viewfinder({ id: 'vf', style: 'left:0;top:0' });
+    stage.appendChild(v.firstElementChild);
+    requestAnimationFrame(() => {
+      const r = K.k('qrbox').getBoundingClientRect();
+      Object.assign(K.$('#vf').style, { left: r.left + r.width / 2 - 190 + 'px', top: r.top + r.height / 2 - 190 + 'px', transform: 'scale(.82)' });
+    });
+  }
+</script>
+</body>
+</html>

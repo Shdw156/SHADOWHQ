@@ -1,0 +1,82 @@
+/* Chairline social ads — shared look. Same colours and fonts as docs/DESIGN_SYSTEM.md. */
+:root {
+  --ink: #0B0B0C; --s1: #141416; --s2: #1A1A1D; --line: #26262A; --line-soft: #1E1E21;
+  --text: #EDEBE6; --t2: #A9A6A0; --muted: #8E8B85;
+  --bone: #F1EEE7; --bink: #121210; --bmuted: #6E685E; --bline: #CFC8BA; --btext: #3B3833;
+  --ok: #7FC79A; --warn: #E2C48A;
+  --accent: #D9A3A0; --accent-b: #8E4A4A;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Geist', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+}
+.hair { --accent: #A9B89A; --accent-b: #4F5E43; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #000; }
+body { font-family: var(--sans); color: var(--text); -webkit-font-smoothing: antialiased; overflow: hidden; }
+#stage { position: relative; width: 1080px; height: 1920px; background: var(--ink); overflow: hidden; }
+#stage.post { height: 1350px; }
+#stage.boneBg { background: var(--bone); color: var(--bink); }
+.abs { position: absolute; }
+.serif { font-family: var(--serif); font-weight: 400; }
+.mono { font-family: var(--mono); }
+.label { font-family: var(--mono); font-size: 28px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.boneBg .label { color: var(--bmuted); }
+.acc { color: var(--accent); }
+.boneBg .acc { color: var(--accent-b); }
+.it { font-style: italic; }
+/* Masked line reveal: <span class="ln"><span>words</span></span> */
+.ln { display: block; overflow: hidden; padding: 0 0.04em 0.1em; margin-bottom: -0.1em; }
+.ln > span { display: inline-block; will-change: transform; }
+.h1 { font-family: var(--serif); font-weight: 400; font-size: 150px; line-height: 0.95; letter-spacing: -0.02em; }
+.h2 { font-family: var(--serif); font-weight: 400; font-size: 104px; line-height: 1; letter-spacing: -0.015em; }
+.h3 { font-family: var(--serif); font-weight: 400; font-size: 72px; line-height: 1.05; letter-spacing: -0.01em; }
+.body { font-size: 40px; line-height: 1.35; color: var(--t2); }
+.boneBg .body { color: var(--btext); }
+
+/* Phone mock-up. The app screen is laid out at 390×844, like the real pages, and scaled to fit. */
+.phone { position: absolute; width: 520px; height: 1143px; border-radius: 80px; background: #1B1B1E; padding: 14px;
+  box-shadow: 0 0 0 2px #2E2E33 inset, 0 0 0 1px #000, 0 60px 140px rgba(0,0,0,0.55), 0 20px 50px rgba(0,0,0,0.35); }
+.phone .scr { position: relative; width: 492px; height: 1115px; border-radius: 66px; overflow: hidden; background: var(--ink); }
+.phone .sb { position: absolute; left: 0; right: 0; top: 0; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 44px 0 50px; font-size: 21px; font-weight: 600; color: var(--text); z-index: 3; }
+.phone .island { position: absolute; left: 50%; top: 13px; width: 128px; height: 37px; margin-left: -64px; border-radius: 20px; background: #000; z-index: 4; }
+.phone .bat { display: inline-block; width: 34px; height: 16px; border: 2px solid var(--text); border-radius: 5px; padding: 2px; opacity: 0.9; }
+.phone .bat i { display: block; width: 70%; height: 100%; background: var(--text); border-radius: 2px; }
+.phone .bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; margin-right: 10px; }
+.phone .bars i { display: block; width: 4px; background: var(--text); border-radius: 1px; }
+.phone .app { position: absolute; left: 0; top: 50px; width: 390px; height: 844px; transform: scale(1.26154); transform-origin: 0 0; overflow: hidden; }
+.phone .home { position: absolute; left: 50%; bottom: 10px; width: 170px; height: 6px; margin-left: -85px; border-radius: 3px; background: rgba(237,235,230,0.55); z-index: 3; }
+.phone.light .scr { background: var(--bone); }
+
+/* App pieces (390-wide coordinates) */
+.app { font-family: var(--sans); color: var(--text); background: var(--ink); }
+.app .pad { padding: 18px 22px 22px; height: 100%; display: flex; flex-direction: column; }
+.app .shop { display: flex; align-items: center; justify-content: space-between; }
+.app .mark { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 18px; color: var(--accent); }
+.app .nm { font-family: var(--serif); font-size: 24px; line-height: 1; }
+.app .kind { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--muted); margin-top: 3px; }
+.app .pill { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border: 1px solid var(--line); border-radius: 14px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--t2); }
+.app .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.app .lbl { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; color: var(--muted); }
+.app .btn { height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; }
+.app .btn.solid { background: var(--text); color: var(--ink); }
+.app .btn.ghost { border: 1px solid var(--text); color: var(--text); font-weight: 500; }
+.app .btn.dim { border: 1px solid #34343A; color: var(--t2); font-weight: 500; }
+.app .card { border: 1px solid var(--line); border-radius: 12px; }
+.app .ticket { position: relative; background: var(--bone); color: var(--bink); border-radius: 18px; padding: 22px 22px 20px; }
+.app .ticket .tl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--bmuted); }
+
+/* Text-message banner */
+.sms { position: absolute; width: 900px; border-radius: 44px; background: rgba(38,38,42,0.94); backdrop-filter: blur(20px); padding: 30px 34px 32px; color: var(--text);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06) inset; }
+.sms .top { display: flex; align-items: center; gap: 18px; font-family: var(--mono); font-size: 22px; letter-spacing: 0.08em; color: var(--t2); }
+.sms .ico { width: 52px; height: 52px; border-radius: 14px; background: var(--bone); display: flex; align-items: center; justify-content: center; }
+.sms .ico i { display: block; width: 26px; height: 20px; border-radius: 10px; background: var(--bink); position: relative; }
+.sms .ico i::after { content: ''; position: absolute; left: 4px; bottom: -5px; border: 5px solid transparent; border-top-color: var(--bink); border-left-color: var(--bink); }
+.sms .from { margin-top: 18px; font-size: 32px; font-weight: 600; }
+.sms .msg { margin-top: 8px; font-size: 32px; line-height: 1.4; color: var(--text); }
+.sms .msg u { text-decoration: none; color: var(--accent); }
+
+/* End card */
+.wordmark { font-family: var(--serif); font-size: 168px; line-height: 1; letter-spacing: -0.02em; }
+.rule { height: 2px; background: currentColor; transform-origin: 0 50%; }
+.strike { position: absolute; left: -10px; right: -10px; top: 54%; height: 8px; border-radius: 4px; background: var(--accent); transform-origin: 0 50%; }
