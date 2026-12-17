@@ -1,0 +1,58 @@
+/* "The line" — wordless story films. Floor-plan line drawings, dots for people, one rose line. */
+#w { position: absolute; left: 0; top: 0; }
+.wl { fill: none; stroke: var(--text); stroke-opacity: .82; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fx { fill: none; stroke: #6A6762; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rd { fill: none; stroke: #3A3A40; stroke-width: 2; stroke-linecap: round; }
+.sign { font-family: var(--mono); font-size: 22px; letter-spacing: .32em; fill: var(--muted); }
+.trail { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.guest { fill: var(--t2); }
+.staff { fill: var(--ink); stroke: var(--t2); stroke-width: 3; }
+.me { fill: var(--accent); }
+.ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+/* Clock in the corner: the only sense of time */
+.clock { position: absolute; left: 90px; top: 252px; font-family: var(--mono); font-size: 34px; letter-spacing: .12em; color: var(--t2); display: flex; align-items: center; gap: 18px; }
+.clock .ff { color: var(--accent); font-size: 26px; letter-spacing: -.1em; }
+/* The phone the client holds, drawn as a line like the rest of the world */
+.inset { position: absolute; left: 96px; top: 990px; width: 380px; height: 470px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
+.inset .ph { position: absolute; left: 0; top: 0; width: 380px; height: 760px; border-radius: 56px; border: 3px solid rgba(237,235,230,.85); background: var(--ink); overflow: hidden; }
+.inset .ph.bone { background: var(--bone); color: var(--bink); }
+.inset .isl { position: absolute; left: 140px; top: 16px; width: 100px; height: 28px; border-radius: 14px; background: #000; }
+.inset .pg { position: absolute; left: 22px; right: 22px; top: 62px; }
+.inset .hd { display: flex; justify-content: space-between; align-items: center; }
+.inset .hd .nm { font-family: var(--serif); font-size: 30px; }
+.inset .hd .lv { font-family: var(--mono); font-size: 14px; letter-spacing: .1em; color: var(--t2); display: flex; align-items: center; gap: 8px; }
+.inset .hd .lv i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+.inset .tk { margin-top: 18px; background: var(--bone); color: var(--bink); border-radius: 22px; padding: 20px 22px 18px; }
+.inset .tk .r { display: flex; justify-content: space-between; align-items: baseline; }
+.inset .tk .s { font-family: var(--serif); font-size: 22px; }
+.inset .tk .m { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--bmuted); }
+.inset .st { position: relative; height: 170px; margin-top: 6px; }
+.inset .st > div { position: absolute; left: 0; top: 0; }
+.inset .ord { font-family: var(--serif); font-size: 132px; line-height: 1.02; letter-spacing: -.02em; }
+.inset .il { font-family: var(--serif); font-style: italic; font-size: 30px; color: var(--accent-b); margin-left: 10px; }
+.inset .nh { font-family: var(--serif); font-size: 56px; line-height: .98; margin-top: 14px; }
+.inset .ns { font-family: var(--serif); font-style: italic; font-size: 27px; color: var(--accent-b); margin-top: 10px; }
+.inset .eta { font-family: var(--mono); font-size: 21px; color: var(--bink); letter-spacing: 0; }
+.inset .segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 18px; }
+.inset .segs i { height: 6px; border-radius: 3px; background: var(--line); }
+.inset .ah { margin-top: 10px; font-family: var(--mono); font-size: 14px; letter-spacing: .08em; color: var(--muted); }
+.inset .turn { position: absolute; left: 22px; right: 22px; top: 62px; opacity: 0; }
+.inset .turn .who { font-family: var(--mono); font-size: 14px; letter-spacing: .1em; color: var(--bmuted); margin-top: 26px; }
+.inset .turn h1 { font-family: var(--serif); font-weight: 400; font-size: 78px; line-height: .95; margin-top: 16px; }
+.inset .turn h1 em { color: var(--accent-b); }
+.inset .turn .wh { font-size: 24px; margin-top: 16px; }
+.inset .turn .hl { margin-top: 18px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 15px; letter-spacing: .08em; color: var(--bmuted); border-top: 1px solid var(--bline); padding-top: 14px; }
+.inset .turn .hl b { font-weight: 500; color: var(--bink); font-size: 22px; letter-spacing: 0; }
+/* End: the line becomes the underline */
+.fin { position: absolute; left: 0; right: 0; text-align: center; }
+.fin .wordmark { display: inline-block; }
+.fin .tag { font-family: var(--serif); font-size: 58px; line-height: 1.1; }
+.fin .cta { font-family: var(--mono); font-size: 27px; letter-spacing: .14em; color: var(--text); }
+.fin .sub { font-family: var(--mono); font-size: 28px; letter-spacing: .14em; color: var(--muted); }
+/* Cover frame only (?cover): the series mark */
+.cover { position: absolute; left: 90px; right: 90px; top: 262px; display: none; justify-content: space-between; font-family: var(--mono); font-size: 30px; letter-spacing: .16em; color: var(--muted); }
+.cover b { color: var(--accent); font-weight: 400; }
+.cover .ep { position: absolute; left: 0; top: 64px; font-family: var(--serif); font-size: 120px; letter-spacing: -.01em; color: var(--text); }
+body.isCover .cover { display: flex; }
+body.isCover .clock { display: none; }

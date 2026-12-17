@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 05 · Founding</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .dm { position: absolute; left: 22px; right: 22px; top: 62px; }
+  .dm .bar { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .dm .bar .bk { font-size: 34px; color: var(--t2); line-height: 1; }
+  .dm .av { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 24px; color: var(--accent); }
+  .dm .nm { font-family: var(--serif); font-size: 30px; }
+  .dm .msgs { position: relative; height: 196px; }
+  .dm .bub { position: absolute; right: 0; top: 92px; padding: 14px 22px; border-radius: 24px 24px 6px 24px; background: var(--accent); color: var(--ink); font-family: var(--mono); font-size: 24px; letter-spacing: .08em; opacity: 0; }
+  .dm .seen { position: absolute; right: 4px; top: 160px; font-family: var(--mono); font-size: 13px; letter-spacing: .1em; color: var(--muted); opacity: 0; }
+  .dm .field { display: flex; align-items: center; gap: 12px; }
+  .dm .field .in { flex: 1; height: 58px; border-radius: 29px; border: 1px solid var(--line); padding: 0 22px; display: flex; align-items: center; font-family: var(--mono); font-size: 22px; letter-spacing: .08em; color: var(--text); }
+  .dm .field .in .plh { font-family: var(--sans); letter-spacing: 0; color: var(--muted); font-size: 19px; }
+  .dm .send { width: 58px; height: 58px; border-radius: 50%; background: var(--line); display: flex; align-items: center; justify-content: center; color: var(--ink); font-size: 26px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".5"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="phoneGlow"><stop offset="0" stop-color="#EDEBE6" stop-opacity=".22"/><stop offset="1" stop-color="#EDEBE6" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="world">
+      <g id="room">
+        <path class="wl" pathLength="1" data-a="0" data-d="1" d="M490 820 H140 V360 H940 V820 H600"/>
+        <rect class="fx" pathLength="1" data-a=".3" data-d=".6" x="220" y="455" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".35" data-d=".6" x="460" y="455" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".4" data-d=".6" x="700" y="455" width="160" height="60" rx="8"/>
+        <circle class="fx" pathLength="1" data-a=".45" data-d=".5" cx="300" cy="575" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".5" data-d=".5" cx="540" cy="575" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".55" data-d=".5" cx="780" cy="575" r="27"/>
+        <rect class="fx" pathLength="1" data-a=".55" data-d=".5" x="173" y="663" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".6" data-d=".5" x="173" y="743" width="54" height="54" rx="10"/>
+        <circle class="fx" pathLength="1" data-a=".6" data-d=".5" cx="902" cy="402" r="22"/>
+        <path class="fx" pathLength="1" data-a=".75" data-d=".4" d="M902 384 V420 M884 402 H920"/>
+        <text class="sign" x="182" y="852" data-a=".6" data-d=".4" data-f>NAILS</text>
+      </g>
+      <path class="rd" pathLength="1" data-a=".2" data-d=".8" d="M-20 930 H1100"/>
+      <!-- What we put in: the screen on the wall and the poster by the door -->
+      <rect id="tv" x="146" y="540" width="12" height="110" rx="3" fill="#D9A3A0" style="opacity:0"/>
+      <g id="poster" style="opacity:0">
+        <rect x="612" y="826" width="32" height="32" rx="3" fill="#F1EEE7"/>
+        <rect x="615" y="829" width="8" height="8" fill="#121210"/><rect x="633" y="829" width="8" height="8" fill="#121210"/><rect x="615" y="847" width="8" height="8" fill="#121210"/>
+        <rect x="628" y="842" width="4" height="4" fill="#121210"/><rect x="634" y="848" width="5" height="5" fill="#121210"/>
+      </g>
+    </g>
+    <circle id="pglow" r="120" fill="url(#phoneGlow)" style="opacity:0"/>
+    <path id="trail" class="trail"/>
+    <g id="dots"></g>
+    <g id="meG"><circle id="meGlow" r="44" fill="url(#glow)"/><circle id="me" class="me" r="15"/></g>
+    <g id="rings"><circle id="r0" class="ring" r="0"/><circle id="r1" class="ring" r="0"/><circle id="r2" class="ring" r="0"/><circle id="r3" class="ring" r="0"/></g>
+    <line id="lead" stroke="#EDEBE6" stroke-width="2" stroke-opacity=".45"/>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+  <div class="clock" id="clock"><span id="clk">MON 7:52 PM</span><span class="ff" id="ff">▶▶</span></div>
+
+  <div class="inset" id="inset"><div class="ph"><div class="isl"></div>
+    <div class="dm">
+      <div class="bar"><span class="bk">‹</span><span class="av">C</span><span class="nm">Chairline</span></div>
+      <div class="msgs"><div class="bub" id="bub">FOUNDING</div><div class="seen" id="seen">SEEN</div></div>
+      <div class="field"><div class="in"><span id="typed"></span><span class="plh" id="phd">Message…</span></div><div class="send" id="send">↑</div></div>
+    </div>
+  </div></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  // The owner closes up, sends one DM; the next morning we come and set the salon up
+  const owner = S.walk([
+    { t0: 0.3, t1: 1.9, pts: [[540, 420], [380, 520], [300, 640], [700, 640], [780, 520], [520, 700], [200, 690]] },
+    { t0: 4.15, t1: 4.8, pts: [[200, 690], [545, 790], [545, 870], [-40, 870]] },
+    { t0: 7.25, t1: 8.0, pts: [[-40, 870], [545, 870], [545, 790], [540, 420]] },
+  ], { r: 40 });
+  const us = S.walk([
+    { t0: 5.2, t1: 5.95, pts: [[1120, 880], [628, 880]], e: 'out3' },
+    { t0: 6.2, t1: 6.8, pts: [[628, 880], [575, 815], [520, 700], [176, 595]] },
+    { t0: 7.15, t1: 7.9, pts: [[176, 595], [470, 760], [470, 905], [-40, 905]] },
+  ], { r: 30 });
+  const guests = [
+    S.walk([{ t0: 7.95, t1: 8.5, pts: [[1120, 874], [628, 874]], e: 'out3' }, { t0: 8.7, t1: 9.25, pts: [[628, 874], [570, 815], [300, 575]] }], { r: 26 }),
+    S.walk([{ t0: 8.4, t1: 8.95, pts: [[-40, 886], [600, 886]], e: 'out3' }, { t0: 9.15, t1: 9.7, pts: [[600, 886], [640, 900], [1120, 900]] }], { r: 26 }),
+  ];
+  K.$('#dots').innerHTML = '<circle id="own" class="staff" r="0"/>' + guests.map((_, i) => `<circle id="g${i}" class="guest" r="0"/>`).join('');
+  K.$('#finWrap').innerHTML = S.fin({ sub: 'FOUNDING SALONS WANTED', tag1: 'Free setup. First month free.', tag2: 'Then £29 a month.', cta: 'DM US “FOUNDING”' }) + S.cover('05', 'Founding.');
+  const full = us.all();
+  // Minutes since Monday 00:00
+  const clockKeys = [[0, 1192], [4.15, 1205], [5.0, 1440 + 535], [7.25, 1440 + 548], [9.7, 1440 + 566]];
+  const fmt = (m) => { const d = ['MON', 'TUE'][Math.floor(m / 1440)] || 'TUE', x = Math.floor(m % 1440), h = Math.floor(x / 60), mm = x % 60; return `${d} ${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    // Lights off at closing, on again in the morning
+    const lights = 1 - 0.68 * K.p(t, 1.95, 0.35, 'io3') + 0.68 * K.p(t, 4.85, 0.4, 'io3');
+    K.$('#room').style.opacity = lights;
+
+    // Owner
+    const op = owner.pos(t), oShow = t < 4.8 || t > 7.25;
+    S.dot(K.$('#own'), op, 13 * S.pop(t, 0.2));
+    K.$('#own').style.opacity = op[0] < -20 ? 0 : 1;
+    // Her phone lights her face in the dark
+    const ph = K.p(t, 2.0, 0.3) * (1 - K.p(t, 3.95, 0.3));
+    S.dot(K.$('#pglow'), op, 120); K.$('#pglow').style.opacity = ph;
+
+    // The DM
+    const inset = K.$('#inset');
+    inset.style.opacity = K.p(t, 2.05, 0.22) * (1 - K.p(t, 3.95, 0.35, 'io3'));
+    inset.style.transform = `translateY(${((1 - K.p(t, 2.05, 0.55)) * 80 + K.p(t, 3.95, 0.35, 'io3') * 60).toFixed(1)}px)`;
+    const sent = t >= 3.2;
+    K.type(K.$('#typed'), sent ? '' : 'FOUNDING', t, 2.45, 13);
+    K.$('#phd').style.display = t < 2.45 || sent ? '' : 'none';
+    K.$('#send').style.background = t > 3.05 && !sent ? 'var(--accent)' : '';
+    K.show(K.$('#bub'), t, 3.2, 0.35, { y: 30, s: 0.9, e: 'back' });
+    K.show(K.$('#seen'), t, 3.65, 0.3, { y: 6 });
+    const lead = K.$('#lead');
+    lead.setAttribute('x1', op[0]); lead.setAttribute('y1', op[1]); lead.setAttribute('x2', 440); lead.setAttribute('y2', 992);
+    lead.style.opacity = +inset.style.opacity * 0.9;
+
+    // Next morning: we arrive, put the poster up, fit the screen, and go
+    const up = us.pos(t);
+    S.dot(K.$('#me'), up, 15 * (t > 5.15 ? 1 : 0)); S.dot(K.$('#meGlow'), up, 44);
+    K.$('#trail').setAttribute('d', S.d(us.trail(t)));
+    const pp = K.p(t, 6.0, 0.35, 'back');
+    K.$('#poster').style.opacity = K.clamp(pp);
+    K.$('#poster').setAttribute('transform', `translate(628 842) scale(${Math.max(0.01, pp).toFixed(3)}) translate(-628 -842)`);
+    const tv = K.p(t, 6.85, 0.35, 'io3');
+    K.$('#tv').style.opacity = tv; K.$('#tv').setAttribute('height', (110 * tv).toFixed(1));
+    const rings = [[6.0, [628, 842]], [6.85, [152, 595]], [8.5, [628, 842]], [8.95, [628, 842]]];
+    rings.forEach(([a, c], i) => { const [r, o] = S.ring(t, a, 0.55, 14, 70); S.dot(K.$('#r' + i), c, r); K.$('#r' + i).style.opacity = o; });
+    // First clients: one scans and sits, one scans and goes
+    guests.forEach((g, i) => { const p = g.pos(t); S.dot(K.$('#g' + i), p, 13); K.$('#g' + i).style.opacity = p[0] < -20 || p[0] > 1100 ? 0 : 1; });
+
+    const mins = S.num(clockKeys, t, 'lin');
+    K.$('#clk').textContent = fmt(mins);
+    K.$('#ff').style.opacity = t > 4.15 && t < 5.0 ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+
+    // The end
+    const fade = 1 - K.p(t, 9.9, 0.7, 'io3');
+    world.style.opacity = fade; K.$('#dots').style.opacity = fade; K.$('#rings').style.opacity = fade;
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * fade;
+    const ms = K.p(t, 10.9, 1.1, 'io3');
+    if (t < 10.9) { K.$('#trail').style.opacity = 1; K.$('#line').style.opacity = 0; }
+    else {
+      K.$('#trail').style.opacity = 0; K.$('#line').style.opacity = 1;
+      K.$('#line').setAttribute('d', S.d(S.straighten(S.thin(full, 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
+    }
+    K.$('#meG').style.opacity = t < 10.9 ? (t > 7.85 ? 1 - K.p(t, 7.85, 0.2) : 1) : 0;
+    if (document.body.classList.contains('isCover')) { K.$('#trail').setAttribute('transform', 'translate(0 160)'); K.$('#meG').style.opacity = 0; }
+    S.finAnim(t, 11.85);
+  }
+  S.mount(15.5, render, 10.6);
+</script>
+</body>
+</html>

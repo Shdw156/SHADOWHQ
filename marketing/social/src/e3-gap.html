@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 03 · The gap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .booked { fill: var(--bone); }
+  .blk rect { stroke-width: 2.5; }
+  .blk text { font-family: var(--mono); font-size: 20px; letter-spacing: .08em; text-anchor: middle; }
+  .hr { font-family: var(--mono); font-size: 24px; fill: var(--muted); text-anchor: middle; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".5"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="room">
+      <path class="wl" pathLength="1" data-a="0" data-d="1" d="M640 760 H240 V330 H840 V760 H740"/>
+      <rect class="fx" pathLength="1" data-a=".3" data-d=".6" x="450" y="420" width="180" height="54" rx="8"/>
+      <circle class="fx" pathLength="1" data-a=".45" data-d=".4" cx="468" cy="437" r="7"/>
+      <circle class="fx" pathLength="1" data-a=".4" data-d=".5" cx="540" cy="560" r="27"/>
+      <rect class="fx" pathLength="1" data-a=".5" data-d=".5" x="273" y="573" width="54" height="54" rx="10"/>
+      <rect class="fx" pathLength="1" data-a=".55" data-d=".5" x="273" y="653" width="54" height="54" rx="10"/>
+      <circle class="fx" pathLength="1" data-a=".55" data-d=".5" cx="790" cy="382" r="22"/>
+      <path class="fx" pathLength="1" data-a=".7" data-d=".4" d="M790 364 V400 M772 382 H808"/>
+      <text class="sign" x="268" y="792" data-a=".6" data-d=".4" data-f>NAILS</text>
+      <path class="rd" pathLength="1" data-a=".2" data-d=".8" d="M-20 860 H1100"/>
+      <path id="kimTrail" class="trail" style="stroke-width:5"/>
+      <g id="dots"></g>
+      <line id="lead" stroke="#D9A3A0" stroke-width="2" stroke-opacity=".5" stroke-dasharray="6 8"/>
+    </g>
+    <!-- Mia's day: 12 to 5, 3 px a minute -->
+    <g id="rail">
+      <path class="fx" pathLength="1" data-a=".4" data-d=".9" d="M90 1200 H990"/>
+      <g id="ticks"></g>
+      <g id="gaps" style="opacity:0">
+        <rect x="90" y="1120" width="360" height="80" rx="6" fill="none" stroke="#4A4844" stroke-width="2" stroke-dasharray="8 8"/>
+        <rect x="630" y="1120" width="180" height="80" rx="6" fill="none" stroke="#4A4844" stroke-width="2" stroke-dasharray="8 8"/>
+      </g>
+      <path id="trace" stroke="#D9A3A0" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <g id="blocks"></g>
+      <g id="head"><line id="ph" stroke="#D9A3A0" stroke-width="3"/><circle id="phd" r="8" fill="#D9A3A0"/></g>
+    </g>
+    <path id="flat" class="trail" style="opacity:0"/>
+  </svg>
+  <div class="clock" id="clock"><span id="clk">SAT 11:54</span><span class="ff" id="ff">▶▶</span></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  const X = (m) => 90 + m * 3, Y0 = 1120, H = 80;
+  K.$('#ticks').innerHTML = ['12', '1', '2', '3', '4', '5'].map((h, i) => `<g data-a="${0.6 + i * 0.06}" data-d=".4" data-f><line x1="${X(i * 60)}" x2="${X(i * 60)}" y1="1200" y2="1214" stroke="#6A6762" stroke-width="2"/><text class="hr" x="${X(i * 60)}" y="1250">${h}</text></g>`).join('')
+    + `<text data-a=".9" data-d=".4" data-f x="90" y="1306" style="font-family:var(--mono);font-size:22px;letter-spacing:.14em;fill:#6E6B66">MIA · SATURDAY</text>`;
+
+  // Blocks on Mia's day: [name, from, to, kind, drop time]
+  const B = [
+    ['HANNAH', 120, 180, 'bk', 1.0], ['ZOE', 240, 300, 'bk', 1.3],
+    ['AMY', 0, 60, 'wk', 2.0], ['PRIYA', 60, 105, 'wk', 3.87], ['KIM', 180, 240, 'kim', 5.13], ['IVY', 105, 120, 'wk', 5.95],
+  ];
+  const style = { bk: ['#F1EEE7', '#F1EEE7', '#121210'], wk: ['#141416', '#A9A6A0', '#EDEBE6'], kim: ['#D9A3A0', '#D9A3A0', '#121210'] };
+  K.$('#blocks').innerHTML = B.map(([n, a, b, k], i) => `<g class="blk" id="b${i}"><rect x="0" y="0" width="${(b - a) * 3 - 4}" height="${H}" rx="6" fill="${style[k][0]}" stroke="${style[k][1]}"/><text x="${((b - a) * 3 - 4) / 2}" y="${H / 2 + 7}" fill="${style[k][2]}" style="${b - a < 30 ? 'font-size:15px;letter-spacing:0' : ''}">${n}</text></g>`).join('');
+
+  // People. Kim (rose) is the walk-in whose block doesn't fit: she gets her time and comes back.
+  const kimIn = S.walk([
+    { t0: 4.6, t1: 5.13, pts: [[1120, 800], [700, 800], [700, 740], [640, 660]] },
+    { t0: 5.6, t1: 6.1, pts: [[640, 660], [716, 740], [716, 815], [1120, 815]] },
+    { t0: 7.45, t1: 8.05, pts: [[1120, 830], [730, 830], [730, 740], [330, 600], [300, 600]] },
+    { t0: 8.2, t1: 8.5, pts: [[300, 600], [540, 560]] },
+  ], { r: 22 });
+  const W = (legs) => S.walk(legs, { r: 20 });
+  const people = [
+    ['amy', 'guest', W([{ t0: 1.6, t1: 2.2, pts: [[-40, 800], [680, 800], [680, 740], [560, 600], [540, 560]] }, { t0: 4.2, t1: 4.75, pts: [[540, 560], [620, 660], [705, 745], [705, 800], [1120, 800]] }])],
+    ['priya', 'guest', W([{ t0: 3.35, t1: 3.87, pts: [[1120, 800], [690, 800], [690, 740], [330, 680], [300, 680]] }, { t0: 4.25, t1: 4.55, pts: [[300, 680], [540, 560]] }, { t0: 5.7, t1: 6.25, pts: [[540, 560], [600, 660], [670, 745], [670, 800], [-40, 800]] }])],
+    ['ivy', 'guest', W([{ t0: 5.35, t1: 5.8, pts: [[-40, 800], [675, 800], [675, 740], [330, 680], [300, 680]] }, { t0: 5.85, t1: 6.1, pts: [[300, 680], [540, 560]] }, { t0: 6.2, t1: 6.75, pts: [[540, 560], [640, 650], [720, 745], [720, 800], [1120, 800]] }])],
+    ['hannah', 'booked', W([{ t0: 5.75, t1: 6.45, pts: [[1120, 790], [660, 790], [660, 740], [500, 620], [540, 560]] }, { t0: 8.2, t1: 8.75, pts: [[540, 560], [610, 660], [690, 745], [690, 800], [-40, 800]] }])],
+    ['zoe', 'booked', W([{ t0: 9.6, t1: 10.3, pts: [[-40, 790], [660, 790], [660, 740], [500, 620], [540, 560]] }])],
+  ];
+  K.$('#dots').innerHTML = '<circle id="mia" class="staff" r="0" cx="540" cy="392"/>'
+    + people.map(([id, cls]) => `<circle id="${id}" class="${cls}" r="13"/>`).join('')
+    + '<circle id="kimG" r="40" fill="url(#glow)"/><circle id="kim" class="me" r="14"/><circle id="kring" class="ring" r="0"/>';
+  K.$('#finWrap').innerHTML = S.fin() + S.cover('03', 'The gap.');
+  const isCover = () => document.body.classList.contains('isCover');
+
+  function blockAt(i, t) {
+    const [, a, , k, d] = B[i];
+    if (k === 'kim') {
+      // Falls where she'd start (1:45), lands on Hannah, shakes, slides on to 3:00, drops in
+      if (t < 5.4) return { x: X(105), y: K.lerp(880, Y0 - H, K.p(t, d, 0.27, 'in3')), o: t < d ? 0 : 1, f: 0 };
+      if (t < 5.6) return { x: X(105) + Math.sin((t - 5.4) * 60) * 5 * (1 - (t - 5.4) / 0.2), y: Y0 - H, o: 1, f: 1 };
+      if (t < 6.0) return { x: K.lerp(X(105), X(180), K.p(t, 5.6, 0.4, 'io3')), y: Y0 - H, o: 1, f: 0 };
+      return { x: X(180), y: K.lerp(Y0 - H, Y0, K.p(t, 6.0, 0.25, 'in3')), o: 1, f: 0 };
+    }
+    const p = K.p(t, d, 0.32, 'in3');
+    return { x: X(a), y: K.lerp(880, Y0, p), o: t < d ? 0 : 1, f: 0 };
+  }
+
+  function render(t) {
+    S.drawOn(K.$('#room'), t); S.drawOn(K.$('#rail'), t);
+    const m = S.num([[0, -6], [2.2, 0], [12.2, 300]], t, 'lin');
+    K.$('#clk').textContent = S.clock(m, 'SAT', 12);
+    K.$('#ff').style.opacity = t > 2.2 && t < 12.2 ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+    S.dot(K.$('#mia'), [540, 392], 13 * S.pop(t, 0.5));
+
+    for (const [id, , w] of people) {
+      const [x, y] = w.pos(t);
+      const el = K.$('#' + id);
+      S.dot(el, [x, y], 13); el.style.opacity = x < -20 || x > 1100 ? 0 : 1;
+    }
+    // Kim
+    const seated = t >= 8.5;
+    const kp = kimIn.pos(t), kr = 14 * (1 - K.p(t, 10.05, 0.3, 'io3'));
+    S.dot(K.$('#kim'), kp, kr); S.dot(K.$('#kimG'), kp, 40 * kr / 14);
+    K.$('#kimTrail').setAttribute('d', S.d(kimIn.trail(t)));
+    const [rr, ro] = S.ring(t, 5.3, 0.6, 14, 64);
+    S.dot(K.$('#kring'), kp, rr); K.$('#kring').style.opacity = ro;
+    // While she's out, a thin line keeps her to her place on the day
+    const kb = blockAt(4, t), lead = K.$('#lead');
+    const away = t > 5.45 && t < 8.5;
+    lead.setAttribute('x1', kp[0]); lead.setAttribute('y1', kp[1]);
+    lead.setAttribute('x2', kb.x + 90); lead.setAttribute('y2', kb.y);
+    lead.style.opacity = away && kp[0] < 1060 ? 1 : 0;
+
+    // Mia's day
+    K.$('#gaps').style.opacity = K.p(t, 1.6, 0.4) * (1 - K.p(t, 6.25, 0.2));
+    B.forEach((b, i) => {
+      const g = K.$('#b' + i), s = blockAt(i, t);
+      g.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`);
+      g.style.opacity = s.o;
+      g.querySelector('rect').style.stroke = s.f ? '#E9A99E' : '';
+    });
+    const hx = X(K.clamp(m, 0, 300));
+    K.$('#ph').setAttribute('x1', hx); K.$('#ph').setAttribute('x2', hx); K.$('#ph').setAttribute('y1', 1096); K.$('#ph').setAttribute('y2', 1214);
+    S.dot(K.$('#phd'), [hx, 1096], 8);
+    K.$('#head').style.opacity = K.p(t, 2.0, 0.3) * (1 - K.p(t, 12.3, 0.4));
+    K.$('#trace').setAttribute('d', t > 2.2 ? `M90 1200 H${hx.toFixed(1)}` : '');
+
+    // The end: the room fades; the day's blocks fold into one line, which becomes the underline
+    const fade = 1 - K.p(t, 12.3, 0.7, 'io3');
+    K.$('#room').style.opacity = isCover() ? 0 : fade;
+    K.$('#clock').style.opacity = K.p(t, 0.5, 0.5) * fade;
+    K.$('#ticks').style.opacity = fade;
+    const fold = K.p(t, 12.6, 0.8, 'io3');
+    B.forEach((b, i) => {
+      const g = K.$('#b' + i), r = g.querySelector('rect');
+      r.setAttribute('height', (H - (H - 6) * fold).toFixed(1));
+      r.setAttribute('y', ((H - 6) * fold).toFixed(1));
+      g.querySelector('text').style.opacity = 1 - K.p(t, 12.6, 0.3);
+      if (fold > 0) { r.style.fill = '#D9A3A0'; r.style.stroke = '#D9A3A0'; r.style.fillOpacity = 0.35 + 0.65 * fold; } else { r.style.fill = ''; r.style.fillOpacity = ''; }
+    });
+    const lift = K.p(t, 13.45, 0.9, 'io3');
+    K.$('#rail').style.opacity = t < 13.45 ? 1 : 0;
+    if (isCover()) K.$('#rail').setAttribute('transform', 'translate(0 -230)');
+    const flat = K.$('#flat');
+    flat.style.opacity = t < 13.45 ? 0 : 1;
+    flat.setAttribute('d', `M${K.lerp(90, S.WM.x0, lift).toFixed(1)} ${K.lerp(1197, S.WM.y, lift).toFixed(1)} H${K.lerp(990, S.WM.x1, lift).toFixed(1)}`);
+    S.finAnim(t, 14.25);
+  }
+  S.mount(17, render, 12.25);
+</script>
+</body>
+</html>

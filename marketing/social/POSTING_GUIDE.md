@@ -1,16 +1,39 @@
 # Chairline social pack: how to post it
 
-Everything is in `export/`:
+## The idea: "The line"
+
+Our ads tell stories with pictures, not voices or captions. Every film in the series follows the same rules, so people recognise us in the first second:
+
+1. **No voice, no narrator, no on-screen sentences.** The only words are ones that really exist in the scene: a clock, a shop sign, a phone screen, a text message.
+2. **Drawn like a floor plan.** Thin lines, seen from above. People are dots.
+3. **One client is the rose dot** (sage green for hair salons). Everyone else is grey.
+4. **Her path is drawn as one line.** At the end everything else fades, her line is left on its own, and it straightens into the line under the Chairline name.
+5. **Numbered like a series:** Nº 01, Nº 02… Each cover is that episode's line on its own.
+
+Keep to these rules for every new episode. They are what makes the series ours.
+
+## What's in `export/`
 
 | Folder | What | Size | Where |
 |---|---|---|---|
-| `videos/` | 6 videos (MP4) + a cover image for each | 1080×1920 | TikTok, Instagram Reels, Stories |
-| `posts/` | 4 feed posts | 1080×1350 | Instagram and Facebook feed |
-| `carousel/` | 6 slides, one swipe post | 1080×1350 | Instagram (and TikTok photo mode) |
-| `stories/` | 2 stories | 1080×1920 | Instagram and Facebook stories |
+| `videos/` | **The line**, 5 films (MP4) + a cover for each | 1080×1920 | TikTok, Instagram Reels, Stories |
+| `carousel/` | Nº 01 as an 8-panel comic, one swipe post | 1080×1350 | Instagram (and TikTok photo mode) |
+| `posts/` | 5 stills, one from each film | 1080×1350 | Instagram and Facebook feed |
+| `stories/` | 2 stories (founding, poll) | 1080×1920 | Instagram and Facebook stories |
 | `profile-picture.png` | The "C" mark | 1080×1080 | Profile picture on every account |
+| `extras-text-led/` | The first set: 6 videos, 4 posts and a carousel with headlines | | Keep for paid ads or later. Not the main series. |
 
-The videos have no music on purpose. Add a sound inside the app (see "Sound" below).
+### The five films
+
+| Nº | Film | Length | What happens |
+|---|---|---|---|
+| 01 | **Saturday** | 17s | A full nail bar. Someone gives up and leaves. Our client scans the poster, gets her place in line, goes for a coffee, gets one text, and walks back in as her chair frees up. |
+| 02 | **The U-turn** | 18s | All day, people reach the door, see the queue, and turn round (grey lines). The clock rewinds. The same day with the poster: they scan, go to the café, bookshop and bank, and all come back (rose loops). |
+| 03 | **The gap** | 17s | Mia's Saturday as a row of blocks. Bookings are fixed. Walk-ins drop into the gaps. One doesn't fit, bounces off a booking, slides to the next free hour, and its client comes back then. |
+| 04 | **Same time next month** | 16s | Hair salon (sage). She scans the card in the mirror, books the same time next month, a month flies by, one reminder, and she's back in the same chair. |
+| 05 | **Founding** | 15s | Closing time. The owner sends us one DM: FOUNDING. Next morning we arrive, put up the poster and the screen, and the first clients scan in. Ends with the offer. |
+
+The films have no music on purpose. Add a sound inside the app (see "Sound").
 
 ## Set up the accounts (once)
 
@@ -18,18 +41,19 @@ The videos have no music on purpose. Add a sound inside the app (see "Sound" bel
 - **Bio:** `Walk-ins and bookings, one live line. For nail bars and hair salons in the UK. DM "FOUNDING" for free setup.`
 - **Link:** your WhatsApp link for now. Switch it to the website once it's live.
 - **Profile picture:** `profile-picture.png`.
-- **Pin to the top of your profile:** the carousel, video 02 and the founding post (Instagram). On TikTok, pin videos 01, 02 and 06.
+- **Pin to the top of your profile:** Nº 01, Nº 02 and Nº 05 (TikTok and Instagram).
 
 ## Sound
 
-- TikTok business accounts can only use the **Commercial Music Library**. Pick something calm and instrumental, and keep it quiet.
+- **Never a voice.** That's the point of the series.
+- TikTok business accounts can only use the **Commercial Music Library**. Pick something calm and instrumental, and keep it quiet. Or post with no sound.
 - On Instagram, use a sound the app offers your account. Same rule: calm, low volume.
 - Never use a song you don't have the rights to.
 
 ## Covers
 
-- **Instagram:** when posting a Reel, tap *Edit cover* → *Add from camera roll* → choose the video's `-cover.png`.
-- **TikTok:** pick the frame that matches the cover file. Most are in the first 2 seconds.
+- **Instagram:** when posting a Reel, tap *Edit cover* → *Add from camera roll* → choose the film's `-cover.png`. Do this every time: the covers make the profile grid look like a numbered series.
+- **TikTok:** tap *Edit cover* and choose the frame where only the line is left (just before the Chairline name appears).
 
 ## Two-week plan
 
@@ -37,57 +61,53 @@ Post in the evening (around 7–9pm), and on Sundays and Mondays when many salon
 
 | Day | TikTok | Instagram |
 |---|---|---|
-| Week 1 · Mon | Video 01 | Reel 01 + Story 2 (poll) |
-| Week 1 · Wed | Video 02 | Carousel |
-| Week 1 · Fri | Video 03 | Reel 03 |
-| Week 1 · Sun | — | Post 1 + Story 1 (founding) |
-| Week 2 · Mon | Video 04 | Reel 04 |
-| Week 2 · Wed | Video 05 | Post 4 (hair) |
-| Week 2 · Fri | Video 06 | Reel 06 + Post 3 (founding) |
-| Week 2 · Sun | Repost your best video | Post 2 + Reel 02 |
+| Week 1 · Mon | Nº 01 Saturday | Reel Nº 01 + Story 2 (poll) |
+| Week 1 · Wed | Carousel (photo mode) | Carousel (the comic) |
+| Week 1 · Fri | Nº 02 The U-turn | Reel Nº 02 |
+| Week 1 · Sun | — | Post 2 + Story 1 (founding) |
+| Week 2 · Mon | Nº 03 The gap | Reel Nº 03 |
+| Week 2 · Wed | Nº 04 Same time next month | Reel Nº 04 + Post 4 |
+| Week 2 · Fri | Nº 05 Founding | Reel Nº 05 + Post 5 |
+| Week 2 · Sun | Repost your best film | Post 1 + Post 3 |
 
-After two weeks, check which video got the most views and saves, and make more like it.
+After two weeks, check which film got the most views, rewatches and saves, and make more like it. A new episode only needs a new story; the look and the rules stay the same.
 
 ## Captions
 
-Copy, paste, done. No exclamation marks; calm and clear is the voice.
+The film does the talking, so keep captions short: one line about the episode, one about Chairline. No exclamation marks.
 
 **Hashtags (pick 5–6 each time):** `#nailbar #nailsalon #nailtech #salonowner #hairsalon #hairstylist #salonlife #walkinswelcome #smallbusinessuk`
 
-### Video 01 · "How long's the wait?"
-> Every Saturday, the same four questions. Chairline puts the answer on your clients' phones: their place in line, live, and one text when they're nearly up. No app for them to download.
+### Nº 01 · Saturday
+> Nº 01 · Saturday. Follow the rose dot.
 >
-> Nail bars and hair salons in the UK: DM us FOUNDING for free setup and your first month free.
+> Chairline: walk-ins and bookings, one live line. For nail bars and hair salons. Founding salons, DM us FOUNDING.
 
-### Video 02 · What your clients see
-> What your clients see, start to finish. Scan the code in your window. Pick a nail tech. Wait anywhere. One text when it's nearly their turn. No app, no account, no crowded waiting area.
+### Nº 02 · The U-turn
+> Nº 02 · The U-turn. The same Saturday, twice.
+>
+> With Chairline, people who'd have walked away scan the code, go about their day, and come back. DM us FOUNDING.
 
-### Video 03 · Saturday, waiting area
-> Twelve clients, six chairs. Some won't wait. With Chairline they scan the code and go, and come back when it's their turn.
+### Nº 03 · The gap
+> Nº 03 · The gap. Bookings stay put. Walk-ins fill the gaps.
+>
+> Chairline fits every walk-in where it won't hold up a booking, and a time can only be booked once.
 
-### Video 04 · Walk-ins fit around bookings
-> Walk-ins and bookings on the same day, without the clash. Chairline puts each walk-in where it won't hold up a booking, and a time can only be booked once.
+### Nº 04 · Same time next month
+> Nº 04 · Same time next month. Rebooked before she left the chair.
+>
+> A small card at each mirror. One reminder an hour before. That's the only text she gets.
 
-### Video 05 · Hair: book the next one
-> The easiest rebook happens before they leave the chair. A small card at each mirror: clients scan, pick their stylist and a time, and get one reminder an hour before.
+### Nº 05 · Founding
+> Nº 05 · Founding. One message, and we set it up for you.
+>
+> Founding salons: free setup and your first month free. Then £29 a month, no commission. In return: honest feedback, and your OK to share a quote and a photo. DM us FOUNDING.
 
-### Video 06 · Founding salons
-> We're looking for founding salons. Free setup, done with you. First month free. Then £29 a month, no commission. In return: honest feedback, and your OK to share a quote and a photo. Comment or DM FOUNDING.
+### Carousel · Nº 01 as a comic
+> Nº 01 · Saturday, frame by frame. Swipe and follow the rose dot.
 
-### Post 1 · No app
-> No app. No account. No crowded waiting area. Clients scan a code, wait wherever they like, and get one text when they're nearly up.
-
-### Post 2 · In their pocket
-> Your waiting area, now in their pocket. Their live place in line, the time they're up, a "running late" button, and one text. Never adverts.
-
-### Post 3 · Founding salons
-> Use the Video 06 caption.
-
-### Post 4 · Hair
-> Booked cuts and walk-in blow-dries, in one live line. Clients rebook at the mirror, get one reminder an hour before, and walk-ins fit around bookings.
-
-### Carousel · How to empty your waiting area
-> How to empty your waiting area without turning walk-ins away. Four steps, no app for your clients. Save this for Saturday.
+### Posts 1–5
+Use the caption of the film each still comes from (post 1 = Nº 01, post 2 = Nº 02, and so on).
 
 ### Story 1 · Founding
 Add a **"DM"** sticker (or a link sticker to your WhatsApp) under the "DM us FOUNDING" box.
@@ -104,18 +124,20 @@ Then share the results in a story a few days later.
 
 ## Keep it honest
 
-- The screens show **"Your Salon"**, a made-up salon. Never caption them as a real client.
+- The films show **"Your Salon"**, a made-up salon, and made-up clients. Never caption them as a real client.
+- The text messages in the films are the real wording Chairline sends.
 - When a founding salon agrees **in writing**, make new posts with their real quote and photo. Those will be your best ads.
-- The QR code in the ads opens chairline.tcfcore.com. It works once we go live.
+- The QR codes in the ads open chairline.tcfcore.com. They work once we go live.
 - Only claim what Chairline does today. Ask before adding a new claim (for example "saves you X hours").
 
-## Changing the ads
+## Changing the films
 
-The source files are in `src/`. Each video is an HTML page that animates. `render.cjs` turns it into an MP4 with Playwright and ffmpeg:
+The source files are in `src/`. Each film is an HTML page (`e1-saturday.html` … `e5-founding.html`) that uses `story.js` (the line drawing, dots and paths) and `kit.js`. Open one in a browser to watch it loop live. `render.cjs` turns it into an MP4 with Playwright and ffmpeg:
 
 ```
-node render.cjs video src/v1-wait.html export/videos/01-how-long-is-the-wait.mp4 1.4 export/videos/01-how-long-is-the-wait-cover.png
-node render.cjs still src/posts.html export/posts/1-no-app.png 1080 1350 "?p=f1"
+node render.cjs video src/e1-saturday.html export/videos/01-saturday.mp4
+node render.cjs still src/e1-saturday.html export/videos/01-saturday-cover.png 1080 1920 "?cover"
+node render.cjs still src/e1-saturday.html frame.png 1080 1920 5.4
 ```
 
-Open any `src/v*.html` in a browser to watch it loop live.
+The first set (`v1`–`v6`, `posts.html`) is still in `src/` and renders the same way.

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 02 · The U-turn</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .grey { fill: none; stroke: #77746E; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .clock .rw { color: var(--accent); font-size: 26px; letter-spacing: -.1em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".5"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="world">
+      <!-- The salon. Door gap x 490–590. -->
+      <path class="wl" pathLength="1" data-a="0" data-d="1" d="M490 700 H140 V300 H940 V700 H590"/>
+      <path class="fx" pathLength="1" data-a=".3" data-d=".6" d="M170 688 H460 M620 688 H910"/>
+      <rect class="fx" pathLength="1" data-a=".25" data-d=".6" x="220" y="362" width="160" height="48" rx="8"/>
+      <rect class="fx" pathLength="1" data-a=".3" data-d=".6" x="460" y="362" width="160" height="48" rx="8"/>
+      <rect class="fx" pathLength="1" data-a=".35" data-d=".6" x="700" y="362" width="160" height="48" rx="8"/>
+      <circle class="fx" pathLength="1" data-a=".4" data-d=".5" cx="300" cy="470" r="25"/>
+      <circle class="fx" pathLength="1" data-a=".45" data-d=".5" cx="540" cy="470" r="25"/>
+      <circle class="fx" pathLength="1" data-a=".5" data-d=".5" cx="780" cy="470" r="25"/>
+      <rect class="fx" pathLength="1" data-a=".45" data-d=".5" x="175" y="560" width="50" height="50" rx="10"/>
+      <rect class="fx" pathLength="1" data-a=".5" data-d=".5" x="175" y="625" width="50" height="50" rx="10"/>
+      <rect class="fx" pathLength="1" data-a=".55" data-d=".5" x="855" y="560" width="50" height="50" rx="10"/>
+      <rect class="fx" pathLength="1" data-a=".6" data-d=".5" x="855" y="625" width="50" height="50" rx="10"/>
+      <circle class="fx" pathLength="1" data-a=".55" data-d=".5" cx="902" cy="338" r="20"/>
+      <path class="fx" pathLength="1" data-a=".7" data-d=".4" d="M902 322 V354 M886 338 H918"/>
+      <text class="sign" x="182" y="732" data-a=".6" data-d=".4" data-f>NAILS</text>
+      <!-- Street -->
+      <path class="rd" pathLength="1" data-a=".15" data-d=".8" d="M-20 805 H1100"/>
+      <path class="rd" pathLength="1" data-a=".25" data-d=".8" d="M-20 965 H1100"/>
+      <path data-a=".5" data-d=".5" data-f d="M0 885 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30"/>
+      <!-- Across the road: café, bookshop, bank -->
+      <path class="wl" pathLength="1" data-a=".35" data-d=".9" d="M230 1022 H140 V1300 H400 V1022 H310" style="stroke-opacity:.6"/>
+      <path class="wl" pathLength="1" data-a=".42" data-d=".9" d="M530 1022 H440 V1300 H700 V1022 H610" style="stroke-opacity:.6"/>
+      <path class="wl" pathLength="1" data-a=".5" data-d=".9" d="M800 1022 H740 V1300 H940 V1022 H880" style="stroke-opacity:.6"/>
+      <text class="sign" x="318" y="1004" data-a=".8" data-d=".4" data-f>CAFÉ</text>
+      <text class="sign" x="618" y="1004" data-a=".85" data-d=".4" data-f>BOOKS</text>
+      <text class="sign" x="886" y="1004" data-a=".9" data-d=".4" data-f>BANK</text>
+      <circle class="fx" pathLength="1" data-a=".7" data-d=".4" cx="185" cy="1160" r="20"/>
+      <circle class="fx" pathLength="1" data-a=".72" data-d=".4" cx="185" cy="1245" r="20"/>
+      <circle class="fx" pathLength="1" data-a=".74" data-d=".4" cx="345" cy="1245" r="20"/>
+      <path class="fx" pathLength="1" data-a=".75" data-d=".5" d="M470 1160 H670 M470 1210 H670 M470 1260 H670"/>
+      <path class="fx" pathLength="1" data-a=".8" data-d=".4" d="M760 1240 H920"/>
+    </g>
+    <g id="poster" style="opacity:0">
+      <rect x="605" y="704" width="30" height="30" rx="3" fill="#F1EEE7"/>
+      <rect x="608" y="707" width="8" height="8" fill="#121210"/><rect x="624" y="707" width="8" height="8" fill="#121210"/><rect x="608" y="723" width="8" height="8" fill="#121210"/>
+      <rect x="620" y="719" width="4" height="4" fill="#121210"/><rect x="626" y="725" width="5" height="5" fill="#121210"/>
+    </g>
+    <g id="greys"></g>
+    <g id="roses"></g>
+    <g id="dots"></g>
+    <g id="rings"></g>
+    <g id="flat"></g>
+  </svg>
+  <div class="clock" id="clock"><span id="clk">SAT 10:00</span><span class="ff" id="ff">▶▶</span><span class="rw" id="rw">◀◀</span></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  // ── Morning without a line: people reach the door, see the room, turn round ──
+  const A = [['L', 0.7, 734, 768], ['R', 1.25, 742, 776], ['L', 1.8, 750, 784], ['R', 2.35, 738, 772], ['L', 2.9, 746, 780], ['R', 3.45, 754, 788]]
+    .map(([side, t0, ya, yr], i) => {
+      const L = side === 'L', sx = L ? -40 : 1120, tx = 540 + ((i % 3) - 1) * 20, ty = 648 + (i % 2) * 18;
+      return { t0, w: S.walk([
+        { t0, t1: t0 + 0.95, pts: [[sx, ya], [L ? tx - 16 : tx + 16, ya], [L ? tx - 10 : tx + 10, 700], [tx, ty]], e: 'out3' },
+        { t0: t0 + 1.45, t1: t0 + 2.2, pts: [[tx, ty], [L ? tx + 10 : tx - 10, 700], [L ? tx + 14 : tx - 14, yr], [sx, yr]], e: 'in3' },
+      ], { r: 14 }) };
+    });
+  const A_END = 5.7;
+  // ── The same day with the poster: scan, go about the day, come back ──
+  const shop = { CAFE: 270, BOOKS: 570, BANK: 840 }, deskX = [300, 540, 780];
+  const C = [['L', 7.4, 'CAFE', 0, 512], ['R', 7.9, 'BANK', 2, 560], ['L', 8.4, 'BOOKS', 1, 536], ['R', 8.9, 'CAFE', 0, 524], ['L', 9.4, 'BOOKS', 2, 548]]
+    .map(([side, s, where, desk, dx0], i) => {
+      const L = side === 'L', sx = L ? -40 : 1120, dx = shop[where], sxD = deskX[desk];
+      const ya = 752 + i * 3, yo = 772 + i * 3, yb = 788 + i * 3;
+      return { s, desk, w: S.walk([
+        { t0: s, t1: s + 0.85, pts: [[sx, ya], [620, ya]], e: 'out3' },
+        { t0: s + 1.1, t1: s + 2.0, pts: [[620, ya], [620, yo], [dx - 14, yo], [dx - 14, 1095]] },
+        { t0: s + 2.7, t1: s + 3.95, pts: [[dx - 14, 1095], [dx + 14, 1112], [dx + 14, yb], [dx0, yb], [dx0, 705], [sxD, 525], [sxD, 470]] },
+      ], { r: 20 }) };
+    });
+  const doneAt = [12.45, 12.95, 99, 99, 99];
+
+  // Dots: staff, people in the chairs, the waiting area, and everyone walking
+  const inside = [
+    ['t0', 300, 340, 'staff', 0.45, 99], ['t1', 540, 340, 'staff', 0.5, 99], ['t2', 780, 340, 'staff', 0.55, 99],
+    ['g0', 300, 470, 'guest', 0.5, 11.0], ['g1', 540, 470, 'guest', 0.55, 12.0], ['g2', 780, 470, 'guest', 0.6, 11.5],
+    ['w0', 200, 585, 'guest', 0.6, 7.0], ['w1', 200, 650, 'guest', 0.65, 7.05], ['w2', 880, 585, 'guest', 0.7, 7.1],
+    ['w3', 880, 650, 'guest', 0.75, 7.15], ['w4', 380, 640, 'guest', 0.8, 7.2], ['w5', 700, 630, 'guest', 0.85, 7.25],
+    ['k0', 840, 1275, 'staff', 0.9, 99],
+  ];
+  K.$('#dots').innerHTML = inside.map(([id, , , cls]) => `<circle id="${id}" class="${cls}" r="0"/>`).join('')
+    + A.map((_, i) => `<circle id="a${i}" class="guest" r="13"/>`).join('')
+    + C.map((_, i) => `<circle id="cg${i}" r="40" fill="url(#glow)"/><circle id="c${i}" class="me" r="14"/>`).join('');
+  K.$('#greys').innerHTML = A.map((_, i) => `<path id="ga${i}" class="grey"/>`).join('');
+  K.$('#roses').innerHTML = C.map((_, i) => `<path id="rc${i}" class="trail" style="stroke-width:5"/>`).join('');
+  K.$('#rings').innerHTML = C.map((_, i) => `<circle id="sr${i}" class="ring" cx="620" cy="719" r="0"/>`).join('') + '<circle id="pr" class="ring" cx="620" cy="719" r="0"/>';
+  K.$('#flat').innerHTML = C.map((_, i) => `<path id="fl${i}" class="trail" style="stroke-width:5;opacity:0"/>`).join('');
+  K.$('#finWrap').innerHTML = S.fin() + S.cover('02', 'The U-turn.');
+  const fulls = C.map((c) => c.w.all());
+
+  function render(t) {
+    S.drawOn(K.$('#world'), t);
+    // Morning A runs forward, then rewinds fast
+    const tA = t < 6.0 ? t : t < 7.0 ? A_END * (1 - K.ease.io3(t - 6.0)) : 0;
+    A.forEach((a, i) => {
+      K.$('#ga' + i).setAttribute('d', S.d(a.w.trail(tA)));
+      let [x, y] = a.w.pos(tA);
+      const sh = tA - (a.t0 + 1.0);
+      if (sh > 0 && sh < 0.4) x += Math.sin(sh * 48) * 7 * (1 - sh / 0.4); // a shake of the head at the door
+      S.dot(K.$('#a' + i), [x, y]);
+    });
+    // The poster goes up
+    const pp = K.p(t, 7.0, 0.35, 'back');
+    K.$('#poster').style.opacity = K.clamp(pp);
+    K.$('#poster').setAttribute('transform', `translate(620 719) scale(${Math.max(0.01, pp).toFixed(3)}) translate(-620 -719)`);
+    const [pr, po] = S.ring(t, 7.1, 0.6, 16, 90);
+    K.$('#pr').setAttribute('r', pr); K.$('#pr').style.opacity = po;
+
+    // Inside the salon
+    for (const [id, x, y, , show, gone] of inside) {
+      const r = 13 * S.pop(t, show) * (1 - K.p(t, gone, 0.35, 'io3'));
+      S.dot(K.$('#' + id), [x, y], r);
+    }
+    // The same people, with Chairline
+    C.forEach((c, i) => {
+      K.$('#rc' + i).setAttribute('d', S.d(c.w.trail(t)));
+      const p = c.w.pos(t), r = 14 * (1 - K.p(t, doneAt[i], 0.4, 'io3'));
+      S.dot(K.$('#c' + i), p, r); S.dot(K.$('#cg' + i), p, 40 * r / 14);
+      const [sr, so] = S.ring(t, c.s + 0.85, 0.5, 14, 60);
+      K.$('#sr' + i).setAttribute('r', sr); K.$('#sr' + i).style.opacity = so;
+    });
+
+    // Clock: the day runs, rewinds, runs again
+    const mins = t < 7.0 ? S.num([[0.7, 0], [A_END, 340]], tA, 'lin') : S.num([[7.4, 0], [13.35, 340]], t, 'lin');
+    K.$('#clk').textContent = S.clock(mins, 'SAT', 10);
+    const blink = Math.floor(t * 4) % 2 ? 1 : 0.35;
+    K.$('#ff').style.opacity = ((t > 0.7 && t < A_END) || (t > 7.4 && t < 13.35)) ? blink : 0;
+    K.$('#rw').style.opacity = t > 6.0 && t < 7.0 ? 1 : 0;
+
+    // The end: only the rose lines stay, then they become one
+    const fade = 1 - K.p(t, 13.8, 0.7, 'io3');
+    ['#world', '#poster', '#dots', '#rings', '#greys'].forEach((s) => { K.$(s).style.opacity = s === '#poster' ? Math.min(+K.$(s).style.opacity, fade) : fade; });
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * fade;
+    const ms = K.p(t, 15.0, 1.1, 'io3');
+    C.forEach((c, i) => {
+      const fl = K.$('#fl' + i);
+      if (t < 15.0) { fl.style.opacity = 0; K.$('#rc' + i).style.opacity = 1; return; }
+      K.$('#rc' + i).style.opacity = 0; fl.style.opacity = 1;
+      fl.setAttribute('d', S.d(S.straighten(S.thin(fulls[i], 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
+    });
+    S.finAnim(t, 15.95);
+  }
+  S.mount(18.5, render, 14.7);
+</script>
+</body>
+</html>

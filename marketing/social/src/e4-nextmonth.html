@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 04 · Same time next month</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .inset .bk { position: absolute; left: 22px; right: 22px; top: 62px; }
+  .inset .ttl { font-family: var(--serif); font-size: 50px; line-height: 1; margin-top: 18px; }
+  .inset .who2 { margin-top: 14px; height: 50px; border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; display: flex; align-items: center; font-size: 19px; }
+  .inset .who2 i { font-style: normal; color: var(--muted); margin: 0 8px; }
+  .inset .lb { margin-top: 18px; font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+  .inset .chips { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .inset .chips span { height: 56px; border-radius: 12px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 20px; }
+  .inset .days span { height: 64px; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
+  .inset .days span b { font-family: var(--serif); font-weight: 400; font-size: 26px; color: var(--text); }
+  .inset .ok { margin-top: 18px; height: 56px; border-radius: 12px; background: var(--text); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 19px; }
+  .inset .bkd { position: absolute; left: 22px; right: 22px; top: 62px; opacity: 0; }
+  .inset .big { font-family: var(--serif); font-size: 96px; line-height: 1; letter-spacing: -.02em; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="stage" class="hair">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#A9B89A" stop-opacity=".5"/><stop offset="1" stop-color="#A9B89A" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="world">
+      <!-- A hair salon. Mirrors on the back wall, basins on the right, door x 470–590. -->
+      <path class="wl" pathLength="1" data-a="0" data-d="1" d="M470 800 H140 V330 H940 V800 H590"/>
+      <rect class="fx" pathLength="1" data-a=".25" data-d=".5" x="230" y="343" width="140" height="12" rx="3"/>
+      <rect class="fx" pathLength="1" data-a=".3" data-d=".5" x="470" y="343" width="140" height="12" rx="3"/>
+      <rect class="fx" pathLength="1" data-a=".35" data-d=".5" x="710" y="343" width="140" height="12" rx="3"/>
+      <circle class="fx" pathLength="1" data-a=".35" data-d=".5" cx="300" cy="440" r="30"/>
+      <circle class="fx" pathLength="1" data-a=".4" data-d=".5" cx="540" cy="440" r="30"/>
+      <circle class="fx" pathLength="1" data-a=".45" data-d=".5" cx="780" cy="440" r="30"/>
+      <path class="fx" pathLength="1" data-a=".5" data-d=".5" d="M925 560 A34 34 0 0 0 925 628 M925 660 A34 34 0 0 0 925 728"/>
+      <rect class="fx" pathLength="1" data-a=".55" data-d=".5" x="834" y="571" width="46" height="46" rx="10"/>
+      <rect class="fx" pathLength="1" data-a=".6" data-d=".5" x="834" y="671" width="46" height="46" rx="10"/>
+      <rect class="fx" pathLength="1" data-a=".5" data-d=".5" x="190" y="690" width="170" height="44" rx="8"/>
+      <rect class="fx" pathLength="1" data-a=".55" data-d=".5" x="160" y="520" width="44" height="130" rx="10"/>
+      <text class="sign" x="182" y="832" data-a=".6" data-d=".4" data-f>HAIR</text>
+      <path class="rd" pathLength="1" data-a=".2" data-d=".8" d="M-20 900 H1100"/>
+      <path class="rd" pathLength="1" data-a=".3" data-d=".8" d="M-20 1060 H1100"/>
+      <path data-a=".5" data-d=".5" data-f d="M0 980 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30"/>
+      <!-- Her place across the road -->
+      <path class="wl" pathLength="1" data-a=".45" data-d=".9" d="M780 1120 H700 V1340 H940 V1120 H880" style="stroke-opacity:.6"/>
+      <rect class="fx" pathLength="1" data-a=".7" data-d=".5" x="740" y="1262" width="170" height="44" rx="12"/>
+      <circle class="fx" pathLength="1" data-a=".75" data-d=".4" cx="900" cy="1180" r="16"/>
+      <!-- The card in the mirror -->
+      <g id="card" data-a=".7" data-d=".4" data-f>
+        <rect x="612" y="333" width="26" height="26" rx="3" fill="#F1EEE7"/>
+        <rect x="615" y="336" width="7" height="7" fill="#121210"/><rect x="628" y="336" width="7" height="7" fill="#121210"/><rect x="615" y="349" width="7" height="7" fill="#121210"/>
+      </g>
+    </g>
+    <path id="trail" class="trail"/>
+    <g id="dots"></g>
+    <g id="meG"><circle id="meGlow" r="44" fill="url(#glow)"/><circle id="me" class="me" r="15"/></g>
+    <circle id="scan" class="ring" cx="625" cy="346" r="0"/>
+    <circle id="greet" class="ring" cx="540" cy="505" r="0"/><circle id="buzz1" class="ring" r="0"/><circle id="buzz2" class="ring" r="0"/>
+    <line id="lead" stroke="#A9B89A" stroke-width="2" stroke-opacity=".55"/>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+  <div class="clock" id="clock"><span id="clk">THU 2:40</span><span class="ff" id="ff">▶▶</span></div>
+
+  <div class="inset" id="inset"><div class="ph"><div class="isl"></div>
+    <div class="bk" id="bk">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>OPEN</span></div>
+      <div class="ttl">Book a time.</div>
+      <div class="who2">Ella<i>·</i>Cut &amp; finish</div>
+      <div class="chips days" style="grid-template-columns:repeat(4,1fr)"><span>TUE<b>13</b></span><span>WED<b>14</b></span><span id="thu">THU<b>15</b></span><span>FRI<b>16</b></span></div>
+      <div class="chips"><span>1:00</span><span id="two">2:00</span><span>3:00</span></div>
+    </div>
+    <div class="bkd" id="bkd">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>BOOKED</span></div>
+      <div class="tk" style="margin-top:22px">
+        <div class="r"><span class="s">Your Salon</span><span class="m">BOOKING</span></div>
+        <div class="big">2:00 PM</div>
+        <div class="il" style="margin:6px 0 0;display:block;font-size:27px">Thursday the 15th</div>
+        <div class="r" style="margin-top:16px"><span class="m">ELLA · CUT &amp; FINISH</span><span class="m">HANNAH</span></div>
+      </div>
+    </div>
+  </div></div>
+  <div id="smsWrap"></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  // Hannah: out of the chair, home, and back to the same chair a month later
+  const me = S.walk([
+    { t0: 4.3, t1: 5.5, pts: [[540, 440], [540, 560], [515, 795], [515, 835], [800, 835], [800, 1125], [818, 1232]] },
+    { t0: 8.6, t1: 10.2, pts: [[818, 1232], [860, 1222], [860, 870], [565, 870], [565, 800], [545, 560], [540, 440]] },
+  ], { r: 30 });
+  // A month of other clients, quickly, in the three chairs and at the basins
+  const seats = [[300, 440], [540, 440], [780, 440], [855, 594], [855, 694]];
+  const visits = [];
+  for (let j = 0; j < 7; j++) seats.forEach((p, s) => { const a = 5.5 + j * 0.36 + s * 0.09; if (!(s === 1 && a + 0.3 > 7.95)) visits.push({ p, a, d: 0.26 }); });
+  visits.push({ p: [300, 440], a: 0.4, d: 99 }, { p: [780, 440], a: 0.55, d: 3.9 });
+  K.$('#dots').innerHTML = '<circle id="ella" class="staff" r="0"/><circle id="st0" class="staff" r="0"/><circle id="st2" class="staff" r="0"/>'
+    + visits.map((_, i) => `<circle id="v${i}" class="guest" r="0"/>`).join('');
+  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Hannah, see you at Your Salon at 2:00pm with Ella. Running late or can't make it? <u>chairline.tcfcore.com/b/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
+  K.$('#finWrap').innerHTML = S.fin() + S.cover('04', 'Same time<br>next month.');
+  const full = me.all();
+  const DAYS = ['THU', 'FRI', 'SAT', 'SUN', 'MON', 'TUE', 'WED'];
+  // Minutes since Thursday 00:00 (first visit), then four weeks on to Thursday 2pm
+  const clockKeys = [[0, 880], [2.6, 898], [5.4, 910], [8.0, 28 * 1440 + 780], [8.6, 28 * 1440 + 780], [10.2, 28 * 1440 + 840]];
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+
+    // Ella at work behind the chair, then stepping aside
+    const th = Math.PI / 2 + 0.95 * Math.sin(t * 2.6);
+    let ella = [540 + 64 * Math.cos(th), 440 + 64 * Math.sin(th)];
+    const aside = K.p(t, 3.9, 0.5, 'io3'), back = K.p(t, 9.6, 0.5, 'io3');
+    const rest = [628, 486];
+    if (t > 3.9) ella = [K.lerp(ella[0], rest[0], aside), K.lerp(ella[1], rest[1], aside)];
+    if (t > 9.6) ella = [K.lerp(rest[0], 540, back), K.lerp(rest[1], 505, back)];
+    if (t > 4.4 && t < 9.6) ella = [rest[0] + 8 * Math.sin(t * 3), rest[1] + 30 * Math.sin(t * 2)];
+    S.dot(K.$('#ella'), ella, 13 * S.pop(t, 0.3));
+    S.dot(K.$('#st0'), [300 + 50 * Math.sin(t * 2.1), 505], 13 * S.pop(t, 0.35));
+    S.dot(K.$('#st2'), [780 + 50 * Math.sin(t * 1.8 + 1), 505], 13 * S.pop(t, 0.4));
+    visits.forEach((v, i) => {
+      const s = S.pop(t, v.a, 0.2) * (1 - K.p(t, v.a + v.d, 0.12));
+      S.dot(K.$('#v' + i), v.p, 13 * s);
+    });
+
+    // Hannah
+    const p = me.pos(t).slice();
+    if (t > 8.0 && t < 8.5) p[0] += Math.sin((t - 8.0) * 70) * 6 * (1 - (t - 8.0) / 0.5);
+    S.dot(K.$('#me'), p, 15 * S.pop(t, 0.2)); S.dot(K.$('#meGlow'), p, 44);
+    K.$('#trail').setAttribute('d', S.d(me.trail(t)));
+    const [sr, so] = S.ring(t, 2.75, 0.55, 14, 70);
+    K.$('#scan').setAttribute('r', sr); K.$('#scan').style.opacity = so;
+    const [b1, bo1] = S.ring(t, 8.0, 0.6, 14, 66), [b2, bo2] = S.ring(t, 8.25, 0.6, 14, 66);
+    S.dot(K.$('#buzz1'), p, b1); K.$('#buzz1').style.opacity = bo1; S.dot(K.$('#buzz2'), p, b2); K.$('#buzz2').style.opacity = bo2;
+    const [gr, go] = S.ring(t, 10.2, 0.6, 14, 70);
+    S.dot(K.$('#greet'), [540, 440], gr); K.$('#greet').style.opacity = go;
+
+    // Clock: a month goes by in three seconds
+    const mins = S.num(clockKeys, t, t > 5.4 && t < 8.0 ? 'io3' : 'lin');
+    const day = DAYS[Math.floor(mins / 1440) % 7], hm = Math.floor(mins % 1440), h = Math.floor(hm / 60), mm = hm % 60;
+    K.$('#clk').textContent = `${day} ${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')}`;
+    K.$('#ff').style.opacity = t > 5.4 && t < 8.0 ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+
+    // Her phone: pick a time, booked
+    const inset = K.$('#inset');
+    inset.style.opacity = K.p(t, 2.9, 0.22) * (1 - K.p(t, 4.9, 0.4, 'io3'));
+    inset.style.transform = `translateY(${((1 - K.p(t, 2.9, 0.55)) * 80 + K.p(t, 4.9, 0.4, 'io3') * 60).toFixed(1)}px)`;
+    const pickD = t > 3.25, pickT = t > 3.5;
+    const sel = (el, on) => { el.style.background = on ? 'var(--accent)' : ''; el.style.color = on ? 'var(--ink)' : ''; el.style.borderColor = on ? 'var(--accent)' : ''; el.querySelectorAll('b').forEach((b) => (b.style.color = on ? 'var(--ink)' : '')); };
+    sel(K.$('#thu'), pickD); sel(K.$('#two'), pickT);
+    const bkd = K.p(t, 3.85, 0.3);
+    K.$('#bk').style.opacity = 1 - bkd; K.$('#bkd').style.opacity = bkd;
+    const lead = K.$('#lead'), lo = +inset.style.opacity * 0.9;
+    lead.setAttribute('x1', p[0]); lead.setAttribute('y1', p[1]); lead.setAttribute('x2', 440); lead.setAttribute('y2', 992);
+    lead.style.opacity = lo;
+
+    // The reminder, an hour before
+    K.show(K.$('#sms'), t, 8.0, 0.45, { y: -60, out: 9.5, outY: -60 });
+
+    // The end: one closed loop, then the underline
+    const fade = 1 - K.p(t, 10.7, 0.7, 'io3');
+    world.style.opacity = fade; K.$('#dots').style.opacity = fade;
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * fade;
+    const ms = K.p(t, 11.9, 1.1, 'io3');
+    if (t < 11.9) { K.$('#trail').style.opacity = 1; K.$('#line').style.opacity = 0; }
+    else {
+      K.$('#trail').style.opacity = 0; K.$('#line').style.opacity = 1;
+      K.$('#line').setAttribute('d', S.d(S.straighten(S.thin(full, 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
+    }
+    K.$('#meG').style.opacity = t < 11.9 ? 1 : 1 - K.p(t, 11.9, 0.4);
+    if (document.body.classList.contains('isCover')) ['#trail', '#meG'].forEach((q) => K.$(q).setAttribute('transform', 'translate(0 230)'));
+    S.finAnim(t, 12.85);
+  }
+  S.mount(16, render, 11.5);
+</script>
+</body>
+</html>
