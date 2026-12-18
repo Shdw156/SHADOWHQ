@@ -57,3 +57,13 @@ One line (or so) per phase: what you can try, and anything not done.
 
 ## Marketing — "The line", wordless story films
 - `marketing/social/`: the main ads are now a wordless series. Five films (15–18 s, 1080×1920 MP4 with covers): Nº 01 Saturday, Nº 02 The U-turn, Nº 03 The gap, Nº 04 Same time next month (hair), Nº 05 Founding. No voice and no on-screen sentences: the world is drawn like a floor plan, people are dots, one client is a rose dot whose path is drawn as one line, and the only words are in the scene (clock, signs, phone screens, the real text messages). At the end the line straightens into the underline of the Chairline wordmark. Also an 8-panel comic carousel of Nº 01 and five wordless feed posts. The first, text-led set moved to `export/extras-text-led/`. `POSTING_GUIDE.md` now starts with the series rules, then captions, covers and a new two-week plan. New code: `src/story.js` and `src/story.css` (line drawing, walking paths, camera, end card); films are `src/e1-…e5-*.html`. **Try:** open `marketing/social/src/e1-saturday.html` in a browser. No app code changed.
+
+## Selling to nail salons
+- **Each salon's own words.** A nail bar's clients now see "Choose your nail tech", "Desk 1 with Mia", "At the desk" and "Sit back and relax.", and so do the board and the TV. Owners pick the words in Settings › Identity: nail techs, stylists, barbers, lash techs or therapists; desks, chairs, stations, rooms or beds.
+- **Type of business** when TCF creates a shop: nail, hair, lash/brow/beauty or barbershop. It sets the words and starter services. Existing shops keep barber and chair.
+- **Delete a salon** in TCF admin, for when an agreement ends. You type the link name to confirm, and every row of that salon goes; nothing of any other.
+- **Privacy notice** rewritten: what, why, how long, who else, your rights.
+- **The database is created in the EU** at go-live.
+- **Tests:** 9 new tests (224 in total), plus a browser walk-through of a nail salon's join, ticket, called, seated, book, board, TV and settings pages. No "barber" or "chair" appears anywhere except the settings dropdown that offers them.
+- **Try:** `/tcf` › New shop › Nail salon, then open its guest link and its board.
+- **Not done:** real phones and the live deploy, as before. The privacy notice and the salon agreement still need a professional's check.

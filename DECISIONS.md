@@ -159,3 +159,36 @@ Shadow isn't a developer. Going live used to need a terminal on Shadow's side (N
 - **What counts as "to do":** the web address, both Twilio secrets, real texts on, and test phones if any concept shop exists. The backup sender, contact link and request counts are optional.
 - **Real texts stay a deliberate switch.** `SMS_PROVIDER` stays `"fake"` in `wrangler.jsonc` until Twilio is connected and Shadow asks; Claude then changes it and redeploys. Real texts never start just because Twilio keys appeared.
 - **Claude deploys from a "Chairline" environment.** The Cloudflare token goes in through the secure credential form, never chat, and only once the session is on a personal environment called Chairline (`START_HERE.md` §3). The Default environment is shared with SHDW's sessions, and a credential saved there would be sent from them too.
+
+## Salon wording, deleting a salon, and an EU database (selling to nail salons)
+Chairline now sells mainly to nail bars, with hair, lash, brow and beauty salons next. Shadow approved these changes (18 Dec 2026). No change to the engine.
+- **Each salon has its own two words**: what its team are called (`staff_word`: nail tech, stylist, barber, lash tech, therapist) and what their places are called (`seat_word`: desk, chair, station, room, bed). They're new columns on `shops` (`migrations/0006`), with defaults of barber and chair. So shops made before, Northgate included, see exactly what they saw. This is the data model change that was asked about.
+- **Fixed lists, not free text.** Every word has a plural with an s and starts with a consonant, and each place word has its preposition ("in the chair", "at the desk", "on the bed"), so no salon can end up with broken grammar or stray HTML. `src/lib/words.ts` holds the lists and helpers, and both the Worker and the page scripts use it. An unknown value in the database reads as barber and chair.
+- **Where the words show:**
+  - client pages: choose your nail tech, "Desk 1 with Mia", "At the desk";
+  - the board: DESK 1, AT DESK, the line's column;
+  - the TV: "At the desk";
+  - owner settings: the section title, Add a nail tech, Desk number;
+  - server messages: "Called Chloe to desk 1.", "Choose a nail tech.".
+
+  The seated screen says "Enjoy the cut." for barbers and "Sit back and relax." for everyone else. The texts never used these words, so they're unchanged. Static page descriptions are now neutral.
+- **The words match the approved salon designs**: nail tech and desk for nail bars ("At the desk"), stylist for hair.
+- **The owner can change both words** in Settings › Identity. **TCF admin sets them when creating a shop** from a "Type of business":
+  - Nail salon: nail tech and desk;
+  - Hair salon: stylist and chair;
+  - Lash, brow or beauty salon: therapist and room;
+  - Barbershop: barber and chair.
+
+  The type also sets the starter services (nails: gel manicure 45, BIAB infill 60, acrylic full set 75, gel pedicure 50) and the first team member ("Nail tech 1"). An API call without a type still makes a barbershop, as before.
+- **Deleting a salon** (TCF admin › Delete, `POST /api/tcf/shops/{id}/delete`) is how the agreement's promises are kept: switch everything off when the agreement ends (clause 8.4) and delete the clients' details within 30 days (clause 5.11).
+  - TCF types the salon's link name to confirm.
+  - It deletes, in one batch, every row in every shop table for that shop (`SHOP_TABLES`): its pairing codes; its rate-limit keys, which hold phone numbers and IPs with the shop id inside; and the shop.
+  - Its links, board, TV and owner login stop working at once. Other shops are untouched, and that's tested.
+  - There's no undo, by design. Only TCF can do it, never the owner.
+- **The database is created in the EU** (`wrangler d1 create chairline-db --jurisdiction eu`, REVIEW.md §5). Cloudflare then runs and stores it only in EU data centres. UK law treats the EU as adequate, so the agreement and the privacy notice can say "stored in the EU". A jurisdiction can only be set when a database is created, so this must be right the first time.
+- **The privacy notice is fuller.** It now covers:
+  - what's kept, why, and for how long;
+  - who else handles it: Cloudflare, Twilio, and Google Fonts, which sees the IP address only;
+  - the client's rights, and the ICO.
+
+  It's still a draft for a professional to check.

@@ -40,7 +40,7 @@ When you say "go live", Claude:
 1. **Asks to make a "Chairline" environment.** Click **Allow**. This keeps the Cloudflare key away from your other projects, SHDW included.
 2. **Shows a secure box for the Cloudflare key.** Paste the token from Step 1 there, not in the chat.
 3. Checks that nothing called `chairline` already exists in Cloudflare.
-4. Creates the database (`chairline-db`), sets it up, sets the web address and your contact link, and puts Chairline online.
+4. Creates the database (`chairline-db`) in the EU, sets it up, sets the web address and your contact link, and puts Chairline online.
 5. Adds the **sign-in key** (`SESSION_SECRET`) straight into Cloudflare. Nobody sees it, Claude included.
 6. Sends you your link: `https://<your address>/tcf`.
 
@@ -80,9 +80,10 @@ All of these go in the same place as Step 3: chairline › Settings › Variable
 ## Step 5: test with a demo shop (you, about 20 minutes)
 
 1. **Create the demo shop.**
-   - In TCF admin, click **New shop** and tick **Concept (demo) shop**.
+   - In TCF admin, click **New shop**. Choose **Nail salon** as the type of business, and tick **Concept (demo) shop**.
    - Write down the owner password and board PIN. They're shown once.
-2. **Set it up.** Sign in at `/admin` as that owner, then set the name, the name on texts, hours, barbers and services.
+2. **Set it up.** Sign in at `/admin` as that owner, then set the name, the name on texts, hours, nail techs and services.
+   - The words clients see ("nail tech", "desk") are under **Identity**. Change them there if a salon calls them something else.
 3. **Test the walk-in text.**
    - On your iPhone, open the shop's guest link (`/s/<link name>`) and join the line.
    - When you're 1st or 2nd, the **"nearly up"** text arrives.
@@ -103,6 +104,14 @@ All of these go in the same place as Step 3: chairline › Settings › Variable
 4. For the first days, keep an eye on **NOT DELIVERED** in TCF admin. Send Claude anything that looks wrong.
 
 ---
+
+## When a salon leaves
+
+1. Get any upcoming bookings they want off the board first.
+2. In TCF admin, click **Delete** next to the salon and type its link name to confirm.
+3. Everything of that salon goes at once: its page, board, TV, owner login, and its clients' details. Nothing of any other salon is touched, and it can't be undone.
+
+The salon agreement promises this within 30 days of the agreement ending.
 
 ## If something goes wrong
 

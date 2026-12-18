@@ -1,6 +1,6 @@
 # Chairline — review before going live
 
-Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). Two additions for the pilots since then: **pilot numbers** in TCF admin and **text delivery reports** from Twilio (DECISIONS.md, "Pilot numbers and text delivery"). Going live no longer needs a terminal on Shadow's side (GO_LIVE.md, and DECISIONS.md "Going live without a terminal"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
+Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). Two additions for the pilots since then: **pilot numbers** in TCF admin and **text delivery reports** from Twilio (DECISIONS.md, "Pilot numbers and text delivery"). Going live no longer needs a terminal on Shadow's side (GO_LIVE.md, and DECISIONS.md "Going live without a terminal"). For selling to nail salons: each salon's own words (nail tech, desk), a type of business when creating a shop, deleting a salon in TCF admin, a fuller privacy notice and an EU database (DECISIONS.md, "Salon wording…"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
 
 ---
 
@@ -29,7 +29,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 
 ## 2. How it was checked
 
-**215 automated tests**, all passing (`npm test`). They run on a real local D1 database (Miniflare), and the API tests use a fake clock.
+**224 automated tests**, all passing (`npm test`). They run on a real local D1 database (Miniflare), and the API tests use a fake clock.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -41,6 +41,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 | `test/owner.test.ts` | 20 | Owner settings, mark upload and SVG safety, QR downloads, TCF admin creating a second shop |
 | `test/texts.test.ts` | 23 | Exact text words; one text per ticket under a race; reminder timing across BST; allowance, top-ups, failed sends; concept shops; the Twilio request and fallback; end of day; 30-day deletion |
 | `test/golive.test.ts` | 11 | The `/tcf` setup kit: its browser-made sign-in key and password code are accepted by the server; weak or mismatched passwords refused; a replaced code ends old sessions. The Going live checklist: TCF sign-in only, no secret's value ever in the response, badly pasted Twilio values flagged |
+| `test/salons.test.ts` | 9 | Each salon's words (nail tech and desk) on its pages, board, TV, server messages and settings; Northgate unchanged; unknown words refused; the type of business at creation; deleting a salon removes every row of it and nothing of another shop |
 | `test/hardening.test.ts` | 17 | Two-shop isolation on every surface, "every query has a shop scope" scan, rate limits, API double-booking races, headers, fail-closed without a secret, cookie tampering, D1 read budget |
 
 **Phase 7 "Done when":**
@@ -150,8 +151,9 @@ Run them from a Claude Code session on the **Chairline** environment (or a compu
 
 **2. Database.**
 ```
-npx wrangler d1 create chairline-db
+npx wrangler d1 create chairline-db --jurisdiction eu
 ```
+- `--jurisdiction eu` keeps the database in EU data centres. The salon agreement and the privacy notice say so. It can only be set now, at creation.
 - Copy the printed `database_id` into `wrangler.jsonc` (replacing the zeros).
 - Then:
   ```
@@ -183,8 +185,8 @@ npx wrangler deploy
 - Check `https://<APP_DOMAIN>/api/health` says `{"ok":true,"configured":true}`.
 
 **6. First shop.** Sign in at `/tcf`.
-- Create the demo shop as **Concept**. Note the owner password and board PIN shown once.
-- Sign in at `/admin` as that owner and set it up: name, name on texts, colour, hours, barbers, services.
+- Create the demo shop as **Concept**, type **Nail salon**. Note the owner password and board PIN shown once.
+- Sign in at `/admin` as that owner and set it up: name, name on texts, colour, hours, team (nail techs, stylists or barbers), services.
 - Open `/s/<slug>` on an iPhone, the board on a tablet, and `/tv` on a TV, then pair it.
 
 **7. Texts.**
@@ -225,7 +227,7 @@ npx wrangler deploy
 - Error 1102: see §3, item 6.
 - TCF admin: **N NOT DELIVERED** next to a shop means the network didn't deliver some of its texts in the last 30 days. Twilio's message log shows each error (30041/30042: the shop's name was refused).
 
-**Undo a bad deploy:** `npx wrangler rollback`. Database changes are only ever new indexes (`migrations/0002`–`0005`); no migration drops data.
+**Undo a bad deploy:** `npx wrangler rollback`. Database changes after the first are new indexes (`migrations/0002`–`0005`) and two new columns with defaults (`0006`, the salon's words); no migration drops data. Only TCF admin's **Delete** removes a shop's data, and only for that shop.
 
 ---
 
@@ -235,7 +237,7 @@ npx wrangler deploy
 npm install
 npm run setup     # .dev.vars with random secrets, local database, Northgate demo shop
 npm run dev       # http://localhost:8787/s/northgate
-npm test          # 215 tests
+npm test          # 224 tests
 ```
 
 Local logins:
