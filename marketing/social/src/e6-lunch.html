@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 06 · Lunch hour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  /* Her place in the line while she's away: a dashed rose ring on the bench */
+  .place { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 7 6; }
+  .seat { fill: none; stroke: #6A6762; stroke-width: 2; }
+  .arc { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+  .glint { fill: #F1EEE7; }
+  /* The join page on her phone */
+  .inset .jh { font-family: var(--serif); font-size: 58px; line-height: 1; letter-spacing: -.01em; margin-top: 34px; }
+  .inset .jl { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--muted); margin-top: 26px; }
+  .inset .jf { margin-top: 8px; height: 56px; border-radius: 12px; border: 1px solid var(--line); background: var(--s1); padding: 0 16px; display: flex; align-items: center; font-size: 22px; }
+  .inset .jb { margin-top: 18px; height: 62px; border-radius: 14px; background: var(--text); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; }
+  .inset .jp { margin-top: 12px; font-size: 15px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".55"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="cam">
+      <g id="world">
+        <!-- The office across the road (drawn first: that's where she is). Door gap in the top wall, x 650–770. -->
+        <path class="wl" pathLength="1" data-a="0" data-d="1" d="M650 1120 H140 V1480 H940 V1120 H770"/>
+        <text class="sign" x="790" y="1102" data-a=".6" data-d=".5" data-f>OFFICES</text>
+        <rect class="fx" pathLength="1" data-a=".25" data-d=".6" x="760" y="1228" width="140" height="40" rx="6"/>
+        <path class="fx" pathLength="1" data-a=".45" data-d=".4" d="M800 1240 H860"/>
+        <rect class="fx" pathLength="1" data-a=".3" data-d=".6" x="560" y="1228" width="140" height="40" rx="6"/>
+        <path class="fx" pathLength="1" data-a=".5" data-d=".4" d="M600 1240 H660"/>
+        <rect class="fx" pathLength="1" data-a=".35" data-d=".6" x="560" y="1360" width="140" height="40" rx="6"/>
+        <rect class="fx" pathLength="1" data-a=".4" data-d=".6" x="760" y="1360" width="140" height="40" rx="6"/>
+        <g style="opacity:.45">
+          <rect class="fx" pathLength="1" data-a=".4" data-d=".6" x="200" y="1228" width="140" height="40" rx="6"/>
+          <rect class="fx" pathLength="1" data-a=".45" data-d=".6" x="380" y="1228" width="140" height="40" rx="6"/>
+          <rect class="fx" pathLength="1" data-a=".5" data-d=".6" x="200" y="1360" width="140" height="40" rx="6"/>
+          <rect class="fx" pathLength="1" data-a=".55" data-d=".6" x="380" y="1360" width="140" height="40" rx="6"/>
+        </g>
+        <!-- Street -->
+        <path class="rd" pathLength="1" data-a=".9" data-d=".9" d="M-20 900 H1100"/>
+        <path class="rd" pathLength="1" data-a=".7" data-d=".9" d="M-20 1060 H1100"/>
+        <g data-a="1.4" data-d=".6" data-f>
+          <path d="M0 980 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30"/>
+          <rect x="660" y="912" width="100" height="12" fill="#1C1C1F"/><rect x="660" y="936" width="100" height="12" fill="#1C1C1F"/>
+          <rect x="660" y="960" width="100" height="12" fill="#1C1C1F"/><rect x="660" y="984" width="100" height="12" fill="#1C1C1F"/>
+          <rect x="660" y="1008" width="100" height="12" fill="#1C1C1F"/><rect x="660" y="1032" width="100" height="12" fill="#1C1C1F"/>
+        </g>
+        <!-- The nail bar (drawn as the camera pulls back). Door gap in the front wall, x 495–610. -->
+        <path class="wl" pathLength="1" data-a="2.4" data-d="1.1" d="M495 790 H140 V330 H940 V790 H610"/>
+        <path class="fx" pathLength="1" data-a="2.7" data-d=".6" d="M250 778 H460 M645 778 H910"/>
+        <rect class="fx" pathLength="1" data-a="2.6" data-d=".7" x="220" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a="2.68" data-d=".7" x="460" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a="2.76" data-d=".7" x="700" y="425" width="160" height="60" rx="8"/>
+        <circle class="fx" pathLength="1" data-a="2.8" data-d=".5" cx="238" cy="443" r="7"/>
+        <circle class="fx" pathLength="1" data-a="2.85" data-d=".5" cx="478" cy="443" r="7"/>
+        <circle class="fx" pathLength="1" data-a="2.9" data-d=".5" cx="718" cy="443" r="7"/>
+        <circle class="fx" pathLength="1" data-a="2.85" data-d=".6" cx="300" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a="2.9" data-d=".6" cx="540" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a="2.95" data-d=".6" cx="780" cy="545" r="27"/>
+        <!-- The bench: four seats in a row, first in line at the top -->
+        <rect class="seat" pathLength="1" data-a="2.9" data-d=".5" x="176" y="556" width="48" height="48" rx="10"/>
+        <rect class="seat" pathLength="1" data-a="2.95" data-d=".5" x="176" y="611" width="48" height="48" rx="10"/>
+        <rect class="seat" pathLength="1" data-a="3.0" data-d=".5" x="176" y="666" width="48" height="48" rx="10"/>
+        <rect class="seat" pathLength="1" data-a="3.05" data-d=".5" x="176" y="721" width="48" height="48" rx="10"/>
+        <rect class="fx" pathLength="1" data-a="3.0" data-d=".6" x="820" y="610" width="90" height="130" rx="8"/>
+        <circle class="fx" pathLength="1" data-a="3.0" data-d=".6" cx="902" cy="372" r="22"/>
+        <path class="fx" pathLength="1" data-a="3.15" data-d=".5" d="M902 354 V390 M884 372 H920 M889 359 L915 385 M915 359 L889 385"/>
+        <text class="sign" x="182" y="822" data-a="3.1" data-d=".5" data-f>NAILS</text>
+      </g>
+      <line id="plead" stroke="#D9A3A0" stroke-width="2" stroke-opacity=".55" stroke-dasharray="6 8"/>
+      <circle id="place" class="place" r="0"/>
+      <circle id="pring" class="ring" r="0"/>
+      <path id="trail" class="trail"/>
+      <g id="people"></g>
+      <circle id="arc" class="arc" r="30" cx="300" cy="545" pathLength="1" transform="rotate(-90 300 545)" style="opacity:0"/>
+      <g id="meG">
+        <circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/>
+        <circle id="meGlow" r="46" fill="url(#glow)"/>
+        <circle id="me" class="me" r="15"/>
+      </g>
+      <g id="glints"></g>
+    </g>
+    <line id="lead" stroke="#D9A3A0" stroke-width="2" stroke-opacity=".55"/>
+    <circle id="leadDot" r="5" fill="#D9A3A0" opacity="0"/>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+
+  <div class="clock" id="clock"><span id="clk">TUE 12:28</span><span class="ff" id="ff">▶▶</span></div>
+
+  <div class="inset" id="inset"><div class="ph" id="ph"><div class="isl"></div>
+    <div class="pg" id="pgJoin">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>LIVE</span></div>
+      <div class="jh">Take your place.</div>
+      <div class="jl">NAME</div>
+      <div class="jf" id="jname"></div>
+      <div class="jb" id="jb">Take my place</div>
+      <div class="jp">No app, no account.</div>
+    </div>
+    <div class="pg" id="pg" style="opacity:0">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>LIVE</span></div>
+      <div class="tk">
+        <div class="r"><span class="s">Your Salon</span><span class="m">NO. 0012</span></div>
+        <div class="st">
+          <div id="far" style="display:flex;align-items:baseline"><span class="ord" id="ord">4th</span><span class="il">in line</span></div>
+          <div id="near" style="opacity:0"><div class="nh">Head back now.</div><div class="ns" id="nsub">You're 2nd in line.</div></div>
+        </div>
+        <div class="r" style="margin-top:8px"><span class="m">AT THE DESK</span><span class="eta">≈ 1:00 PM</span></div>
+      </div>
+      <div class="segs"><i data-k="g0"></i><i data-k="g1"></i><i data-k="g2"></i><i data-k="g3"></i></div>
+      <div class="ah" id="ahead">3 PEOPLE AHEAD</div>
+    </div>
+    <div class="turn" id="turn">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv" style="color:var(--bmuted)"><i></i>LIVE</span></div>
+      <div class="who">NO. 0012 · AMIRA</div>
+      <h1>It's your<br><em>turn.</em></h1>
+      <div class="wh">Desk 1 with <b style="font-weight:600">Mia</b></div>
+      <div class="hl"><span>PLACE HELD FOR</span><b id="held">10:00</b></div>
+    </div>
+  </div></div>
+
+  <div id="smsWrap"></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  // ── Where things are ──
+  const SEAT = [[200, 580], [200, 635], [200, 690], [200, 745]];   // the bench, 1st in line at the top
+  const DESK = [[300, 545], [540, 545], [780, 545]];               // client chairs at desks 1–3
+  const HOME = [830, 1300];                                        // her chair at work
+
+  // Amira: joins from her desk, keeps working, one text, walks over, desk 1 with Mia, back before two
+  const me = S.walk([
+    { t0: 8.0, t1: 9.7, pts: [HOME, [830, 1210], [742, 1190], [742, 1120], [742, 880], [660, 852], [560, 852], [555, 795], [420, 680], SEAT[0]] },
+    { t0: 10.35, t1: 10.8, pts: [SEAT[0], [262, 575], DESK[0]] },
+    { t0: 12.45, t1: 13.75, pts: [DESK[0], [420, 690], [530, 795], [530, 848], [672, 872], [672, 1180], [780, 1205], HOME] },
+  ]);
+  // Her place, held on the bench while she's away
+  const place = S.walk([
+    { t0: 5.45, t1: 5.75, pts: [SEAT[3], SEAT[2]] },
+    { t0: 7.0, t1: 7.3, pts: [SEAT[2], SEAT[1]] },
+    { t0: 9.0, t1: 9.3, pts: [SEAT[1], SEAT[0]] },
+  ], { r: 10 });
+
+  const out = (from, side = -1) => [from, [(from[0] + 552) / 2, 690], [552, 795], [552, 848], [side < 0 ? -60 : 1160, 848]];
+  const P = (id, cls, at, legs = [], show = 2.8) => ({ id, cls, show, at, w: legs.length ? S.walk(legs, { r: 22 }) : null });
+  const people = [
+    // Nail techs
+    P('t0', 'staff', [300, 378], [], 2.8), P('t1', 'staff', [540, 378], [], 2.85), P('t2', 'staff', [780, 378], [], 2.9),
+    // At the desks
+    P('d0', 'guest', DESK[0], [{ t0: 9.95, t1: 10.6, pts: out(DESK[0]) }], 2.95),
+    P('d1', 'guest', DESK[1], [{ t0: 4.6, t1: 5.4, pts: out(DESK[1]) }], 3.0),
+    P('d2', 'guest', DESK[2], [{ t0: 6.2, t1: 7.0, pts: out(DESK[2], 1) }], 3.05),
+    // On the bench, ahead of her
+    P('w0', 'guest', SEAT[0], [{ t0: 4.9, t1: 5.35, pts: [SEAT[0], [330, 565], DESK[1]] }, { t0: 8.4, t1: 9.1, pts: out(DESK[1]) }], 3.0),
+    P('w1', 'guest', SEAT[1], [{ t0: 5.35, t1: 5.6, pts: [SEAT[1], SEAT[0]] }, { t0: 6.45, t1: 6.95, pts: [SEAT[0], [420, 600], DESK[2]] }, { t0: 11.0, t1: 11.7, pts: out(DESK[2], 1) }], 3.05),
+    P('w2', 'guest', SEAT[2], [{ t0: 5.4, t1: 5.65, pts: [SEAT[2], SEAT[1]] }, { t0: 6.95, t1: 7.2, pts: [SEAT[1], SEAT[0]] }, { t0: 8.6, t1: 9.0, pts: [SEAT[0], [330, 565], DESK[1]] }], 3.1),
+    // Walk-ins who join behind her
+    P('n0', 'guest', [1160, 848], [{ t0: 5.2, t1: 6.0, pts: [[1160, 848], [585, 848], [580, 795], [420, 745], SEAT[3]] }, { t0: 7.05, t1: 7.3, pts: [SEAT[3], SEAT[2]] }, { t0: 9.05, t1: 9.3, pts: [SEAT[2], SEAT[1]] }, { t0: 11.3, t1: 11.75, pts: [SEAT[1], [420, 600], DESK[2]] }], 3.0),
+    P('n1', 'guest', [-60, 848], [{ t0: 11.5, t1: 12.2, pts: [[-60, 848], [525, 848], [530, 795], [420, 690], SEAT[0]] }], 3.0),
+    // Her colleagues at work (two of them go for lunch at one)
+    P('c0', 'guest', [630, 1300], [{ t0: 8.15, t1: 9.0, pts: [[630, 1300], [630, 1200], [700, 1180], [700, 1080], [600, 1080], [-60, 1080]] }, { t0: 12.7, t1: 13.6, pts: [[-60, 1080], [690, 1080], [690, 1180], [630, 1210], [630, 1300]] }], 0.5),
+    P('c1', 'guest', [630, 1430], [], 0.55),
+    P('c2', 'guest', [830, 1430], [{ t0: 8.3, t1: 9.15, pts: [[830, 1430], [730, 1330], [725, 1180], [725, 1080], [600, 1080], [-60, 1080]] }, { t0: 12.8, t1: 13.7, pts: [[-60, 1080], [720, 1080], [725, 1330], [830, 1430]] }], 0.6),
+  ];
+  const pg = K.$('#people');
+  pg.innerHTML = people.map((p) => `<circle id="${p.id}" class="${p.cls}" r="13"/>`).join('');
+  const star = 'M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z';
+  const GL = [[-36, -30, 12.25], [34, -34, 12.33], [40, 20, 12.41], [-30, 30, 12.49]];
+  K.$('#glints').innerHTML = GL.map((_, i) => `<path id="gl${i}" class="glint" d="${star}"/>`).join('') + `<path id="glm" class="glint" d="${star}"/>`;
+  K.$('#finWrap').innerHTML = S.fin({ tag1: 'Take your place', tag2: 'from anywhere.' }) + S.cover('06', 'Lunch hour.');
+  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Amira, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.tcfcore.com/t/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
+
+  const camKeys = [[0, 760, 1300, 1.5], [2.5, 760, 1300, 1.5], [3.7, 540, 960, 1], [7.25, 540, 960, 1], [7.85, 760, 1260, 1.3], [8.25, 760, 1260, 1.3], [9.5, 420, 720, 1.25], [12.15, 420, 720, 1.25], [13.0, 540, 960, 1]];
+  const clockKeys = [[0, 28], [3.7, 28.6], [3.8, 29], [7.6, 55], [9.7, 59], [10.1, 60], [10.8, 61], [12.4, 106], [13.75, 110]];
+  const full = me.all();
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    const cam = S.cam(camKeys, t);
+    K.$('#cam').setAttribute('transform', cam.tf);
+
+    for (const p of people) {
+      const el = K.$('#' + p.id);
+      const [x, y] = p.w ? p.w.pos(t) : p.at;
+      S.dot(el, [x, y], 13 * S.pop(t, p.show));
+      el.style.opacity = (x < -20 || x > 1100) ? 0 : 1;
+    }
+
+    // Amira, and the line she leaves
+    let [x, y] = me.pos(t);
+    if (t > 7.6 && t < 8.0) x += Math.sin((t - 7.6) * 70) * 6 * (1 - (t - 7.6) / 0.4);   // the phone buzzes
+    S.dot(K.$('#me'), [x, y], 15 * S.pop(t, 0.35));
+    S.dot(K.$('#meGlow'), [x, y]);
+    const [r1, o1] = t < 5 ? S.ring(t, 2.25, 0.6, 16, 52) : S.ring(t, 7.6, 0.7, 16, 70);
+    const [r2, o2] = S.ring(t, 7.85, 0.7, 16, 70);
+    S.dot(K.$('#ring1'), [x, y], r1); K.$('#ring1').style.opacity = t < 5 ? o1 * 0.7 : o1;
+    S.dot(K.$('#ring2'), [x, y], r2); K.$('#ring2').style.opacity = o2;
+
+    // Her place on the bench: appears when she joins, moves up, and is hers again when she walks in
+    const pp = place.pos(t), arrive = K.p(t, 9.45, 0.3, 'io3');
+    S.dot(K.$('#place'), pp, 17 * S.pop(t, 2.3) * (1 - arrive));
+    K.$('#place').style.strokeDashoffset = (-t * 18).toFixed(1);
+    const [pr, po] = t < 3 ? S.ring(t, 2.3, 0.7, 17, 60) : S.ring(t, 3.55, 0.8, 17, 64);
+    S.dot(K.$('#pring'), pp, pr); K.$('#pring').style.opacity = po;
+    const pl = K.$('#plead');
+    pl.setAttribute('x1', x); pl.setAttribute('y1', y); pl.setAttribute('x2', pp[0]); pl.setAttribute('y2', pp[1]);
+    pl.style.opacity = K.p(t, 2.35, 0.4) * (1 - K.p(t, 9.2, 0.35));
+
+    // At the desk: the work goes round, then the shine
+    const work = K.p(t, 10.9, 1.45, 'lin');
+    K.$('#arc').style.opacity = (t > 10.85 && t < 12.5) ? 1 - K.p(t, 12.3, 0.2) : 0;
+    K.$('#arc').style.strokeDasharray = `${work.toFixed(4)} 1`;
+    GL.forEach(([dx, dy, a], i) => {
+      const s = S.pop(t, a, 0.35) * (1 - K.p(t, a + 0.45, 0.35));
+      const g = K.$('#gl' + i);
+      g.setAttribute('transform', `translate(${300 + dx} ${545 + dy}) scale(${(s * 1.6).toFixed(3)}) rotate(${(t * 90).toFixed(0)})`);
+      g.style.opacity = s > 0 ? 1 : 0;
+    });
+    // …and a little glint that walks back with her
+    const gm = K.$('#glm'), gp = ((t - 12.45) % 0.42) / 0.42, on = t > 12.45 && t < 13.9;
+    gm.setAttribute('transform', `translate(${(x + 20).toFixed(1)} ${(y - 20).toFixed(1)}) scale(${(on ? Math.sin(gp * Math.PI) * 1.1 : 0).toFixed(3)})`);
+
+    // The end: the world fades, her line is left, then it straightens into the underline
+    const fade = 1 - K.p(t, 13.9, 0.8, 'io3');
+    world.style.opacity = fade; pg.style.opacity = fade;
+    K.$('#glints').style.opacity = fade;
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * fade;
+    const tr = K.$('#trail'), line = K.$('#line');
+    const ms = K.p(t, 14.85, 1.1, 'io3');
+    if (t < 14.85) {
+      tr.style.opacity = 1; line.style.opacity = 0;
+      tr.setAttribute('d', S.d(me.trail(t)));
+    } else {
+      tr.style.opacity = 0; line.style.opacity = 1;
+      line.setAttribute('d', S.d(S.straighten(S.thin(full.map(cam.map), 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
+    }
+    K.$('#meG').style.opacity = t < 14.85 ? 1 : 1 - K.p(t, 14.85, 0.4);
+
+    // Clock
+    K.$('#clk').textContent = S.clock(S.num(clockKeys, t, 'lin'), 'TUE', 12);
+    const ff = (t > 3.8 && t < 7.55) || (t > 10.85 && t < 12.4);
+    K.$('#ff').style.opacity = ff ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+
+    // Her phone
+    const inset = K.$('#inset');
+    const ii = K.p(t, 1.15, 0.55), io = K.p(t, 10.95, 0.45, 'io3');
+    inset.style.opacity = K.p(t, 1.15, 0.22) * (1 - io);
+    inset.style.transform = `translateY(${((1 - ii) * 80 + io * 60).toFixed(1)}px)`;
+    K.type(K.$('#jname'), 'Amira', t, 1.45, 14);
+    const press = K.p(t, 2.0, 0.12) * (1 - K.p(t, 2.14, 0.15));
+    K.$('#jb').style.transform = `scale(${(1 - press * 0.05).toFixed(3)})`;
+    K.$('#jb').style.opacity = 1 - press * 0.25;
+    const tk = K.p(t, 2.25, 0.3);
+    K.$('#pgJoin').style.opacity = t < 10.1 ? 1 - tk : 0;
+    const pos = t < 5.45 ? 4 : t < 7.0 ? 3 : t < 9.0 ? 2 : 1;
+    K.$('#ord').textContent = K.ordinal(pos);
+    K.$('#nsub').textContent = `You're ${K.ordinal(pos)} in line.`;
+    K.$('#ahead').textContent = pos === 1 ? "YOU'RE NEXT" : `${pos - 1} ${pos === 2 ? 'PERSON' : 'PEOPLE'} AHEAD`;
+    for (let i = 0; i < 4; i++) K.k('g' + i).style.background = i < 4 - pos ? 'var(--accent)' : 'var(--line)';
+    const nr = K.p(t, 7.65, 0.35);
+    K.$('#far').style.opacity = 1 - nr; K.$('#near').style.opacity = nr;
+    K.$('#ph').classList.toggle('bone', t >= 10.1);
+    K.$('#pg').style.opacity = t < 10.1 ? tk : 0;
+    K.$('#turn').style.opacity = K.p(t, 10.1, 0.35);
+    const held = Math.max(0, 600 - Math.max(0, t - 10.1) / 1.3 * 180);
+    K.$('#held').textContent = `${Math.floor(held / 60)}:${String(Math.floor(held % 60)).padStart(2, '0')}`;
+
+    // A thin line from her dot to her phone
+    const [sx, sy] = cam.map([x, y]);
+    const lead = K.$('#lead'), lo = inset.style.opacity * (t < 10.9 ? 1 : 0) * 0.9;
+    lead.setAttribute('x1', sx); lead.setAttribute('y1', sy); lead.setAttribute('x2', 440); lead.setAttribute('y2', 992);
+    lead.style.opacity = lo; S.dot(K.$('#leadDot'), [440, 992]); K.$('#leadDot').style.opacity = lo;
+
+    // The one text she gets
+    K.show(K.$('#sms'), t, 7.6, 0.45, { y: -60, out: 9.35, outY: -60 });
+    K.$('#clock').style.opacity *= 1 - +K.$('#sms').style.opacity;
+
+    S.finAnim(t, 15.7);
+  }
+  S.mount(19, render, 14.7);
+</script>
+</body>
+</html>

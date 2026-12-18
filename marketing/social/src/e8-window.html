@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 08 · The window</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .booked { fill: var(--bone); }
+  .gring { fill: none; stroke: var(--t2); stroke-width: 2.5; }
+  /* The shop TV, as Chairline draws it (1600×900, scaled into a line-drawn frame) */
+  .tvw { position: absolute; left: 89px; top: 944px; width: 896px; height: 504px; border: 3px solid rgba(237,235,230,.85); border-radius: 14px; overflow: hidden; background: var(--ink); opacity: 0; }
+  .tvs { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; padding: 52px 64px; transform: scale(.56); transform-origin: 0 0; display: flex; gap: 64px; font-family: var(--sans); color: var(--text); }
+  .tvs .lb { font-size: 14px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+  .tvs .tl { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .tvs .th { display: flex; align-items: center; gap: 20px; padding-bottom: 26px; border-bottom: 1px solid var(--text); }
+  .tvs .mk { width: 66px; height: 66px; border-radius: 50%; border: 1px solid var(--text); display: flex; align-items: center; justify-content: center; }
+  .tvs .mk > div { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--text); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 20px; }
+  .tvs .nm { flex: 1; font-family: var(--serif); font-size: 44px; line-height: 1.1; }
+  .tvs .wt { display: flex; flex-direction: column; align-items: flex-end; }
+  .tvs .big { font-family: var(--serif); font-size: 56px; line-height: 1.05; }
+  .tvs .big i { font-size: 28px; color: var(--accent); }
+  .tvs .chs { margin-top: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .tvs .ch { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #2B2A27; padding-top: 14px; }
+  .tvs .ch .who { font-size: 16px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .tvs .ch .g { font-family: var(--serif); font-size: 44px; line-height: 1.15; }
+  .tvs .nx { margin-top: 40px; display: flex; justify-content: space-between; }
+  .tvs .rows { margin-top: 10px; display: flex; flex-direction: column; }
+  .tvs .row { display: flex; align-items: baseline; gap: 28px; height: 74px; border-top: 1px solid #2B2A27; overflow: hidden; }
+  .tvs .row .t { width: 140px; flex-shrink: 0; padding-top: 14px; padding-left: 14px; white-space: nowrap; color: var(--accent); font-family: var(--serif); font-style: italic; font-size: 32px; }
+  .tvs .row .n { flex: 1; padding-top: 12px; font-family: var(--serif); font-size: 40px; }
+  .tvs .row .s { font-size: 15px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .tvs .row.bk { box-shadow: inset 3px 0 0 var(--accent); }
+  .tvs .row.bk .t { font-family: var(--mono); font-style: normal; font-size: 26px; }
+  .tvs .row.bk .s { color: var(--accent); }
+  .tvs .pn { width: 420px; flex-shrink: 0; background: var(--bone); color: var(--bink); border-radius: 2px; padding: 48px 40px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+  .tvs .pn .k { font-size: 13px; letter-spacing: .26em; text-transform: uppercase; color: var(--bmuted); }
+  .tvs .pn .h { margin-top: 12px; font-family: var(--serif); font-size: 44px; line-height: 1.1; }
+  .tvs .pn .h i { color: var(--accent-b); }
+  .tvs .pn .qrb { position: relative; width: 250px; height: 250px; }
+  .tvs .pn .qrb img { width: 100%; height: 100%; display: block; }
+  .tvs .pn .scan { position: absolute; left: 14px; right: 14px; top: 0; height: 6px; border-radius: 3px; background: var(--accent-b); box-shadow: 0 0 24px var(--accent); opacity: 0; }
+  .tvs .pn .p { font-size: 19px; line-height: 1.5; color: var(--btext); }
+  .tvs .pn .f { margin-top: 14px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #8F897E; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".55"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient>
+      <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1EEE7" stop-opacity=".28"/><stop offset="1" stop-color="#F1EEE7" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g id="cam">
+      <g id="world">
+        <!-- The nail bar. Door gap in the front wall, x 495–610. The TV sits in the window, facing the street. -->
+        <path class="wl" pathLength="1" data-a="0" data-d="1.1" d="M495 790 H140 V330 H940 V790 H610"/>
+        <path class="fx" pathLength="1" data-a=".35" data-d=".6" d="M170 778 H230 M440 778 H460 M645 778 H910"/>
+        <rect class="fx" pathLength="1" data-a=".3" data-d=".7" x="220" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".38" data-d=".7" x="460" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".46" data-d=".7" x="700" y="425" width="160" height="60" rx="8"/>
+        <circle class="fx" pathLength="1" data-a=".5" data-d=".5" cx="238" cy="443" r="7"/>
+        <circle class="fx" pathLength="1" data-a=".55" data-d=".5" cx="478" cy="443" r="7"/>
+        <circle class="fx" pathLength="1" data-a=".6" data-d=".5" cx="718" cy="443" r="7"/>
+        <circle class="fx" pathLength="1" data-a=".55" data-d=".6" cx="300" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".6" data-d=".6" cx="540" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".65" data-d=".6" cx="780" cy="545" r="27"/>
+        <rect class="fx" pathLength="1" data-a=".6" data-d=".6" x="173" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".65" data-d=".6" x="173" y="693" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".7" data-d=".6" x="853" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".75" data-d=".6" x="853" y="693" width="54" height="54" rx="10"/>
+        <circle class="fx" pathLength="1" data-a=".7" data-d=".6" cx="902" cy="372" r="22"/>
+        <path class="fx" pathLength="1" data-a=".85" data-d=".5" d="M902 354 V390 M884 372 H920 M889 359 L915 385 M915 359 L889 385"/>
+        <text class="sign" x="182" y="822" data-a=".8" data-d=".5" data-f>NAILS</text>
+        <!-- The TV in the window, and its light on the pavement -->
+        <path id="beamP" d="M246 792 H424 L470 905 H200 Z" fill="url(#beam)" data-a="1.0" data-d=".6" data-f/>
+        <rect x="246" y="768" width="178" height="14" rx="3" fill="#F1EEE7" data-a=".9" data-d=".4" data-f/>
+        <!-- Street -->
+        <path class="rd" pathLength="1" data-a=".2" data-d=".9" d="M-20 905 H1100"/>
+        <path class="rd" pathLength="1" data-a=".3" data-d=".9" d="M-20 1060 H1100"/>
+        <g data-a=".6" data-d=".6" data-f>
+          <path d="M0 982 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30"/>
+          <rect x="660" y="914" width="100" height="12" fill="#1C1C1F"/><rect x="660" y="938" width="100" height="12" fill="#1C1C1F"/>
+          <rect x="660" y="962" width="100" height="12" fill="#1C1C1F"/><rect x="660" y="986" width="100" height="12" fill="#1C1C1F"/>
+          <rect x="660" y="1010" width="100" height="12" fill="#1C1C1F"/><rect x="660" y="1034" width="100" height="12" fill="#1C1C1F"/>
+        </g>
+        <!-- Shops across the road -->
+        <path class="wl" pathLength="1" data-a=".45" data-d="1" d="M650 1120 H560 V1360 H940 V1120 H770"/>
+        <text class="sign" x="808" y="1102" data-a="1" data-d=".5" data-f>BOOKS</text>
+        <rect class="fx" pathLength="1" data-a=".8" data-d=".6" x="600" y="1300" width="300" height="22" rx="4"/>
+        <rect class="fx" pathLength="1" data-a=".85" data-d=".6" x="860" y="1150" width="22" height="130" rx="4"/>
+        <rect class="fx" pathLength="1" data-a=".9" data-d=".6" x="610" y="1180" width="90" height="60" rx="6"/>
+        <path class="wl" pathLength="1" data-a=".5" data-d="1" d="M300 1120 H140 V1360 H520 V1120 H380" style="stroke-opacity:.6"/>
+        <text class="sign" x="182" y="1102" data-a="1" data-d=".5" data-f>BANK</text>
+      </g>
+      <path id="trail" class="trail"/>
+      <g id="people"></g>
+      <g id="meG">
+        <circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/>
+        <circle id="meGlow" r="46" fill="url(#glow)"/>
+        <circle id="me" class="me" r="15"/>
+      </g>
+      <circle id="scan" class="ring" r="0" cx="335" cy="790"/>
+    </g>
+    <line id="lead" stroke="#D9A3A0" stroke-width="2" stroke-opacity=".55"/>
+    <circle id="leadDot" r="5" fill="#D9A3A0" opacity="0"/>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+
+  <div class="clock" id="clock"><span id="clk">SAT 2:12</span><span class="ff" id="ff">▶▶</span></div>
+
+  <div class="tvw" id="tvw"><div class="tvs">
+    <div class="tl">
+      <div class="th"><div class="mk"><div>Y</div></div><div class="nm">Your Salon</div>
+        <div class="wt"><span class="lb">Wait if you join now</span><span class="big"><span id="wn">25</span> <i>minutes</i></span></div></div>
+      <div class="lb" style="margin-top:30px">At the desk</div>
+      <div class="chs">
+        <div class="ch"><span class="who">Mia</span><span class="g">Chloe</span></div>
+        <div class="ch"><span class="who">Jade</span><span class="g">Ruby</span></div>
+        <div class="ch"><span class="who">Leah</span><span class="g">Priya</span></div>
+      </div>
+      <div class="lb nx"><span>Up next</span><span>Walk-ins and bookings, one line</span></div>
+      <div class="rows">
+        <div class="row"><span class="t">≈ 5 min</span><span class="n">Ella</span><span class="s">In line · Mia</span></div>
+        <div class="row bk"><span class="t">2:30</span><span class="n">Hannah</span><span class="s">Booked · Jade</span></div>
+        <div class="row"><span class="t">≈ 15 min</span><span class="n">Sofia</span><span class="s">In line · First free</span></div>
+        <div class="row" id="zr" style="height:0"><span class="t">≈ 25 min</span><span class="n" id="zn">Zara</span><span class="s">In line · First free</span></div>
+      </div>
+    </div>
+    <div class="pn">
+      <div><div class="k">Don't wait here</div><div class="h">Take your place<br><i>from anywhere.</i></div></div>
+      <div class="qrb"><img src="qr.svg" alt=""><div class="scan" id="tvscan"></div></div>
+      <div><div class="p">Scan to join the line, or book a time.<br>We text you when you're nearly up.</div><div class="f">Chairline</div></div>
+    </div>
+  </div></div>
+
+  <div id="smsWrap"></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  const SPOT = [335, 852];   // in front of the window
+  // Zara: walking past on a Saturday. She stops at the window, scans, goes to the bookshop, one text, she's in.
+  const me = S.walk([
+    { t0: 0.5, t1: 2.6, pts: [[-40, 852], SPOT], e: 'out3' },
+    { t0: 5.9, t1: 7.4, pts: [SPOT, [640, 856], [705, 880], [705, 1120], [745, 1180], [800, 1240]] },
+    { t0: 9.0, t1: 10.45, pts: [[800, 1240], [740, 1180], [738, 1120], [738, 905], [700, 872], [565, 870], [560, 800]] },
+    { t0: 10.45, t1: 10.85, pts: [[560, 800], [430, 690], [300, 545]] },
+  ]);
+  const out = (from, side = -1) => [from, [(from[0] + 552) / 2, 690], [552, 795], [552, 848], [side < 0 ? -60 : 1160, 848]];
+  const P = (id, cls, at, legs = [], show = 0.55) => ({ id, cls, show, at, w: legs.length ? S.walk(legs, { r: 22 }) : null });
+  // People walking past, both ways, all day
+  const pass = (id, t0, dir, y, d) => P(id, 'guest', [dir > 0 ? -60 : 1140, y], [{ t0, t1: t0 + d, pts: [[dir > 0 ? -60 : 1140, y], [dir > 0 ? 1140 : -60, y]], e: 'lin' }], 0);
+  const people = [
+    P('t0', 'staff', [300, 378], [], 0.55), P('t1', 'staff', [540, 378], [], 0.6), P('t2', 'staff', [780, 378], [], 0.65),
+    P('d0', 'guest', [300, 545], [{ t0: 6.2, t1: 6.9, pts: out([300, 545]) }], 0.7),            // Chloe
+    P('d1', 'guest', [540, 545], [{ t0: 6.8, t1: 7.5, pts: out([540, 545], 1) }], 0.75),        // Ruby
+    P('d2', 'guest', [780, 545], [{ t0: 7.7, t1: 8.4, pts: out([780, 545], 1) }], 0.8),         // Priya
+    P('ella', 'guest', [200, 640], [{ t0: 6.5, t1: 6.95, pts: [[200, 640], [300, 545]] }, { t0: 9.85, t1: 10.5, pts: out([300, 545]) }], 0.8),
+    P('sofia', 'guest', [880, 640], [{ t0: 8.05, t1: 8.5, pts: [[880, 640], [780, 545]] }], 0.85),
+    P('hannah', 'booked', [-60, 822], [{ t0: 6.6, t1: 7.55, pts: [[-60, 822], [520, 822], [530, 790], [520, 650], [540, 545]] }], 0),
+    pass('p0', 0.1, 1, 822, 4.4), pass('p1', 0.8, -1, 880, 5.2), pass('p2', 1.9, -1, 822, 4.6), pass('p3', 3.1, 1, 880, 4.9),
+    pass('p4', 4.3, -1, 822, 4.5), pass('p5', 5.6, 1, 880, 4.1), pass('p6', 8.6, -1, 822, 4.4), pass('p7', 9.4, 1, 880, 4.8),
+    pass('p8', 10.6, -1, 822, 4.2), pass('p9', 11.2, 1, 880, 4.6),
+    // Two more people who stop at the window, scan, and carry on
+    P('g1', 'guest', [1140, 822], [{ t0: 6.05, t1: 6.75, pts: [[1140, 822], [360, 822]], e: 'out3' }, { t0: 7.05, t1: 7.6, pts: [[360, 822], [-60, 822]], e: 'in3' }], 0),
+    P('g2', 'guest', [-60, 880], [{ t0: 7.0, t1: 7.6, pts: [[-60, 880], [300, 880]], e: 'out3' }, { t0: 7.85, t1: 8.5, pts: [[300, 880], [1140, 880]], e: 'in3' }], 0),
+  ];
+  const pg = K.$('#people');
+  pg.innerHTML = people.map((p) => `<circle id="${p.id}" class="${p.cls}" r="13"/>`).join('') + '<circle id="gr1" class="gring" r="0"/><circle id="gr2" class="gring" r="0"/>';
+  K.$('#finWrap').innerHTML = S.fin({ tag1: 'Take your place', tag2: 'from anywhere.' }) + S.cover('08', 'The window.');
+  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Zara, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.tcfcore.com/t/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
+
+  const camKeys = [[0, 540, 920, 1], [2.55, 540, 920, 1], [3.05, 540, 990, 1], [5.55, 540, 990, 1], [6.1, 540, 920, 1], [8.0, 540, 920, 1], [8.45, 700, 1150, 1.25], [9.1, 700, 1150, 1.25], [10.2, 480, 690, 1.2], [11.5, 480, 690, 1.2], [12.3, 540, 920, 1]];
+  const clockKeys = [[0, 12], [3.9, 12.6], [4.0, 13], [5.95, 13.5], [6.0, 14], [8.4, 36], [10.85, 41]];
+  const full = me.all();
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    const cam = S.cam(camKeys, t);
+    K.$('#cam').setAttribute('transform', cam.tf);
+
+    for (const p of people) {
+      const el = K.$('#' + p.id);
+      const [x, y] = p.w ? p.w.pos(t) : p.at;
+      S.dot(el, [x, y], 13 * (p.show ? S.pop(t, p.show) : 1));
+      el.style.opacity = (x < -20 || x > 1100) ? 0 : 1;
+    }
+    // The other two who scan
+    const [g1r, g1o] = S.ring(t, 6.8, 0.5, 14, 52), [g2r, g2o] = S.ring(t, 7.62, 0.5, 14, 52);
+    S.dot(K.$('#gr1'), [360, 822], g1r); K.$('#gr1').style.opacity = g1o;
+    S.dot(K.$('#gr2'), [300, 880], g2r); K.$('#gr2').style.opacity = g2o;
+
+    // Zara
+    let [x, y] = me.pos(t);
+    if (t > 8.4 && t < 8.9) x += Math.sin((t - 8.4) * 70) * 6 * (1 - (t - 8.4) / 0.5);
+    S.dot(K.$('#me'), [x, y], 15 * K.clamp((t - 0.45) * 8)); S.dot(K.$('#meGlow'), [x, y]);
+    const [r0, o0] = S.ring(t, 2.6, 0.6, 16, 46);
+    const [r1, o1] = S.ring(t, 8.4, 0.7, 16, 70), [r2, o2] = t < 10 ? S.ring(t, 8.65, 0.7, 16, 70) : S.ring(t, 10.85, 0.8, 16, 80);
+    S.dot(K.$('#ring1'), [x, y], t < 5 ? r0 : r1); K.$('#ring1').style.opacity = t < 5 ? o0 * 0.7 : o1;
+    S.dot(K.$('#ring2'), [x, y], r2); K.$('#ring2').style.opacity = o2;
+    const [sr, so] = S.ring(t, 3.95, 0.55, 18, 80);
+    S.dot(K.$('#scan'), [335, 800], sr); K.$('#scan').style.opacity = so;
+
+    // The end: the world fades, her line is left, then it straightens into the underline
+    const fade = 1 - K.p(t, 11.8, 0.8, 'io3');
+    world.style.opacity = fade; pg.style.opacity = fade;
+    K.$('#clock').style.opacity = K.p(t, 0.5, 0.5) * fade;
+    const tr = K.$('#trail'), line = K.$('#line');
+    const ms = K.p(t, 12.9, 1.1, 'io3');
+    if (t < 12.9) { tr.style.opacity = 1; line.style.opacity = 0; tr.setAttribute('d', S.d(me.trail(t))); }
+    else {
+      tr.style.opacity = 0; line.style.opacity = 1;
+      line.setAttribute('d', S.d(S.straighten(S.thin(full.map(cam.map), 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
+    }
+    K.$('#meG').style.opacity = t < 12.9 ? 1 : 1 - K.p(t, 12.9, 0.4);
+
+    // Clock (minutes past 2)
+    K.$('#clk').textContent = S.clock(S.num(clockKeys, t, 'lin'), 'SAT', 14);
+    K.$('#ff').style.opacity = (t > 6.0 && t < 8.4) ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+
+    // What she reads in the window
+    const tvw = K.$('#tvw');
+    const ii = K.p(t, 2.75, 0.55), io = K.p(t, 5.45, 0.45, 'io3');
+    tvw.style.opacity = K.p(t, 2.75, 0.22) * (1 - io);
+    tvw.style.transform = `translateY(${((1 - ii) * 80 + io * 60).toFixed(1)}px)`;
+    const sc = K.clamp((t - 3.9) / 0.6);
+    K.$('#tvscan').style.opacity = sc > 0 && sc < 1 ? 1 : 0;
+    K.$('#tvscan').style.top = (sc * 240).toFixed(1) + 'px';
+    const zr = K.$('#zr'), zi = K.p(t, 4.55, 0.45);
+    zr.style.height = (74 * zi).toFixed(1) + 'px';
+    zr.style.background = zi > 0 ? `rgba(217,163,160,${(0.16 * (1 - K.p(t, 5.2, 0.5))).toFixed(3)})` : '';
+    zr.style.boxShadow = zi > 0 ? 'inset 3px 0 0 var(--accent)' : '';
+    K.$('#wn').textContent = t < 4.85 ? '25' : '30';
+    const [sx, sy] = cam.map([x, y]);
+    const lead = K.$('#lead'), lo = tvw.style.opacity * 0.9;
+    lead.setAttribute('x1', sx); lead.setAttribute('y1', sy); lead.setAttribute('x2', 335); lead.setAttribute('y2', 946);
+    lead.style.opacity = lo; S.dot(K.$('#leadDot'), [335, 946]); K.$('#leadDot').style.opacity = lo;
+
+    // The one text she gets
+    K.show(K.$('#sms'), t, 8.4, 0.45, { y: -60, out: 9.75, outY: -60 });
+    K.$('#clock').style.opacity *= 1 - +K.$('#sms').style.opacity;
+
+    S.finAnim(t, 13.75);
+  }
+  S.mount(17, render, 12.75);
+</script>
+</body>
+</html>

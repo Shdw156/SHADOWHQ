@@ -16,14 +16,14 @@ Keep to these rules for every new episode. They are what makes the series ours.
 
 | Folder | What | Size | Where |
 |---|---|---|---|
-| `videos/` | **The line**, 5 films (MP4) + a cover for each | 1080×1920 | TikTok, Instagram Reels, Stories |
+| `videos/` | **The line**, 8 films (MP4) + a cover for each | 1080×1920 | TikTok, Instagram Reels, Stories |
 | `carousel/` | Nº 01 as an 8-panel comic, one swipe post | 1080×1350 | Instagram (and TikTok photo mode) |
-| `posts/` | 5 stills, one from each film | 1080×1350 | Instagram and Facebook feed |
+| `posts/` | 8 stills, one from each film | 1080×1350 | Instagram and Facebook feed |
 | `stories/` | 2 stories (founding, poll) | 1080×1920 | Instagram and Facebook stories |
 | `profile-picture.png` | The "C" mark | 1080×1080 | Profile picture on every account |
 | `extras-text-led/` | The first set: 6 videos, 4 posts and a carousel with headlines | | Keep for paid ads or later. Not the main series. |
 
-### The five films
+### The eight films
 
 | Nº | Film | Length | What happens |
 |---|---|---|---|
@@ -32,6 +32,9 @@ Keep to these rules for every new episode. They are what makes the series ours.
 | 03 | **The gap** | 17s | Mia's Saturday as a row of blocks. Bookings are fixed. Walk-ins drop into the gaps. One doesn't fit, bounces off a booking, slides to the next free hour, and its client comes back then. |
 | 04 | **Same time next month** | 16s | Hair salon (sage). She scans the card in the mirror, books the same time next month, a month flies by, one reminder, and she's back in the same chair. |
 | 05 | **Founding** | 15s | Closing time. The owner sends us one DM: FOUNDING. Next morning we arrive, put up the poster and the screen, and the first clients scan in. Ends with the offer. |
+| 06 | **Lunch hour** | 19s | She joins the nail bar's line from her office desk across the road at 12:28. Her place waits on the salon's bench (a dashed rose ring) and moves up while she keeps working. One text at 12:55, Desk 1 with Mia at 1:00, back at her desk by 1:50. |
+| 07 | **The empty desk** | 17.5s | An hour before her 2:00 booking, Hannah gets the reminder and taps Cancel booking. The 2:00 on Mia's desk lets go of her and finds Priya, a walk-in waiting at the café. One text, and Priya is in Mia's chair at 2:00. The desk is never empty. |
+| 08 | **The window** | 17s | A Saturday street. The salon's screen in the window shows the live wait. She stops, scans, and her name joins the list on the screen. She goes to the bookshop, gets one text, and walks back in to a free desk. Others stop and scan too. |
 
 The films have no music on purpose. Add a sound inside the app (see "Sound").
 
@@ -41,7 +44,7 @@ The films have no music on purpose. Add a sound inside the app (see "Sound").
 - **Bio:** `Walk-ins and bookings, one live line. For nail bars and hair salons in the UK. DM "FOUNDING" for free setup.`
 - **Link:** your WhatsApp link for now. Switch it to the website once it's live.
 - **Profile picture:** `profile-picture.png`.
-- **Pin to the top of your profile:** Nº 01, Nº 02 and Nº 05 (TikTok and Instagram).
+- **Pin to the top of your profile:** Nº 01, Nº 07 and Nº 05 (TikTok and Instagram).
 
 ## Sound
 
@@ -55,7 +58,7 @@ The films have no music on purpose. Add a sound inside the app (see "Sound").
 - **Instagram:** when posting a Reel, tap *Edit cover* → *Add from camera roll* → choose the film's `-cover.png`. Do this every time: the covers make the profile grid look like a numbered series.
 - **TikTok:** tap *Edit cover* and choose the frame where only the line is left (just before the Chairline name appears).
 
-## Two-week plan
+## Three-week plan
 
 Post in the evening (around 7–9pm), and on Sundays and Mondays when many salons are quieter. Reply to every comment the same day.
 
@@ -69,8 +72,12 @@ Post in the evening (around 7–9pm), and on Sundays and Mondays when many salon
 | Week 2 · Wed | Nº 04 Same time next month | Reel Nº 04 + Post 4 |
 | Week 2 · Fri | Nº 05 Founding | Reel Nº 05 + Post 5 |
 | Week 2 · Sun | Repost your best film | Post 1 + Post 3 |
+| Week 3 · Mon | Nº 06 Lunch hour | Reel Nº 06 |
+| Week 3 · Wed | Nº 07 The empty desk | Reel Nº 07 + Post 7 |
+| Week 3 · Fri | Nº 08 The window | Reel Nº 08 + Post 8 |
+| Week 3 · Sun | Repost your best film | Post 6 |
 
-After two weeks, check which film got the most views, rewatches and saves, and make more like it. A new episode only needs a new story; the look and the rules stay the same.
+After three weeks, check which film got the most views, rewatches and saves, and make more like it. A new episode only needs a new story; the look and the rules stay the same.
 
 ## Captions
 
@@ -103,10 +110,25 @@ The film does the talking, so keep captions short: one line about the episode, o
 >
 > Founding salons: free setup and your first month free. Then £29 a month, no commission. In return: honest feedback, and your OK to share a quote and a photo. DM us FOUNDING.
 
+### Nº 06 · Lunch hour
+> Nº 06 · Lunch hour. She joined from her desk and kept working.
+>
+> Your clients take their place from anywhere and get one text when they're nearly up. Chairline: walk-ins and bookings, one live line. DM us FOUNDING.
+
+### Nº 07 · The empty desk
+> Nº 07 · The empty desk. Cancelled at one. Filled by two.
+>
+> One reminder an hour before each booking, with a link to cancel. A cancelled time goes straight back on the list for your walk-ins. DM us FOUNDING.
+
+### Nº 08 · The window
+> Nº 08 · The window. Your wait time, live, on the street.
+>
+> A screen in your window shows the wait and a code to join. People scan, go about their day, and come back when it's their turn. DM us FOUNDING.
+
 ### Carousel · Nº 01 as a comic
 > Nº 01 · Saturday, frame by frame. Swipe and follow the rose dot.
 
-### Posts 1–5
+### Posts 1–8
 Use the caption of the film each still comes from (post 1 = Nº 01, post 2 = Nº 02, and so on).
 
 ### Story 1 · Founding
@@ -132,7 +154,7 @@ Then share the results in a story a few days later.
 
 ## Changing the films
 
-The source files are in `src/`. Each film is an HTML page (`e1-saturday.html` … `e5-founding.html`) that uses `story.js` (the line drawing, dots and paths) and `kit.js`. Open one in a browser to watch it loop live. `render.cjs` turns it into an MP4 with Playwright and ffmpeg:
+The source files are in `src/`. Each film is an HTML page (`e1-saturday.html` … `e8-window.html`) that uses `story.js` (the line drawing, dots and paths) and `kit.js`. Open one in a browser to watch it loop live. `render.cjs` turns it into an MP4 with Playwright and ffmpeg:
 
 ```
 node render.cjs video src/e1-saturday.html export/videos/01-saturday.mp4
