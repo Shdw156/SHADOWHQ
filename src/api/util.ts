@@ -4,6 +4,7 @@ import { getCookie, setCookie } from 'hono/cookie';
 import type { Env } from '../env.ts';
 import type { ShopRow } from '../data/rows.ts';
 import { accentPair, initial } from '../lib/format.ts';
+import { wordsOf } from '../lib/words.ts';
 
 export type AppEnv = { Bindings: Env; Variables: { now: number } };
 export type C = Context<AppEnv>;
@@ -74,7 +75,8 @@ export function shopHeader(shop: ShopRow) {
     concept: !!shop.is_concept,
     bookingsOn: !!shop.bookings_on,
     firstFreeOn: !!shop.first_free_on,
-    tz: shop.timezone || 'Europe/London'
+    tz: shop.timezone || 'Europe/London',
+    ...wordsOf(shop)
   };
 }
 

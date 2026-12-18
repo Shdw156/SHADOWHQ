@@ -1,11 +1,13 @@
 // TCF super-admin (/tcf): Shadow creates shops, sets plans and allowances, adds top-ups and sees usage.
 import { $, api, esc, toast } from './_common.ts';
+import { KINDS, KIND_ORDER, plural } from '../lib/words.ts';
 import { checklist, checklistHtml, kitHtml, kitValue, makeLogin, newKit } from './_setup.ts';
 import type { Kit, Setup } from './_setup.ts';
 
 interface Shop {
   id: string; slug: string; name: string; plan: string; allowance: number; topup: number; used: number; concept: boolean; paused: boolean; senderRefused?: boolean; undelivered?: number;
   createdAt: string; ownerEmail: string | null; screens: number; barbers: number; today: { walkins: number; bookings: number }; joinUrl: string;
+  staff: string; seat: string;
 }
 interface List { now: number; shops: Shop[]; plans: string[]; requests: { kind: string; at: number; shop: string; slug: string }[] }
 interface Usage { configured: boolean; error?: string; days: { date: string; requests: number; errors: number }[]; freeLimit: number }
@@ -89,7 +91,7 @@ app.addEventListener('submit', async (e) => {
   if (f.id === 'create') {
     const val = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
     const r = await api<List & { created?: { slug: string; name: string; ownerEmail: string; password: string; pin: string; joinUrl: string; adminUrl: string; boardUrl: string }; message?: string }>('/api/tcf/shops', {
-      name: val('name'), slug: val('slug'), ownerEmail: val('ownerEmail'), plan: val('plan'), allowance: Number(val('allowance')),
+      kind: val('kind'), name: val('name'), slug: val('slug'), ownerEmail: val('ownerEmail'), plan: val('plan'), allowance: Number(val('allowance')),
       concept: (f.elements.namedItem('concept') as HTMLInputElement).checked
     });
     if (!r.ok) { err = r.data.message ?? 'Something went wrong.'; return render(); }
@@ -117,6 +119,7 @@ function render() {
     <p class="note">Shown once. Send the owner their login and PIN privately; only hashes are stored.</p></section>` : ''}
   ${creating ? `<section class="sec"><div class="sec-h"><span class="t">New shop</span></div>
     <form id="create" class="grid" novalidate style="row-gap:14px">
+      <div class="field"><label class="lbl" for="c-kind">Type of business</label><select id="c-kind" name="kind" class="input">${KIND_ORDER.map((k) => `<option value="${k}">${esc(KINDS[k].label)}</option>`).join('')}</select></div>
       <div class="field"><label class="lbl" for="c-name">Shop name</label><input id="c-name" name="name" class="input" maxlength="60" required></div>
       <div class="field"><label class="lbl" for="c-slug">Link name (/s/…)</label><input id="c-slug" name="slug" class="input" maxlength="40" pattern="[a-z0-9-]+" placeholder="eastside" required></div>
       <div class="field"><label class="lbl" for="c-email">Owner email</label><input id="c-email" name="ownerEmail" class="input" type="email" required></div>
@@ -124,7 +127,7 @@ function render() {
       <div class="field"><label class="lbl" for="c-allow">Texts a month</label><input id="c-allow" name="allowance" class="input" type="number" min="0" value="200"></div>
       <div class="field"><label class="lbl" for="c-concept">Concept (demo) shop</label><label class="row"><span class="k">Only texts the test phones</span><input id="c-concept" name="concept" type="checkbox"></label></div>
       <div class="btns"><button type="submit" class="btn flex">Create shop</button><button type="button" class="btn line flex" data-act="cancel">Cancel</button></div>
-      <p class="note">Starts with Monday–Saturday hours, three services and one barber. The owner changes them in settings.</p>
+      <p class="note">Starts with Monday–Saturday hours, starter services for that type of business, and one team member. The owner changes them in settings.</p>
     </form></section>` : ''}
   ${setup && !ready ? checklistHtml(setup) : ''}
   <section class="sec">
@@ -137,8 +140,8 @@ function render() {
           <span><select class="q" data-plan>${l.plans.map((p) => `<option value="${esc(p)}"${p === s.plan ? ' selected' : ''}>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</option>`).join('')}</select></span>
           <span${full ? ' style="color:var(--danger)"' : ''}>${s.used} of <input class="q mono" data-allow type="number" min="0" value="${s.allowance}" style="width:64px;text-align:left" aria-label="Monthly allowance">${s.topup ? ` <span class="muted">+${s.topup}</span>` : ''}</span>
           <span class="muted">${s.today.walkins} in line · ${s.today.bookings} booked</span>
-          <span class="muted">${s.barbers} barber${s.barbers === 1 ? '' : 's'} · ${s.screens} TV</span>
-          <span class="acts"><button type="button" class="btn line sm" data-topup>+200 texts</button><button type="button" class="link quiet" data-numbers>Numbers</button><button type="button" class="link quiet" data-concept>${s.concept ? 'Make live' : 'Make concept'}</button><button type="button" class="link quiet" data-reset>Reset owner</button></span>
+          <span class="muted">${s.barbers} ${esc(s.barbers === 1 ? s.staff : plural(s.staff))} · ${s.screens} TV</span>
+          <span class="acts"><button type="button" class="btn line sm" data-topup>+200 texts</button><button type="button" class="link quiet" data-numbers>Numbers</button><button type="button" class="link quiet" data-concept>${s.concept ? 'Make live' : 'Make concept'}</button><button type="button" class="link quiet" data-reset>Reset owner</button><button type="button" class="link danger" data-delete>Delete</button></span>
         </div>`;
       }).join('')}
     </div>
@@ -174,11 +177,11 @@ function numbersPanel(n: Numbers) {
     <div class="chips" role="group" aria-label="Period">${n.periods.map((d) => `<button type="button" class="chip${d === n.days ? ' on' : ''}" data-days="${d}" aria-pressed="${d === n.days}">${d} days</button>`).join('')}</div>
     <div class="grid" style="grid-template-columns:1fr 1fr;column-gap:20px;padding:6px 0 4px">
       <div><div class="big">${n.walkins.fromHome}</div><div class="note">joined from home</div></div>
-      <div><div class="big">${n.walkins.avgWaitMinutes ?? '—'}${n.walkins.avgWaitMinutes != null ? '<small> min</small>' : ''}</div><div class="note">average wait to the chair</div></div>
+      <div><div class="big">${n.walkins.avgWaitMinutes ?? '—'}${n.walkins.avgWaitMinutes != null ? '<small> min</small>' : ''}</div><div class="note">average wait to be seen</div></div>
     </div>
     <div class="sec-h"><span class="t">Walk-ins</span></div>
     ${row('Joined the line', n.walkins.total)}${row('Joined from home', n.walkins.fromHome)}${row('Added at the counter', n.walkins.atCounter)}
-    ${row('Served', n.walkins.served)}${row('Left the line', n.walkins.left)}${row('No-shows', n.walkins.noShows)}${row('Average wait to the chair', mins(n.walkins.avgWaitMinutes))}
+    ${row('Served', n.walkins.served)}${row('Left the line', n.walkins.left)}${row('No-shows', n.walkins.noShows)}${row('Average wait to be seen', mins(n.walkins.avgWaitMinutes))}
     <div class="sec-h"><span class="t">Bookings</span></div>
     ${row('Booked', n.bookings.total)}${row('Booked online', n.bookings.online)}${row('Added by staff', n.bookings.byStaff)}
     ${row('Served', n.bookings.served)}${row('Cancelled', n.bookings.cancelled)}${row('No-shows', n.bookings.noShows)}
@@ -194,7 +197,7 @@ function numbersText(n: Numbers) {
   return [
     `${n.shop.name} · Chairline, last ${n.days} days (${dm(n.from)} – ${dm(n.to)})`,
     `Walk-ins: ${n.walkins.total} (${n.walkins.fromHome} joined from home, ${n.walkins.atCounter} at the counter)`,
-    `Average wait to the chair: ${mins(n.walkins.avgWaitMinutes)}`,
+    `Average wait to be seen: ${mins(n.walkins.avgWaitMinutes)}`,
     `Served: ${n.walkins.served} · left the line: ${n.walkins.left} · no-shows: ${n.walkins.noShows}`,
     `Bookings: ${n.bookings.total} (${n.bookings.online} online, ${n.bookings.byStaff} by staff)`,
     `Served: ${n.bookings.served} · cancelled: ${n.bookings.cancelled} · no-shows: ${n.bookings.noShows}`,
@@ -249,6 +252,12 @@ app.addEventListener('click', async (e) => {
   if (t.closest('[data-concept]') && shop) {
     if (!confirm(shop.concept ? `Make ${shop.name} live? Its texts go to real guests.` : `Make ${shop.name} a concept shop? It will only text the test phones.`)) return;
     return update(`/api/tcf/shops/${id}`, { concept: !shop.concept });
+  }
+  if (t.closest('[data-delete]') && shop) {
+    const typed = prompt(`Delete ${shop.name} and ALL its data: bookings, line history, staff, services, screens and the owner login. This can't be undone.\n\nOnly do this when the salon's agreement has ended. Type ${shop.slug} to confirm.`);
+    if (typed == null) return;
+    if (typed.trim().toLowerCase() !== shop.slug) { toast(`Not deleted: that wasn't ${shop.slug}.`); return; }
+    return update(`/api/tcf/shops/${id}/delete`, { confirm: typed.trim().toLowerCase() });
   }
   if (t.closest('[data-reset]') && shop) {
     if (!confirm(`Reset the owner password for ${shop.name}? They will be signed out.`)) return;

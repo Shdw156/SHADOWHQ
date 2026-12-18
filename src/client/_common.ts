@@ -3,6 +3,8 @@
 export interface ShopHead {
   slug: string; name: string; short: string; initial: string; mark: string | null;
   accent: string; accentBone: string; concept: boolean; bookingsOn: boolean; firstFreeOn: boolean; tz: string;
+  /** The salon's words: "nail tech" and "desk", or "barber" and "chair" (src/lib/words.ts). */
+  staff: string; seat: string;
   reviewUrl?: string | null;
 }
 

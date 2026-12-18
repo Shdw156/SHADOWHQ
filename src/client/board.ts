@@ -2,6 +2,7 @@
 // fresh board from the server, which replaces what's on screen.
 import { $, api, applyShop, esc, hm, ampm, mmss, pathParts, poll, serverNow, syncClock, markHtml, validPhone } from './_common.ts';
 import type { ShopHead } from './_common.ts';
+import { cap, inSeat, seatTag } from '../lib/words.ts';
 
 interface Chair {
   barberId: string; name: string; chair: number; state: 'busy' | 'free' | 'break' | 'called'; breakUntil: number | null;
@@ -138,8 +139,9 @@ function clockText() {
 }
 
 function chairHtml(c: Chair) {
+  const seat = (view as View).shop.seat;
   const nb = c.nextBooking ? `NEXT BOOKING ${t12(c.nextBooking.at)} · ${esc(c.nextBooking.name.toUpperCase())}` : '';
-  const tag = { busy: 'IN CHAIR', free: 'FREE', break: 'BREAK', called: 'CALLED' }[c.state];
+  const tag = { busy: seatTag(seat), free: 'FREE', break: 'BREAK', called: 'CALLED' }[c.state];
   const brk = c.state === 'free' || c.state === 'busy' ? `<button type="button" class="brk" data-break="${esc(c.barberId)}" aria-label="Start a break for ${esc(c.name)}">BREAK</button>` : '';
   let body = '';
   if (c.state === 'busy' && c.seated) {
@@ -156,7 +158,7 @@ function chairHtml(c: Chair) {
       <button type="button" class="cb quiet" data-noshow="${esc(k.ticketId)}">No-show</button></div>`;
   } else if (c.state === 'break') {
     body = `<div class="chair-line dim">On break · back ${c.breakUntil ? t12(c.breakUntil) : ''}</div>
-      <button type="button" class="cb quiet" data-back="${esc(c.barberId)}">Back in the chair</button>`;
+      <button type="button" class="cb quiet" data-back="${esc(c.barberId)}">Back ${esc(inSeat(seat))}</button>`;
   } else {
     const n = c.next ?? { kind: 'none' };
     let text = `Nobody waiting for ${esc(c.name)}`;
@@ -177,8 +179,8 @@ function chairHtml(c: Chair) {
     }
     body = `<div class="chair-next"><span>${text}</span><span>${sub}</span></div>${btn}`;
   }
-  return `<section class="chair ${c.state}" aria-label="Chair ${c.chair}, ${esc(c.name)}">
-    <div class="chair-top"><span>CHAIR ${c.chair}</span>${brk}<span class="tag">${tag}</span></div>
+  return `<section class="chair ${c.state}" aria-label="${esc(cap(seat))} ${c.chair}, ${esc(c.name)}">
+    <div class="chair-top"><span>${esc(seat.toUpperCase())} ${c.chair}</span>${brk}<span class="tag">${tag}</span></div>
     <div class="chair-who"><span class="serif">${esc(c.name)}</span><span class="nb">${nb}</span></div>
     ${body}
   </section>`;
@@ -221,7 +223,7 @@ function lineHtml(v: View) {
     </div>`;
   }).join('');
   return `<section class="line" aria-label="The line">
-    <div class="line-head"><span>NO.</span><span>THE LINE</span><span>SERVICE</span><span>BARBER</span><span>WAITED</span><span>STATUS</span><span></span></div>
+    <div class="line-head"><span>NO.</span><span>THE LINE</span><span>SERVICE</span><span>${esc((view as View).shop.staff.toUpperCase())}</span><span>WAITED</span><span>STATUS</span><span></span></div>
     ${rows || '<div class="line-empty">The list is clear.</div>'}
   </section>`;
 }
@@ -300,7 +302,7 @@ function panelBody(p: Panel): { title: string; html: string } {
       html: `<div class="field"><label class="lbl" for="wk-name">NAME</label><input id="wk-name" class="input" type="text" maxlength="30" autocomplete="off" placeholder="First name" value="${esc(f.name)}"></div>
         <div class="lbl">SERVICE</div>
         <div class="pills">${v.services.map((s) => `<button type="button" class="pill${s.id === f.serviceId ? ' on' : ''}" data-wsvc="${esc(s.id)}">${esc(s.name)}</button>`).join('')}</div>
-        <div class="lbl">BARBER</div>
+        <div class="lbl">${esc(v.shop.staff.toUpperCase())}</div>
         <div class="pills"><button type="button" class="pill${f.pref == null ? ' on' : ''}" data-wpref="">First free</button>${barbers.map((b) => {
           const can = offers(b, f.serviceId);
           return `<button type="button" class="pill${f.pref === b.id ? ' on' : ''}${can ? '' : ' dim'}" ${can ? '' : 'disabled'} data-wpref="${esc(b.id)}">${esc(b.name)}</button>`;
@@ -325,7 +327,7 @@ function panelBody(p: Panel): { title: string; html: string } {
           <div class="field"><label class="lbl" for="bk-name">NAME</label><input id="bk-name" class="input" type="text" maxlength="30" autocomplete="off" placeholder="First name" value="${esc(f.name)}"></div>
           <div class="field"><label class="lbl" for="bk-phone">MOBILE (OPTIONAL)</label><input id="bk-phone" class="input" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="07…" value="${esc(f.phone)}"></div>
         </div>
-        <div class="lbl">BARBER</div>
+        <div class="lbl">${esc(v.shop.staff.toUpperCase())}</div>
         <div class="pills">${barbers.map((x) => `<button type="button" class="pill${x.id === f.barberId ? ' on' : ''}" data-bbarber="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
         <div class="lbl">SERVICE</div>
         <div class="pills">${v.services.map((s) => {
@@ -346,7 +348,7 @@ function panelBody(p: Panel): { title: string; html: string } {
   }
   if (p === 'day') {
     const rows = v.day.map((d) => {
-      const chip = { booked: 'BOOKED', called: 'CALLED', seated: 'IN CHAIR', done: 'DONE', cancelled: 'CANCELLED', no_show: 'NO-SHOW', expired: 'EXPIRED' }[d.status] ?? d.status.toUpperCase();
+      const chip = { booked: 'BOOKED', called: 'CALLED', seated: seatTag(v.shop.seat), done: 'DONE', cancelled: 'CANCELLED', no_show: 'NO-SHOW', expired: 'EXPIRED' }[d.status] ?? d.status.toUpperCase();
       const cls = d.status === 'seated' || d.status === 'done' ? 'ok' : d.status === 'no_show' || d.status === 'cancelled' ? 'danger' : '';
       return `<div class="day-row"><span class="mono">${t12(d.at)}</span>
         <div class="who"><span>${esc(d.name)}</span><span>${esc(d.barber)} · ${esc(d.service)}${d.arrived && d.status === 'booked' ? ' · arrived' : ''}</span></div>
@@ -577,7 +579,7 @@ function showPin(shop?: ShopHead) {
   if (shop) applyShop(shop, 'Board');
   app.innerHTML = `<form class="pin" id="pin-form" novalidate>
     ${shop ? `<div class="brand">${markHtml(shop)}<div class="brand-text"><div class="brand-name">${esc(shop.short)}</div>${shop.concept ? '<span class="concept">CONCEPT</span>' : ''}</div></div>` : ''}
-    <h1>Barber board</h1>
+    <h1>${shop && shop.staff !== 'barber' ? 'Staff' : 'Barber'} board</h1>
     <p class="sub" style="margin:0">Enter the shop's 6-digit PIN. This device stays signed in for 90 days.</p>
     <input id="pin" class="input" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="PIN" placeholder="••••••">
     <p class="err hidden" id="pin-err" role="alert"></p>

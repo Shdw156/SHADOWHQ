@@ -38,6 +38,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .link { background: none; border: none; padding: 0; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { color: var(--accent); }
 .link.quiet { color: var(--muted); }
+.link.danger { color: var(--danger); }
 .signout { background: none; border: none; color: var(--muted); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
 .banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid #6B5630; background: var(--warn-bg); color: var(--warn); border-radius: 2px; font-size: 14px; }
 

@@ -1,6 +1,7 @@
 // Join the line: /s/{shop} (BUILD_SPEC §3.1, design/Main "join").
 import { $, api, applyShop, brandHtml, esc, hm, pathParts, poll, stateHtml, validName, validPhone } from './_common.ts';
 import type { ShopHead } from './_common.ts';
+import { cap } from '../lib/words.ts';
 
 interface Choice { pref: string | null; wait: number; startAt: number }
 interface PublicData {
@@ -53,7 +54,7 @@ function barbersHtml() {
   const list = choices();
   const cur = current();
   const cols = Math.min(Math.max(list.length, 1), 4);
-  return `<div class="barbers" id="barbers" role="radiogroup" aria-label="Barber" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map((c) => {
+  return `<div class="barbers" id="barbers" role="radiogroup" aria-label="${esc(cap(data?.shop.staff ?? 'barber'))}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${list.map((c) => {
     const l = choiceLabel(c);
     const on = cur && c.pref === cur.pref;
     return `<button type="button" class="barber${on ? ' on' : ''}" role="radio" aria-checked="${on ? 'true' : 'false'}" data-pref="${esc(c.pref ?? '')}">
@@ -112,7 +113,7 @@ function render() {
   app.innerHTML = `<form class="page" id="form" novalidate>${head}
     <h1 class="headline">Take your place.</h1>
     <p class="sub">No app, no account. One text when you're nearly up.</p>
-    <div class="section-label">CHOOSE YOUR BARBER</div>
+    <div class="section-label">CHOOSE YOUR ${esc(d.shop.staff.toUpperCase())}</div>
     ${barbersHtml()}
     <div class="section-label">SERVICE</div>
     ${servicesHtml(d)}

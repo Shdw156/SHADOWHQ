@@ -5,6 +5,7 @@ import {
 } from './_common.ts';
 import type { ShopHead } from './_common.ts';
 import { turnHtml, endHtml, tickHold } from './_states.ts';
+import { inSeat } from '../lib/words.ts';
 
 interface TicketView {
   shop: ShopHead; now: number;
@@ -52,11 +53,11 @@ function ticketHtml(v: TicketView) {
       <div class="ticket-main">
         <div class="ticket-title"><span class="serif">${esc(s.name)}</span><span class="mono">${ticketNo(t.no)}</span></div>
         ${head}
-        <div class="chair-row"><span class="lbl">IN THE CHAIR</span><span class="val">${eta}</span></div>
+        <div class="chair-row"><span class="lbl">${esc(inSeat(s.seat).toUpperCase())}</span><span class="val">${eta}</span></div>
       </div>
       <div class="perf"></div><div class="notch l"></div><div class="notch r"></div>
       <div class="stub">
-        <div><span>BARBER</span><span>${esc(t.barber)}</span></div>
+        <div><span>${esc(s.staff.toUpperCase())}</span><span>${esc(t.barber)}</span></div>
         <div><span>SERVICE</span><span>${esc(t.service)}</span></div>
         <div><span>NAME</span><span>${esc(t.name)}</span></div>
       </div>
@@ -134,7 +135,7 @@ app.addEventListener('click', async (e) => {
     if (yes) await act('leave');
   } else if (a === 'coming') {
     b.disabled = true;
-    const barber = view.ticket.called?.barber ?? 'Your barber';
+    const barber = view.ticket.called?.barber ?? `Your ${view.shop.staff}`;
     if (await act('on-the-way')) toast(`${barber} knows you're on your way.`);
   }
 });

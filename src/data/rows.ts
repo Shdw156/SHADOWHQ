@@ -7,13 +7,13 @@ export interface ShopRow {
   plan: string; text_allowance: number; text_topup: number; hold_minutes: number; paused: number;
   bookings_on: number; first_free_on: number; book_days_ahead: number; book_notice_minutes: number; last_booking: string | null;
   board_pin_hash: string | null; display_key: string; timezone: string; is_concept: number; created_at: string;
-  has_mark: number;
+  staff_word: string; seat_word: string; has_mark: number;
 }
 
 /** Every column except mark_url (an uploaded logo can be large; it's served by its own endpoint). */
 export const SHOP_COLS = `id, slug, name, short_name, colour, review_url, plan, text_allowance, text_topup, hold_minutes, paused,
   bookings_on, first_free_on, book_days_ahead, book_notice_minutes, last_booking, board_pin_hash, display_key, timezone,
-  is_concept, created_at, (mark_url IS NOT NULL) AS has_mark`;
+  is_concept, created_at, staff_word, seat_word, (mark_url IS NOT NULL) AS has_mark`;
 
 export interface BarberRow {
   id: string; shop_id: string; name: string; chair: number; working_days: string | null; active: number;

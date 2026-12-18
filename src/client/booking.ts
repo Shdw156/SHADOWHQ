@@ -53,7 +53,7 @@ function bookedHtml(v: BookingView): string {
       </div>
       <div class="perf"></div><div class="notch l"></div><div class="notch r"></div>
       <div class="stub">
-        <div><span>BARBER</span><span>${esc(b.barber)}</span></div>
+        <div><span>${esc(s.staff.toUpperCase())}</span><span>${esc(b.barber)}</span></div>
         <div><span>SERVICE</span><span>${esc(b.service)}</span></div>
         <div><span>NAME</span><span>${esc(b.name)}</span></div>
       </div>

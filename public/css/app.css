@@ -228,6 +228,7 @@ button:focus-visible, a:focus-visible { box-shadow: 0 0 0 2px var(--ink), 0 0 0 
 .prose { max-width: 560px; margin: 0 auto; padding: 32px 22px 60px; }
 .prose h1 { font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1.05; margin: 22px 0 12px; }
 .prose p { color: var(--text-2); line-height: 1.6; }
+.prose h2 { font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text); margin: 26px 0 4px; }
 
 @media (max-width: 360px) {
   .headline { font-size: 40px; }

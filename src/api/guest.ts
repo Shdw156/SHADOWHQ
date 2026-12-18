@@ -11,6 +11,7 @@ import type { ShopContext } from '../data/context.ts';
 import { createBooking, createWalkin, findActiveTicketByPhone, transition, rateHit } from '../data/writes.ts';
 import type { TicketRow, ShopRow } from '../data/rows.ts';
 import { barberServices, worksOnWeekday, SHOP_COLS } from '../data/rows.ts';
+import { aWord, wordsOf } from '../lib/words.ts';
 import { addDays, fromIso, iso, isDateStr, weekdayOf, localDate } from '../lib/time.ts';
 import { ampm, dayLong, dayMid, dayShort, hm, hmLower, initial, weekdayName } from '../lib/format.ts';
 import {
@@ -108,7 +109,7 @@ guest.post('/api/s/:shop/tickets', async (c) => {
   const pref = body.barberPref == null || body.barberPref === '' ? null : String(body.barberPref);
   const choices = joinChoices(ctx, serviceId);
   const choice = choices.find((x) => x.barberPref === pref);
-  if (!choice) return fail(c, 400, 'invalid', 'Choose a barber.');
+  if (!choice) return fail(c, 400, 'invalid', `Choose ${aWord(wordsOf(shop).staff)}.`);
   const ip = clientIp(c);
   if (!(await rateHit(c.env.DB, `join:ip:${shop.id}:${ip}`, 5, 600, now))) return fail(c, 429, 'rate', 'Too many tries. Please wait a few minutes.');
   // A phone that already holds a place just gets its ticket back, even if the list has since closed. That
@@ -330,7 +331,7 @@ export async function saveBooking(
 ) {
   const ctx = await loadContext(c.env.DB, shop, now);
   const barber = ctx.barberRows.find((x) => x.id === b.barberId);
-  if (!barber) return fail(c, 400, 'invalid', 'Choose a barber.');
+  if (!barber) return fail(c, 400, 'invalid', `Choose ${aWord(wordsOf(shop).staff)}.`);
   const slots = await slotsFor(c.env.DB, ctx, { barberId: b.barberId, serviceId: b.serviceId, date: b.date });
   const nearest = () => slots.slice().sort((x, y) => Math.abs(x - b.startAt) - Math.abs(y - b.startAt)).slice(0, 6).sort((x, y) => x - y);
   if (b.phone) {

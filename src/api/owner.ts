@@ -15,6 +15,7 @@ import { clearOwnerCookie, issueOwnerCookie, ownerSession } from './auth.ts';
 import type { OwnerSession } from './auth.ts';
 import { listScreens } from './tv.ts';
 import { textsUsedThisMonth } from '../sms/texts.ts';
+import { isSeatWord, isStaffWord, plural, wordsOf } from '../lib/words.ts';
 
 export const owner = new Hono<AppEnv>();
 
@@ -98,7 +99,7 @@ export async function settingsView(c: C, shop: ShopRow, me: OwnerSession, now: n
       initial: (shop.name || '?').trim().charAt(0).toUpperCase(), plan: shop.plan, concept: !!shop.is_concept,
       holdMinutes: shop.hold_minutes, bookingsOn: !!shop.bookings_on, firstFreeOn: !!shop.first_free_on,
       bookDaysAhead: shop.book_days_ahead, bookNoticeMinutes: shop.book_notice_minutes, lastBooking: shop.last_booking,
-      paused: !!shop.paused,
+      paused: !!shop.paused, ...wordsOf(shop),
       joinUrl: appUrl(c.env, `/s/${shop.slug}`), tvUrl: appUrl(c.env, '/tv'),
       backupTvUrl: appUrl(c.env, `/s/${shop.slug}/tv/${shop.display_key}`)
     },
@@ -155,6 +156,12 @@ owner.post('/api/owner/settings', signedIn(async (c, shop, me, now) => {
       try { ok = new URL(reviewUrl).protocol === 'https:' && reviewUrl.length <= 300; } catch { ok = false; }
       if (!ok) throw new Invalid('The review link should start with https://', 'reviewUrl');
     }
+    // The salon's words (src/lib/words.ts). Left out of the request: kept as they are.
+    const cur = wordsOf(shop);
+    if (b.staff !== undefined && !isStaffWord(b.staff)) throw new Invalid('Pick what your team are called.', 'staff');
+    if (b.seat !== undefined && !isSeatWord(b.seat)) throw new Invalid('Pick where clients sit.', 'seat');
+    const staffWord = b.staff === undefined ? cur.staff : (b.staff as string);
+    const seatWord = b.seat === undefined ? cur.seat : (b.seat as string);
 
     // Hours
     const hoursIn = Array.isArray(b.hours) ? (b.hours as Record<string, unknown>[]) : [];
@@ -208,11 +215,11 @@ owner.post('/api/owner/settings', signedIn(async (c, shop, me, now) => {
     const brbIn = Array.isArray(b.barbers) ? (b.barbers as Record<string, unknown>[]) : [];
     const barbers = brbIn.map((x) => {
       const row = brbRows.find((r) => r.id === x.id);
-      if (!row) throw new Invalid('A barber has changed. Reload the page.', 'barbers');
+      if (!row) throw new Invalid(`A ${cur.staff} has changed. Reload the page.`, 'barbers');
       const bname = cleanName(x.name, 30);
-      if (!bname) throw new Invalid('Every barber needs a name.', 'barbers');
+      if (!bname) throw new Invalid(`Every ${cur.staff} needs a name.`, 'barbers');
       const chair = int(x.chair);
-      if (!Number.isInteger(chair) || chair < 1 || chair > 30) throw new Invalid(`${bname}: the chair number should be 1–30.`, 'barbers');
+      if (!Number.isInteger(chair) || chair < 1 || chair > 30) throw new Invalid(`${bname}: the ${cur.seat} number should be 1–30.`, 'barbers');
       const days = String(x.workingDays ?? '');
       if (!/^[01]{7}$/.test(days)) throw new Invalid(`${bname}: check the working days.`, 'barbers');
       let svcs: string[] | null = null;
@@ -223,11 +230,11 @@ owner.post('/api/owner/settings', signedIn(async (c, shop, me, now) => {
       }
       return { id: row.id, name: bname, chair, days, active: bool(x.active), takes: bool(x.takesBookings), services: svcs };
     });
-    if (barbers.length !== brbRows.length) throw new Invalid('A barber has changed. Reload the page.', 'barbers');
+    if (barbers.length !== brbRows.length) throw new Invalid(`A ${cur.staff} has changed. Reload the page.`, 'barbers');
     const active = barbers.filter((x) => x.active);
-    if (!active.length) throw new Invalid('Keep at least one barber.', 'barbers');
+    if (!active.length) throw new Invalid(`Keep at least one ${cur.staff}.`, 'barbers');
     const chairs = active.map((x) => x.chair);
-    if (new Set(chairs).size !== chairs.length) throw new Invalid('Two barbers have the same chair number.', 'barbers');
+    if (new Set(chairs).size !== chairs.length) throw new Invalid(`Two ${plural(cur.staff)} have the same ${cur.seat} number.`, 'barbers');
     // Removing a barber or stopping their bookings must not strand upcoming bookings.
     for (const x of barbers.filter((y) => !y.active || !y.takes)) {
       const n = (await db.prepare(`SELECT COUNT(*) AS n FROM tickets WHERE shop_id = ? AND barber_pref = ? AND booked_at IS NOT NULL
@@ -265,9 +272,9 @@ owner.post('/api/owner/settings', signedIn(async (c, shop, me, now) => {
 
     const stmts: D1PreparedStatement[] = [
       db.prepare(`UPDATE shops SET name = ?, short_name = ?, colour = ?, review_url = ?, bookings_on = ?, first_free_on = ?,
-          book_days_ahead = ?, book_notice_minutes = ?, last_booking = ?, hold_minutes = ? WHERE id = ?`)
+          book_days_ahead = ?, book_notice_minutes = ?, last_booking = ?, hold_minutes = ?, staff_word = ?, seat_word = ? WHERE id = ?`)
         .bind(name, short || null, colour.toUpperCase(), reviewUrl || null, bool(b.bookingsOn) ? 1 : 0, bool(b.firstFreeOn) ? 1 : 0,
-          bookDaysAhead, notice, lastBooking, hold, shop.id),
+          bookDaysAhead, notice, lastBooking, hold, staffWord, seatWord, shop.id),
       db.prepare('DELETE FROM hours WHERE shop_id = ?').bind(shop.id),
       ...[...hours].map(([w, h]) => db.prepare('INSERT INTO hours (shop_id, weekday, opens, closes) VALUES (?, ?, ?, ?)').bind(shop.id, w, h.opens, h.closes)),
       db.prepare('DELETE FROM closures WHERE shop_id = ? AND date >= ?').bind(shop.id, today),
@@ -325,7 +332,7 @@ owner.post('/api/owner/services', signedIn(async (c, shop, me, now) => {
     db.prepare('INSERT INTO services (id, shop_id, name, default_minutes, sort, active) VALUES (?, ?, ?, ?, ?, 1)').bind(id, shop.id, name, minutes, (count?.m ?? 0) + 1),
     eventStmt(db, shop.id, null, 'service_added', { service: id, name }, now)
   ]);
-  return respond(c, shop.id, me, now, `${name} added. Every barber does it until you untick them.`);
+  return respond(c, shop.id, me, now, `${name} added. Every ${wordsOf(shop).staff} does it until you untick them.`);
 }));
 
 owner.post('/api/owner/averages/reset', signedIn(async (c, shop, me, now) => {

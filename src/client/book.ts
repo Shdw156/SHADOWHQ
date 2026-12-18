@@ -1,6 +1,7 @@
 // Book a time: /s/{shop}/book (BUILD_SPEC §3.3, design/Book "book").
 import { $, api, applyShop, brandHtml, esc, hm, ampm, localDate, localHour, pathParts, sheet, stateHtml, validName, validPhone } from './_common.ts';
 import type { ShopHead } from './_common.ts';
+import { aWord, cap } from '../lib/words.ts';
 
 interface BookData {
   shop: ShopHead; now: number; today: string;
@@ -38,7 +39,7 @@ function listNames(names: string[]): string {
 
 function stepRow(n: number, label: string, value: string, mono = false): string {
   if (!(st.step > n && value)) return '';
-  return `<button type="button" class="step-row" data-step="${n}"><span class="lbl">${label}</span><span class="val${mono ? ' mono' : ''}">${esc(value)}</span><span class="chg">Change</span></button>`;
+  return `<button type="button" class="step-row" data-step="${n}"><span class="lbl">${esc(label)}</span><span class="val${mono ? ' mono' : ''}">${esc(value)}</span><span class="chg">Change</span></button>`;
 }
 
 function timeValue(): string {
@@ -48,14 +49,15 @@ function timeValue(): string {
 
 function barbersStep(d: BookData): string {
   const cols = Math.min(Math.max(d.barbers.length, 1), 3);
-  return `<div class="section-label">CHOOSE YOUR BARBER</div>
-    <div class="barbers" role="radiogroup" aria-label="Barber" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${d.barbers.map((b) => {
+  const w = d.shop.staff;
+  return `<div class="section-label">CHOOSE YOUR ${esc(w.toUpperCase())}</div>
+    <div class="barbers" role="radiogroup" aria-label="${esc(cap(w))}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${d.barbers.map((b) => {
       const on = b.id === st.barberId;
       return `<button type="button" class="barber tall${on ? ' on' : ''}" role="radio" aria-checked="${on}" data-barber="${esc(b.id)}">
         <span class="avatar">${esc(b.initial)}</span><span class="nm">${esc(b.name)}</span>
         <span class="next">NEXT FREE<br><span>${esc(nextFreeLabel(b.nextFree))}</span></span></button>`;
     }).join('')}</div>
-    <p class="note">Bookings are with a named barber. For whoever's free first, join the line.</p>`;
+    <p class="note">Bookings are with a named ${esc(w)}. For whoever's free first, join the line.</p>`;
 }
 
 function servicesStep(d: BookData): string {
@@ -128,7 +130,7 @@ function renderSteps() {
   else if (st.step === 2) current = servicesStep(d);
   else if (st.step === 3) current = timesStep(d);
   else current = detailsStep();
-  ($('#steps') as HTMLElement).innerHTML = stepRow(1, 'BARBER', b?.name ?? '') + stepRow(2, 'SERVICE', s ? `${s.name} · ${mins} min` : '')
+  ($('#steps') as HTMLElement).innerHTML = stepRow(1, d.shop.staff.toUpperCase(), b?.name ?? '') + stepRow(2, 'SERVICE', s ? `${s.name} · ${mins} min` : '')
     + stepRow(3, 'TIME', timeValue(), true) + `<div class="step-body">${current}</div>`;
   if (st.step === 4) {
     ($('#bk-name') as HTMLInputElement).value = st.name;
@@ -142,7 +144,7 @@ function renderFoot() {
   const d = data as BookData;
   const b = barber();
   const s = service();
-  ($('#sum') as HTMLElement).textContent = b ? b.name + (s ? ` · ${s.name}` : '') : 'Choose a barber';
+  ($('#sum') as HTMLElement).textContent = b ? b.name + (s ? ` · ${s.name}` : '') : `Choose ${aWord(d.shop.staff)}`;
   ($('#sumtime') as HTMLElement).textContent = st.time != null ? `${(day()?.mid ?? '').toUpperCase()} · ${hm(st.time, d.shop.tz)} ${ampm(st.time, d.shop.tz)}` : '';
   const go = $('#go') as HTMLButtonElement;
   const ready = st.time != null;
@@ -211,7 +213,7 @@ function render() {
   app.innerHTML = `<form class="page" id="form" novalidate>
     <header class="top">${brandHtml(d.shop)}<a class="pill-link" href="/s/${esc(slug)}">JOIN THE LINE INSTEAD</a></header>
     <h1 class="headline book">Book a time.</h1>
-    <p class="sub tight">Pick your barber, then a time that suits you.</p>
+    <p class="sub tight">Pick your ${esc(d.shop.staff)}, then a time that suits you.</p>
     <div class="steps" id="steps"></div>
     <div class="spacer"></div>
     <div class="foot">

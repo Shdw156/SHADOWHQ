@@ -1,6 +1,7 @@
 // Owner settings (/admin) — BUILD_SPEC §6, design/Admin. One page, eight numbered sections. Edits go into a
 // draft and the Save button sends them in one go; uploads, PIN, backup link, screens and "add" buttons act at once.
 import { $, api, esc, toast } from './_common.ts';
+import { SEAT_WORDS, STAFF_WORDS, aWord, cap, plural } from '../lib/words.ts';
 
 interface Barber { id: string; name: string; chair: number; workingDays: string; active: boolean; takesBookings: boolean; services: string[] | null; today: string; averages: Record<string, number> }
 interface Service { id: string; name: string; minutes: number; active: boolean }
@@ -12,12 +13,13 @@ interface View {
     slug: string; name: string; short: string; colour: string; accent: string; reviewUrl: string; mark: string | null; initial: string;
     plan: string; concept: boolean; holdMinutes: number; bookingsOn: boolean; firstFreeOn: boolean; bookDaysAhead: number;
     bookNoticeMinutes: number; lastBooking: string | null; joinUrl: string; tvUrl: string; backupTvUrl: string;
+    staff: string; seat: string;
   };
   texts: { allowance: number; topup: number; used: number };
   hours: Hours[]; closures: string[]; barbers: Barber[]; services: Service[]; screens: Screen[]; contact: string | null; presets: string[];
 }
 interface Draft {
-  name: string; short: string; colour: string; reviewUrl: string; hours: Hours[]; closures: string[];
+  name: string; short: string; colour: string; reviewUrl: string; staff: string; seat: string; hours: Hours[]; closures: string[];
   bookingsOn: boolean; firstFreeOn: boolean; bookDaysAhead: number; bookNoticeMinutes: number; lastBooking: string | null; holdMinutes: number;
   barbers: { id: string; name: string; chair: number; workingDays: string; active: boolean; takesBookings: boolean; services: string[] | null }[];
   services: { id: string; name: string; minutes: number; active: boolean }[];
@@ -37,7 +39,7 @@ const pf = { code: '', name: '', err: '', pin: '', pin2: '', svcName: '', svcMin
 
 function toDraft(v: View): Draft {
   return {
-    name: v.shop.name, short: v.shop.short, colour: v.shop.colour, reviewUrl: v.shop.reviewUrl,
+    name: v.shop.name, short: v.shop.short, colour: v.shop.colour, reviewUrl: v.shop.reviewUrl, staff: v.shop.staff, seat: v.shop.seat,
     hours: v.hours.map((h) => ({ ...h })), closures: [...v.closures],
     bookingsOn: v.shop.bookingsOn, firstFreeOn: v.shop.firstFreeOn, bookDaysAhead: v.shop.bookDaysAhead,
     bookNoticeMinutes: v.shop.bookNoticeMinutes, lastBooking: v.shop.lastBooking, holdMinutes: v.shop.holdMinutes,
@@ -81,7 +83,7 @@ function showLogin(msg = '') {
     <div class="field"><label class="lbl" for="pw">Password</label><input id="pw" class="input" type="password" autocomplete="current-password" required></div>
     <p class="err" id="login-err" role="alert">${esc(msg)}</p>
     <button class="btn" type="submit">Sign in</button>
-    <p class="note">Barbers use the board PIN instead. Forgotten your password? Ask TCF to reset it.</p>
+    <p class="note">Your team use the board PIN instead. Forgotten your password? Ask TCF to reset it.</p>
   </form></main>`;
   ($('#em') as HTMLInputElement).focus();
 }
@@ -160,6 +162,9 @@ function render() {
       <div class="swatches">${v.presets.map((c) => `<button type="button" class="sw${c.toUpperCase() === d.colour.toUpperCase() ? ' on' : ''}" style="background:${esc(c)}" data-colour="${esc(c)}" aria-label="Colour ${esc(c)}"></button>`).join('')}
         <input class="input hex${/^#[0-9a-f]{6}$/i.test(d.colour) ? '' : ' bad'}" data-f="colour" maxlength="7" aria-label="Custom colour (hex)" value="${esc(d.colour)}"></div>
       <div class="field"><label class="lbl" for="f-review">Google review link (optional)</label><input id="f-review" class="input" data-f="reviewUrl" type="url" placeholder="https://g.page/r/…" value="${esc(d.reviewUrl)}"></div>
+      <div class="row"><span class="k">Your team are called</span>${sel('data-s="staff" aria-label="What your team are called"', STAFF_WORDS.map((w) => [w, cap(plural(w))]), d.staff)}</div>
+      <div class="row"><span class="k">Their places are called</span>${sel('data-s="seat" aria-label="What their places are called"', SEAT_WORDS.map((w) => [w, cap(plural(w))]), d.seat)}</div>
+      <p class="note">Clients see these words on their phone, the board and the TV.</p>
     </section>
 
     <section class="sec">
@@ -179,9 +184,9 @@ function render() {
     </section>
 
     <section class="sec span2">
-      <div class="sec-h"><span class="n">IV.</span><span class="t">Chairs &amp; services</span><button type="button" class="link" data-panel="addBarber">Add a barber</button></div>
+      <div class="sec-h"><span class="n">IV.</span><span class="t">${d.staff === 'barber' ? 'Chairs' : esc(cap(plural(d.staff)))} &amp; services</span><button type="button" class="link" data-panel="addBarber">Add ${esc(aWord(d.staff))}</button></div>
       <div class="tbl" style="--cols:${cols}">
-        <div class="tbl-row tbl-head"><span>Barber</span>${activeSvc.map((s) => `<span>${esc(s.name)}</span>`).join('')}<span>Bookings</span><span>Today</span></div>
+        <div class="tbl-row tbl-head"><span>${esc(cap(d.staff))}</span>${activeSvc.map((s) => `<span>${esc(s.name)}</span>`).join('')}<span>Bookings</span><span>Today</span></div>
         ${d.barbers.map((b) => {
           const vb = v.barbers.find((x) => x.id === b.id);
           const cells = activeSvc.map((s) => {
@@ -197,7 +202,7 @@ function render() {
             <span>${b.takesBookings ? 'Takes bookings' : '<span class="st-muted">No bookings</span>'}</span><span class="${today === 'Working' ? 'st-ok' : 'st-muted'}">${esc(today)}</span></div>`;
         }).join('')}
       </div>
-      <p class="note" style="padding-top:4px">Averages learn from every Finished tap. A barber is only offered for the services ticked here, in the line and for bookings. Tap a name to edit; tap a learned time to reset it.</p>
+      <p class="note" style="padding-top:4px">Averages learn from every Finished tap. ${esc(cap(aWord(d.staff)))} is only offered for the services ticked here, in the line and for bookings. Tap a name to edit; tap a learned time to reset it.</p>
       <div class="adders"><button type="button" class="link" data-panel="services">Edit services</button></div>
     </section>
 
@@ -253,30 +258,30 @@ function panelHtml(p: Panel): { title: string; html: string } {
   const v = view as View, d = draft as Draft;
   if (p.kind === 'barber') {
     const b = d.barbers.find((x) => x.id === p.id);
-    if (!b) return { title: 'Barber', html: '' };
+    if (!b) return { title: esc(cap(d.staff)), html: '' };
     const days = 'MTWTFSS'.split('').map((ch, i) => `<button type="button" class="day${b.workingDays[i] === '1' ? ' on' : ''}" data-bday="${i}" aria-pressed="${b.workingDays[i] === '1'}">${ch}</button>`).join('');
     const svc = d.services.filter((s) => s.active).map((s) => {
       const on = !b.services || b.services.includes(s.id);
       return `<button type="button" class="tick${on ? ' on' : ''}" data-bsvc="${esc(s.id)}"><span>${esc(s.name)}</span><span class="box">${on ? '✓' : ''}</span></button>`;
     }).join('');
     return {
-      title: esc(b.name || 'Barber'),
+      title: esc(b.name || cap(d.staff)),
       html: `<div class="field"><label class="lbl" for="b-name">Name</label><input id="b-name" class="input" data-bf="name" maxlength="30" value="${esc(b.name)}"></div>
-        <div class="field"><label class="lbl" for="b-chair">Chair number</label><input id="b-chair" class="input" data-bf="chair" type="number" inputmode="numeric" min="1" max="30" value="${b.chair}"></div>
+        <div class="field"><label class="lbl" for="b-chair">${esc(cap(d.seat))} number</label><input id="b-chair" class="input" data-bf="chair" type="number" inputmode="numeric" min="1" max="30" value="${b.chair}"></div>
         <div class="lbl">Works on</div><div class="days">${days}</div>
         <div class="row"><span class="k">Takes bookings</span>${tog(b.takesBookings, 'data-bt="takesBookings"')}</div>
         <div class="lbl">Services they do</div><div class="ticks">${svc}</div>
         <p class="note">Changes are kept here until you press Save.</p>
-        <div class="btns go">${b.active ? '<button type="button" class="btn line sm danger flex" data-bt="active">Remove barber</button>' : '<button type="button" class="btn line sm flex" data-bt="active">Bring back</button>'}<button type="button" class="btn sm flex" data-close="1">Done</button></div>`
+        <div class="btns go">${b.active ? `<button type="button" class="btn line sm danger flex" data-bt="active">Remove ${esc(d.staff)}</button>` : '<button type="button" class="btn line sm flex" data-bt="active">Bring back</button>'}<button type="button" class="btn sm flex" data-close="1">Done</button></div>`
     };
   }
   if (p.kind === 'addBarber') {
     return {
-      title: 'Add a barber',
+      title: `Add ${aWord(d.staff)}`,
       html: `<div class="field"><label class="lbl" for="nb">Name</label><input id="nb" class="input" data-pf="newBarber" maxlength="30" value="${esc(pf.newBarber)}"></div>
         ${pf.err ? `<p class="err">${esc(pf.err)}</p>` : ''}
-        <p class="note">They start on the next free chair, working Monday to Saturday, doing every service and taking bookings. Change any of that after.</p>
-        <button type="button" class="btn go" data-go="addBarber">Add barber</button>`
+        <p class="note">They start on the next free ${esc(d.seat)}, working Monday to Saturday, doing every service and taking bookings. Change any of that after.</p>
+        <button type="button" class="btn go" data-go="addBarber">Add ${esc(d.staff)}</button>`
     };
   }
   if (p.kind === 'hours') {
@@ -304,7 +309,7 @@ function panelHtml(p: Panel): { title: string; html: string } {
         <div class="lbl" style="margin-top:10px">Add a service</div>
         <div class="svc-edit"><input class="input" data-pf="svcName" maxlength="30" placeholder="Kids cut" value="${esc(pf.svcName)}"><input class="input" data-pf="svcMin" type="number" min="5" max="240" value="${esc(pf.svcMin)}" aria-label="Minutes"><button type="button" class="btn line sm" data-go="addService">Add</button></div>
         ${pf.err ? `<p class="err">${esc(pf.err)}</p>` : ''}
-        <p class="note">The usual time is used until a barber's own average is learned. Changes are kept here until you press Save.</p>
+        <p class="note">The usual time is used until each ${esc(d.staff)}'s own average is learned. Changes are kept here until you press Save.</p>
         <button type="button" class="btn go" data-close="1">Done</button>`
     };
   }
@@ -523,7 +528,7 @@ function onInput(e: Event) {
   }
   if (t.dataset.pf) { (pf as Record<string, string>)[t.dataset.pf] = t.value; if (pf.err) { pf.err = ''; const er = $('.side .err'); if (er) er.remove(); } return; }
   const b = panel?.kind === 'barber' ? d.barbers.find((y) => y.id === (panel as { id: string }).id) : null;
-  if (b && t.dataset.bf === 'name') { b.name = t.value; const h = $('.side-head .serif'); if (h) h.textContent = t.value || 'Barber'; return refreshSave(); }
+  if (b && t.dataset.bf === 'name') { b.name = t.value; const h = $('.side-head .serif'); if (h) h.textContent = t.value || cap(d.staff); return refreshSave(); }
   if (b && t.dataset.bf === 'chair') { b.chair = Number(t.value); return refreshSave(); }
   if (t.dataset.hfrom || t.dataset.hto) {
     const h = d.hours.find((y) => y.weekday === Number(t.dataset.hfrom ?? t.dataset.hto));
@@ -543,6 +548,7 @@ document.addEventListener('change', async (e) => {
   if (!draft) return;
   if (t.dataset.s) {
     const k = t.dataset.s;
+    if (k === 'staff' || k === 'seat') { draft[k] = t.value; render(); return refreshSave(); }
     if (k === 'lastBooking') draft.lastBooking = t.value || null;
     else if (k === 'bookDaysAhead' || k === 'bookNoticeMinutes' || k === 'holdMinutes') draft[k] = Number(t.value);
     return refreshSave();

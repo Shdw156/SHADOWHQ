@@ -5,11 +5,12 @@
 // Built to run unattended for days: one timer chain, the DOM is only touched when something changed,
 // and the page reloads itself once a night (around 4am, shop time).
 import { esc, localHour, mmss, pathParts, serverNow, syncClock } from './_common.ts';
+import { cap, inSeat } from '../lib/words.ts';
 
 interface Chair { barber: string; state: 'busy' | 'called' | 'break' | 'free'; guest?: string; back?: string }
 interface Next { name: string; booked: boolean; time?: string; wait?: number; who: string }
 interface View {
-  shop: { slug: string; name: string; initial: string; mark: string | null; accent: string; concept: boolean; bookingsOn: boolean; tz: string };
+  shop: { slug: string; name: string; initial: string; mark: string | null; accent: string; concept: boolean; bookingsOn: boolean; tz: string; staff: string; seat: string };
   now: number; open: boolean; message: string | null; lineWait: number; chairs: Chair[]; upNext: Next[]; qr: string;
 }
 interface Pairing { code: string; nonce: string; expiresAt: number }
@@ -86,7 +87,7 @@ function leftHtml(v: View): string {
     : `<div class="tv-row"><span class="t">${r.wait ? `≈ ${r.wait} min` : 'Next'}</span><span class="n ell">${esc(r.name)}</span><span class="s">In line · ${esc(r.who)}</span></div>`
   ).join('');
   return `<div class="tv-head"><div class="tv-mark"><div>${mark}</div></div><div class="tv-name ell">${esc(s.name)}</div><div class="tv-wait">${wait}</div></div>
-    ${chairs ? `<div class="lbl" style="margin-top:30px">In the chair</div><div class="tv-chairs${many ? ' many' : ''}" style="--n:${Math.min(Math.max(v.chairs.length, 1), 6)}">${chairs}</div>` : ''}
+    ${chairs ? `<div class="lbl" style="margin-top:30px">${esc(cap(inSeat(s.seat)))}</div><div class="tv-chairs${many ? ' many' : ''}" style="--n:${Math.min(Math.max(v.chairs.length, 1), 6)}">${chairs}</div>` : ''}
     <div class="lbl tv-nexthead"><span>Up next</span><span>Walk-ins and bookings, one line</span></div>
     <div class="tv-next">${rows || '<div class="tv-empty">The list is clear.</div>'}</div>`;
 }
@@ -160,7 +161,7 @@ function pairHtml(err: string | null): string {
     <div class="pair-mid">
       <div class="pair-l"><div class="pair-h">Pair this<br><i>screen.</i></div>
         <div class="pair-steps">
-          <div class="pair-step"><span class="n">1</span><span class="x">On the barber board, open TV screens.</span></div>
+          <div class="pair-step"><span class="n">1</span><span class="x">On the staff board, open TV screens.</span></div>
           <div class="pair-step"><span class="n">2</span><span class="x">Tap Add a screen and type this code.</span></div>
           <div class="pair-step"><span class="n">3</span><span class="x">This screen switches to your shop by itself.</span></div>
         </div></div>

@@ -1,12 +1,13 @@
 // Screens shared by the ticket and the booking page: "It's your turn.", "Enjoy the cut.", "Thanks for coming".
 import { brandHtml, esc, mmss, serverNow } from './_common.ts';
 import type { ShopHead } from './_common.ts';
+import { cap, seatedLine, wordsOf } from '../lib/words.ts';
 
 export function turnHtml(
   shop: ShopHead, who: string, called: { chair: number; barber: string; holdUntil: number } | null, onTheWay: boolean,
   cantLabel: string, cantAct = 'leave'
 ): string {
-  const where = called ? `Chair ${called.chair} with <b>${esc(called.barber)}</b>` : '';
+  const where = called ? `${esc(cap(shop.seat))} ${called.chair} with <b>${esc(called.barber)}</b>` : '';
   return `<main class="turn">
     ${brandHtml(shop, true)}
     <div class="who">${esc(who)}</div>
@@ -33,7 +34,7 @@ export function endHtml(
 ): string {
   const btn = `<a class="btn ghost h52" href="${esc(again.href)}">${esc(again.label)}</a>`;
   if (status === 'seated') {
-    return `<main class="state"><h1>Enjoy the cut.</h1><p>${seated ? `Chair ${seated.chair} with ${esc(seated.barber)}.` : ''}</p></main>`;
+    return `<main class="state"><h1>${esc(seatedLine(wordsOf(shop)))}</h1><p>${seated ? `${esc(cap(shop.seat))} ${seated.chair} with ${esc(seated.barber)}.` : ''}</p></main>`;
   }
   if (status === 'done') {
     const review = shop.reviewUrl ? `<a class="btn h52" href="${esc(shop.reviewUrl)}" target="_blank" rel="noopener noreferrer">Leave a Google review</a>` : '';

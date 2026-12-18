@@ -18,6 +18,7 @@ import { addDays, fromIso, iso, weekdayOf } from '../lib/time.ts';
 import { dayMid, dayShort, dayLong, hm } from '../lib/format.ts';
 import { verifyPassword } from '../lib/crypto.ts';
 import { cleanName, clientIp, fail, nowOf, readJson, shopHeader } from './util.ts';
+import { aWord, inSeat, wordsOf } from '../lib/words.ts';
 import type { AppEnv, C } from './util.ts';
 import { afterChange } from './hooks.ts';
 import { blockedToday } from '../sms/texts.ts';
@@ -241,12 +242,12 @@ board.post('/api/s/:shop/board/tickets/:id/call', staff(async (c, shop, now) => 
   const isBooking = row.booked_at != null;
   const from = isBooking ? ['booked'] : WALKIN_OPEN;
   if (!from.includes(row.status)) return conflict(c, shop, now);
-  if (!barber || !barber.working) return fail(c, 409, 'no_chair', `That chair isn't working today.`);
+  if (!barber || !barber.working) return fail(c, 409, 'no_chair', `That ${wordsOf(shop).seat} isn't working today.`);
   if (barber.breakUntil != null && barber.breakUntil > now) return fail(c, 409, 'no_chair', `${barber.name} is on break.`);
   if (!offers(barber, row.service_id)) return fail(c, 409, 'no_chair', `${barber.name} doesn't do ${serviceName(ctx, row.service_id).toLowerCase()}.`);
   if (isBooking && row.barber_pref !== barberId) return fail(c, 409, 'no_chair', `${row.name} is booked with ${barberName(ctx, row.barber_pref)}.`);
   if (ctx.tickets.some((t) => t.chairBarberId === barberId && (t.status === 'seated' || t.status === 'called'))) {
-    return fail(c, 409, 'no_chair', `${barber.name}'s chair isn't free yet.`);
+    return fail(c, 409, 'no_chair', `${barber.name}'s ${wordsOf(shop).seat} isn't free yet.`);
   }
   if (!isBooking && !body.force) {
     const into = runsInto(ctx, barberId, row.service_id);
@@ -257,7 +258,7 @@ board.post('/api/s/:shop/board/tickets/:id/call', staff(async (c, shop, now) => 
     { type: 'call', data: { from: row.status, chair: barber.chair, forced: !!body.force }, now },
     { sql: CHAIR_FREE, args: [shop.id, barberId, row.id] });
   if (!ok) return conflict(c, shop, now);
-  return done(c, shop, now, `Called ${row.name} to chair ${barber.chair}.`);
+  return done(c, shop, now, `Called ${row.name} to ${wordsOf(shop).seat} ${barber.chair}.`);
 }));
 
 board.post('/api/s/:shop/board/tickets/:id/seat', staff(async (c, shop, now) => {
@@ -275,13 +276,13 @@ board.post('/api/s/:shop/board/tickets/:id/seat', staff(async (c, shop, now) => 
     const b = ctx.barbers.find((x) => x.id === body.barberId);
     const busy = ctx.tickets.some((x) => x.chairBarberId === body.barberId && x.id !== row.id && (x.status === 'seated' || x.status === 'called'));
     target = b && b.working && !busy && !(b.breakUntil != null && b.breakUntil > now) && offers(b, row.service_id) ? b.id : null;
-    if (!target) return fail(c, 409, 'no_chair', `${b?.name ?? 'That barber'}'s chair isn't free yet.`);
+    if (!target) return fail(c, 409, 'no_chair', `${b?.name ?? `That ${wordsOf(shop).staff}`}'s ${wordsOf(shop).seat} isn't free yet.`);
   } else {
     target = seatTargetFor(ctx, t);
   }
   if (!target) {
     const who = isBooking || row.barber_pref ? barberName(ctx, row.barber_pref) : null;
-    return fail(c, 409, 'no_chair', who ? `${who}'s chair isn't free yet.` : 'No free chair yet.');
+    return fail(c, 409, 'no_chair', who ? `${who}'s ${wordsOf(shop).seat} isn't free yet.` : `No free ${wordsOf(shop).seat} yet.`);
   }
   const barber = ctx.barbers.find((b) => b.id === target)!;
   if (!isBooking && !body.force) {
@@ -411,7 +412,7 @@ board.post('/api/s/:shop/board/walkins', staff(async (c, shop, now) => {
   const serviceId = String(body.serviceId ?? '');
   if (!activeServices(ctx).some((s) => s.id === serviceId)) return fail(c, 400, 'invalid', 'Choose a service.');
   const pref = body.barberPref ? String(body.barberPref) : null;
-  if (pref && !ctx.barberRows.some((b) => b.id === pref && b.active)) return fail(c, 400, 'invalid', 'Choose a barber.');
+  if (pref && !ctx.barberRows.some((b) => b.id === pref && b.active)) return fail(c, 400, 'invalid', `Choose ${aWord(wordsOf(shop).staff)}.`);
   const pos = walkinQueue(ctx).length + 1;
   let name = cleanName(body.name);
   if (!name) {
@@ -474,7 +475,7 @@ board.post('/api/s/:shop/board/chairs/:barberId/break', staff(async (c, shop, no
   if (!Number.isFinite(minutes) || minutes < 5 || minutes > 240) return fail(c, 400, 'invalid', 'Choose a break between 5 minutes and 4 hours.');
   const ctx = await loadContext(c.env.DB, shop, now);
   const barber = ctx.barbers.find((b) => b.id === c.req.param('barberId'));
-  if (!barber) return fail(c, 404, 'not_found', 'That barber has gone.');
+  if (!barber) return fail(c, 404, 'not_found', `That ${wordsOf(shop).staff} has gone.`);
   const until = now + minutes * MIN;
   const covered = bookedFor(ctx, barber.id).find((t) => bookingStart(t) < until && (t.bookedEnd ?? bookingStart(t)) > now);
   if (covered && !body.force) {
@@ -490,12 +491,12 @@ board.post('/api/s/:shop/board/chairs/:barberId/break', staff(async (c, shop, no
 board.post('/api/s/:shop/board/chairs/:barberId/back', staff(async (c, shop, now) => {
   const id = c.req.param('barberId') ?? '';
   const b = await c.env.DB.prepare('SELECT name FROM barbers WHERE id = ? AND shop_id = ?').bind(id, shop.id).first<{ name: string }>();
-  if (!b) return fail(c, 404, 'not_found', 'That barber has gone.');
+  if (!b) return fail(c, 404, 'not_found', `That ${wordsOf(shop).staff} has gone.`);
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE barbers SET break_until = NULL WHERE id = ? AND shop_id = ?').bind(id, shop.id),
     eventStmt(c.env.DB, shop.id, null, 'back', { barber: id }, now)
   ]);
-  return done(c, shop, now, `${b.name} is back in the chair.`);
+  return done(c, shop, now, `${b.name} is back ${inSeat(wordsOf(shop).seat)}.`);
 }));
 
 // ── Pause / resume (§4) ──────────────────────────────────────────────────────

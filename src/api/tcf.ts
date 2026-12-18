@@ -9,6 +9,7 @@ import type { AppEnv, C } from './util.ts';
 import { clearTcfCookie, issueTcfCookie, tcfAllowed } from './auth.ts';
 import { allowlist, COUNTED } from '../sms/texts.ts';
 import { afterChange } from './hooks.ts';
+import { KINDS, cap, isKind, wordsOf } from '../lib/words.ts';
 
 export const tcf = new Hono<AppEnv>();
 
@@ -19,8 +20,9 @@ export const PLANS = ['starter', 'pro'];
  * repeats this exact condition, so every events query here starts with it. */
 const TCF_EVENTS = "type IN ('request_pro','request_topup','sms_sender_refused','sms_undelivered')";
 const DAY = 86_400_000;
+/** Every table whose rows belong to a shop (migrations/0001), children first. Used to delete a shop. */
+export const SHOP_TABLES = ['text_log', 'events', 'tickets', 'averages', 'services', 'barbers', 'hours', 'closures', 'screens', 'owners'] as const;
 const RESERVED = new Set(['admin', 'tcf', 'tv', 'api', 'board', 'book', 'join', 'ticket', 'booking', 'privacy', 's', 't', 'b', 'www', 'chairline', 'static', 'js', 'css']);
-const DEFAULT_SERVICES = [['Skin fade', 30], ['Haircut', 25], ['Beard trim', 15]] as const;
 // Monday–Friday 9:00–18:00, Saturday 9:00–17:00, Sunday closed. The owner changes these in settings.
 const DEFAULT_HOURS: Record<number, [string, string] | null> = { 1: ['09:00', '18:00'], 2: ['09:00', '18:00'], 3: ['09:00', '18:00'], 4: ['09:00', '18:00'], 5: ['09:00', '18:00'], 6: ['09:00', '17:00'], 0: null };
 
@@ -61,12 +63,12 @@ function admin(h: Handler) {
 interface ShopListRow {
   id: string; slug: string; name: string; plan: string; text_allowance: number; text_topup: number; is_concept: number;
   paused: number; created_at: string; timezone: string; owner_email: string | null; screens: number; barbers: number;
-  sender_refused: number; undelivered: number;
+  sender_refused: number; undelivered: number; staff_word: string; seat_word: string;
 }
 
 async function shopList(c: C, now: number) {
   const db = c.env.DB;
-  const shops = (await db.prepare(`SELECT s.id, s.slug, s.name, s.plan, s.text_allowance, s.text_topup, s.is_concept, s.paused, s.created_at, s.timezone,
+  const shops = (await db.prepare(`SELECT s.id, s.slug, s.name, s.plan, s.text_allowance, s.text_topup, s.is_concept, s.paused, s.created_at, s.timezone, s.staff_word, s.seat_word,
       (SELECT email FROM owners o WHERE o.shop_id = s.id LIMIT 1) AS owner_email,
       (SELECT COUNT(*) FROM screens x WHERE x.shop_id = s.id) AS screens,
       (SELECT COUNT(*) FROM barbers x WHERE x.shop_id = s.id AND x.active = 1) AS barbers,
@@ -86,6 +88,7 @@ async function shopList(c: C, now: number) {
     out.push({
       id: s.id, slug: s.slug, name: s.name, plan: s.plan, allowance: s.text_allowance, topup: s.text_topup, used: used?.n ?? 0,
       concept: !!s.is_concept, paused: !!s.paused, createdAt: s.created_at, ownerEmail: s.owner_email, screens: s.screens, barbers: s.barbers,
+      ...wordsOf(s),
       today: { walkins: todayCounts?.walkins ?? 0, bookings: todayCounts?.bookings ?? 0 },
       joinUrl: appUrl(c.env, `/s/${s.slug}`),
       // §8/§15: the shop's own sender name was refused in the last 30 days, so its texts go from TCF's sender.
@@ -184,6 +187,10 @@ tcf.post('/api/tcf/shops', admin(async (c, now) => {
   const allowance = Number(b.allowance ?? 200);
   if (!Number.isInteger(allowance) || allowance < 0 || allowance > 100_000) return fail(c, 400, 'invalid', 'The text allowance should be a whole number.', { field: 'allowance' });
   const concept = !!b.concept;
+  // The type of business sets the words clients see and the starter services. Left out: a barbershop, as before.
+  if (b.kind !== undefined && !isKind(b.kind)) return fail(c, 400, 'invalid', 'Pick the type of business.', { field: 'kind' });
+  const kind = isKind(b.kind) ? b.kind : 'barber';
+  const k = KINDS[kind];
   if (await db.prepare('SELECT 1 FROM shops WHERE slug = ?').bind(slug).first()) return fail(c, 409, 'taken', 'That link name is already used.', { field: 'slug' });
   if (await db.prepare('SELECT 1 FROM owners WHERE email = ?').bind(email).first()) return fail(c, 409, 'taken', 'That email already owns a shop.', { field: 'ownerEmail' });
 
@@ -196,14 +203,14 @@ tcf.post('/api/tcf/shops', admin(async (c, now) => {
   const short = name.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean)[0]?.slice(0, 11) || null;
   const stmts: D1PreparedStatement[] = [
     db.prepare(`INSERT INTO shops (id, slug, name, short_name, colour, plan, text_allowance, text_topup, hold_minutes, paused, bookings_on, first_free_on,
-        book_days_ahead, book_notice_minutes, last_booking, board_pin_hash, display_key, timezone, is_concept, created_at)
-        VALUES (?, ?, ?, ?, '#C9A96E', ?, ?, 0, 10, 0, 1, 1, 14, 30, NULL, ?, ?, 'Europe/London', ?, ?)`)
-      .bind(shopId, slug, name, short, plan, allowance, pinHash, randomToken(24), concept ? 1 : 0, created),
+        book_days_ahead, book_notice_minutes, last_booking, board_pin_hash, display_key, timezone, is_concept, created_at, staff_word, seat_word)
+        VALUES (?, ?, ?, ?, '#C9A96E', ?, ?, 0, 10, 0, 1, 1, 14, 30, NULL, ?, ?, 'Europe/London', ?, ?, ?, ?)`)
+      .bind(shopId, slug, name, short, plan, allowance, pinHash, randomToken(24), concept ? 1 : 0, created, k.staff, k.seat),
     db.prepare('INSERT INTO owners (id, shop_id, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').bind(newId('own'), shopId, email, pwHash, created),
     ...Object.entries(DEFAULT_HOURS).map(([wd, h]) => db.prepare('INSERT INTO hours (shop_id, weekday, opens, closes) VALUES (?, ?, ?, ?)').bind(shopId, Number(wd), h?.[0] ?? null, h?.[1] ?? null)),
-    ...DEFAULT_SERVICES.map(([n, m], i) => db.prepare('INSERT INTO services (id, shop_id, name, default_minutes, sort, active) VALUES (?, ?, ?, ?, ?, 1)').bind(newId('svc'), shopId, n, m, i)),
-    db.prepare(`INSERT INTO barbers (id, shop_id, name, chair, working_days, active, takes_bookings, services) VALUES (?, ?, 'Barber 1', 1, '1111110', 1, 1, NULL)`).bind(newId('brb'), shopId),
-    eventStmt(db, shopId, null, 'shop_created', { by: 'tcf', plan, allowance, concept }, now)
+    ...k.services.map(([n, m], i) => db.prepare('INSERT INTO services (id, shop_id, name, default_minutes, sort, active) VALUES (?, ?, ?, ?, ?, 1)').bind(newId('svc'), shopId, n, m, i)),
+    db.prepare(`INSERT INTO barbers (id, shop_id, name, chair, working_days, active, takes_bookings, services) VALUES (?, ?, ?, 1, '1111110', 1, 1, NULL)`).bind(newId('brb'), shopId, `${cap(k.staff)} 1`),
+    eventStmt(db, shopId, null, 'shop_created', { by: 'tcf', plan, allowance, concept, kind }, now)
   ];
   await db.batch(stmts);
   return c.json({
@@ -231,6 +238,28 @@ tcf.post('/api/tcf/shops/:id', admin(async (c, now) => {
   await afterChange(c, id); // a bigger allowance sends any text that was waiting for it
   return c.json({ ok: true, toast: 'Saved.', ...(await shopList(c, now)) });
 }));
+
+/** Delete a shop and every row that belongs to it: the end of a salon's agreement (clauses 5.11 and 8.4).
+ * TCF types the shop's link name to confirm. Nothing of the shop is kept; other shops are untouched. */
+tcf.post('/api/tcf/shops/:id/delete', admin(async (c, now) => {
+  const db = c.env.DB;
+  const id = c.req.param('id') ?? '';
+  const b = await readJson(c);
+  const shop = await db.prepare('SELECT id, slug, name FROM shops WHERE id = ?').bind(id).first<{ id: string; slug: string; name: string }>();
+  if (!shop) return fail(c, 404, 'not_found', 'That shop has gone.');
+  if (String(b.confirm ?? '').trim().toLowerCase() !== shop.slug) {
+    return fail(c, 400, 'invalid', `Type ${shop.slug} exactly to delete ${shop.name}.`, { field: 'confirm' });
+  }
+  await db.batch([
+    db.prepare('DELETE FROM pair_codes WHERE screen_id IN (SELECT id FROM screens WHERE shop_id = ?)').bind(id),
+    ...SHOP_TABLES.map((t) => db.prepare(`DELETE FROM ${t} WHERE shop_id = ?`).bind(id)),
+    // Rate-limit keys hold a phone number or IP with the shop id inside (join:phone:<shop>:<phone>); they'd expire in 2 days anyway.
+    db.prepare("DELETE FROM rate_limits WHERE instr(key, ':' || ?1 || ':') > 0 OR substr(key, -length(':' || ?1)) = ':' || ?1").bind(id),
+    db.prepare('DELETE FROM shops WHERE id = ?').bind(id)
+  ]);
+  return c.json({ ok: true, toast: `${shop.name} and all its data are deleted.`, ...(await shopList(c, now)) });
+}));
+
 
 /** Top-ups are extra texts on top of the monthly allowance. They don't reset on the 1st; they're used once the month's allowance runs out. */
 tcf.post('/api/tcf/shops/:id/topup', admin(async (c, now) => {
