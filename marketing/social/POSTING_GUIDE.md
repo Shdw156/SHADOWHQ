@@ -39,7 +39,7 @@ Keep to these rules for every new episode. They are what makes the series ours.
 | 10 | **Running late** | 17s | Hair salon. Hannah's bus is stuck at a red light. She taps Running late. Her 4:00 slides to 4:10 on Ella's day, and a quick walk-in fills the gap. The bus moves, and Hannah sits down at 4:10. |
 | 11 | **First free** | 17s | Hair salon. Two people on the sofa wait for Ella. Nia scans the poster and picks First free. Three threads run from her to the three chairs while she has a coffee. One text, and the first chair to free up is hers. |
 
-Films 04 and 09–11 are for hair salons, so their client is sage green. The others are for nail bars. **Films 09–11 come with their own sound.** Films 01–08 are silent: add a sound inside the app (see "Sound").
+Films 04 and 09–11 are for hair salons, so their client is sage green. The others are for nail bars. **Every film comes with its own sound** (see "Sound").
 
 ## Set up the accounts (once)
 
@@ -52,10 +52,9 @@ Films 04 and 09–11 are for hair salons, so their client is sage green. The oth
 ## Sound
 
 - **Never a voice.** That's the point of the series.
-- **Films 09–11 have their own sound**, built like a short trailer: a quiet, detailed start, a drop when time starts to fly, a steady beat while the day runs, a lift when she sits down, then one hit on the Chairline name. The sound effects match the picture: phone taps, the clock racing, the shop bell, the bus doors and the text arriving.
-- That sound was made from scratch for Chairline, with no samples and no music library, so it's ours. It's safe on TikTok and Instagram business accounts. Post these three with their **original sound** and don't add app music on top.
-- TikTok business accounts can only use the **Commercial Music Library**. Pick something calm and instrumental, and keep it quiet. Or post with no sound.
-- On Instagram, use a sound the app offers your account. Same rule: calm, low volume.
+- **Every film has its own sound**, built like a short trailer: a quiet, detailed start, a drop when time starts to fly, a steady beat while the day runs, a lift when she sits down, then one hit on the Chairline name. The sound effects match the picture: phone taps, the clock racing, the text arriving, the shop bell, scissors, a coffee cup, and in Nº 02 the morning rewinding. Every film uses the same three notes when she sits down, so the series has one sound.
+- That sound was made from scratch for Chairline, with no samples and no music library, so it's ours. It's safe on TikTok and Instagram business accounts. Post every film with its **original sound** and don't add app music on top.
+- If you ever want app music instead, keep to the rules: TikTok business accounts can only use the **Commercial Music Library**, and on Instagram use a sound the app offers your account. Calm, instrumental, low volume.
 - Never use a song you don't have the rights to.
 
 ## Covers
@@ -188,8 +187,9 @@ node render.cjs still src/e1-saturday.html frame.png 1080 1920 5.4
 
 The first set (`v1`–`v6`, `posts.html`) is still in `src/` and renders the same way.
 
-The sound for 09–11 is made by `sound/score.py` (needs Python with numpy and scipy). After re-rendering a film, put its sound back in with:
+The sound for every film is made by `sound/score.py` (needs Python with numpy and scipy). After re-rendering a film, put its sound back in (all films, or just the numbers you name):
 
 ```
-python3 sound/score.py 09 10 11
+python3 sound/score.py
+python3 sound/score.py 01 09
 ```

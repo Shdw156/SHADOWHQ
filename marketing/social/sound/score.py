@@ -627,7 +627,378 @@ def film_11():
     return M
 
 
+# ---------------------------------------------------------------- shared moments
+
+def opening(M, dur, chord=EM9, g=0.6, fc=1100):
+    M.put(pad(chord, dur, fc=fc, a=0.5, r=0.3), 0, g, bus='music', rev=0.35)
+
+
+def walking(M, a, b, g=0.06):
+    """A light walking figure under the opening."""
+    for i, x in enumerate(grid(a, b, 0.5)):
+        M.put(pluck(m(['E4', 'B4', 'D5', 'B4'][i % 4]), 1.5, 0.6, 0.45), x, g, pan=0.2, rev=0.3)
+
+
+def phone_in(M, t):
+    M.put(whoosh(0.45), t - 0.08, 0.08, rev=0.1)
+
+
+def phone_out(M, t):
+    M.put(whoosh(0.45, up=False), t - 0.1, 0.07, rev=0.1)
+
+
+def taps(M, *times, pan=0.3, g=0.22):
+    for x in times:
+        M.put(tap(), x, g, pan=pan, rev=0.08)
+
+
+def ping(M, t, note='G5', g=0.08, pan=0.0):
+    M.put(bell(m(note), 1.6, 0.6), t, g, pan=pan, rev=0.3)
+
+
+def sigh(M, t, g=0.10, pan=0.0):
+    """Someone sees the queue and gives up: two soft notes falling."""
+    M.put(pluck(m('D5'), 1.6, 0.7, 0.4), t, g, pan=pan, rev=0.35)
+    M.put(pluck(m('A4'), 1.8, 0.8, 0.4), t + 0.16, g * 0.9, pan=pan, rev=0.35)
+
+
+def time_flies(M, t, dur, chord=CLOW, root='C2', fc=600, g=0.6):
+    """The drop when the clock starts racing: a hit, a low chord, the deep note."""
+    M.put(drop(), t, g, bus='low', rev=0.25)
+    M.put(pad(chord, dur, fc=fc, a=0.08, r=0.3), t, 0.5, bus='music', rev=0.4)
+    M.put(sub(m(root) - 12, dur, 0.05, 0.3), t, 0.2, bus='low', rev=0)
+
+
+def the_text(M, t, hold=1.3):
+    """The one text: the phone buzzes, the chime, a bright chord over the stop."""
+    M.put(buzz(), t, 0.10, pan=0.1, rev=0.1)
+    text_chime(M, t + 0.02)
+    if hold:
+        M.put(pad(CMAJ9, hold, fc=1700, a=0.03, r=0.6, air=0.8), t, 0.42, bus='music', rev=0.45)
+
+
+def heading_back(M, a, b, root='D2'):
+    """She walks back: a lifted chord and a calm heartbeat until she sits."""
+    M.put(pad(D69, b - a + 0.2, fc=1400, a=0.4, r=0.4, air=0.5), a, 0.45, bus='music', rev=0.35)
+    pulse(M, a, b, [(a, m(root))], kick_g=0.55, eighths=False)
+
+
+def seated(M, t):
+    """She sits down: the three-note Chairline motif over the home chord."""
+    motif(M, t)
+    M.put(pad(GADD9, 1.6, fc=1600, a=0.05, r=0.8, air=0.6), t, 0.5, bus='music', rev=0.4)
+    M.put(sub(m('G1'), 1.4, 0.05, 0.8), t, 0.25, bus='low', rev=0)
+
+
+def place_moves(M, times, notes=('E5', 'G5', 'A5', 'B5')):
+    """Her place in line moves up."""
+    for i, x in enumerate(times):
+        M.put(pluck(m(notes[i % len(notes)]), 2.2, 1.0), x, 0.15, pan=(-0.3, 0.3)[i % 2], rev=0.35)
+
+
+def thud(M, t, g=0.16):
+    """A block landing on the day."""
+    n = N(0.4)
+    tt = ts(n)
+    f = 60 + 60 * np.exp(-tt / 0.02)
+    M.put(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.09) * ramp(n, 0.001, 0.05), t, g, rev=0.1, bus='low')
+
+
+def typing(M, a, b, g=0.05):
+    """Typing at an office keyboard."""
+    x = a
+    while x < b:
+        n = N(0.03)
+        tt = ts(n)
+        k = bp(noise(n), 900, 4000) * np.exp(-tt / 0.004)
+        M.put(k, x, g * float(RNG.uniform(0.6, 1)), pan=-0.25, rev=0.05)
+        x += float(RNG.uniform(0.07, 0.16)) + (0.35 if RNG.random() < 0.12 else 0)
+
+
+def rewind(M, a, b):
+    """Time running backwards: a falling sweep and the clock ticking in reverse, faster and faster."""
+    n = N(b - a)
+    y = _sweep(n, 6000, 250, width=0.5, curve=0.7) * np.sin(np.pi * np.linspace(0, 1, n)) ** 0.8
+    mm = m('G5') - 24 * np.linspace(0, 1, n) ** 1.3
+    g = np.sin(2 * np.pi * np.cumsum(hz(mm)) / SR) * np.sin(np.pi * np.linspace(0, 1, n)) * 0.3
+    M.put(y + g, a, 0.30, rev=0.3)
+    M.put(pad(EMLOW, b - a + 0.1, fc=500, a=0.05, r=0.2), a, 0.35, bus='music', rev=0.3)
+    x, step = a, 0.2
+    while x < b - 0.02:
+        M.put(tick(), x, 0.10, pan=-0.25, rev=0.05)
+        x += step
+        step = max(0.045, step * 0.8)
+
+
+# ---------------------------------------------------------------- films 01-08
+
+def film_01():
+    """Saturday: a full nail bar. She takes her place, has a coffee, gets one text, walks back in."""
+    D = 17.5
+    M = Mix(D)
+    M.put(street(D), 0, 0.022, bus='amb', rev=0)
+    opening(M, 6.3)
+    walking(M, 0.5, 5.9)
+    sigh(M, 1.75, pan=0.35)                                        # someone gives up and leaves
+    ping(M, 2.28)                                                  # she sees the full room
+    M.put(scan(), 3.08, 0.10, pan=0.2, rev=0.2)
+    phone_in(M, 3.45)
+    booked_chime(M, 3.62)                                          # 4th in line
+    M.put(clink(), 6.1, 0.06, pan=0.3, rev=0.25)
+    time_flies(M, 6.0, 2.8)
+    ff_ticks(M, 6.0, 8.8)
+    pulse(M, 6.5, 8.8, [(6.5, m('C2'))])
+    place_moves(M, (7.2, 8.3))
+    M.put(riser(0.85, 400, 6000), 7.95, 0.10, rev=0.1)
+    the_text(M, 8.8)
+    heading_back(M, 9.3, 11.6)
+    place_moves(M, (9.85,), ('A5',))                               # YOU'RE NEXT
+    ping(M, 10.3, 'B5', 0.09)                                      # it's her turn
+    seated(M, 11.6)
+    phone_out(M, 11.75)
+    ending(M, 12.0, 13.4, 14.25, D)
+    return M
+
+
+def film_02():
+    """The U-turn: a morning of people turning away, rewound, then the same day with the poster."""
+    D = 18.5
+    M = Mix(D)
+    M.put(street(D), 0, 0.022, bus='amb', rev=0)
+    opening(M, 6.05, fc=900)
+    ff_ticks(M, 0.7, 5.7, g=0.08)
+    pulse(M, 1.0, 5.7, [(1.0, m('E2'))], kick_g=0.35, bass_g=0.12, eighths=False)
+    for i, a in enumerate((0.7, 1.25, 1.8, 2.35, 2.9, 3.45)):      # each one reaches the door and shakes their head
+        sigh(M, a + 1.0, g=0.09, pan=(-0.4, 0.4)[i % 2])
+    rewind(M, 6.0, 7.0)
+    # The same day, with the poster
+    M.put(drop(), 7.0, 0.55, bus='low', rev=0.25)
+    ping(M, 7.1, 'B5', 0.10)
+    M.put(pad(CMAJ9, 2.5, fc=1400, a=0.1, r=0.4, air=0.6), 7.0, 0.45, bus='music', rev=0.35)
+    M.put(pad(D69, 2.05, fc=1400, a=0.1, r=0.4, air=0.6), 9.4, 0.45, bus='music', rev=0.35)
+    M.put(pad(GADD9, 2.2, fc=1500, a=0.1, r=0.6, air=0.6), 11.35, 0.42, bus='music', rev=0.35)
+    ff_ticks(M, 7.4, 13.35, g=0.08)
+    pulse(M, 7.5, 13.35, [(7.5, m('C2')), (9.4, m('D2')), (11.35, m('G1'))])
+    for i, (x, note) in enumerate(zip((8.25, 8.75, 9.25, 9.75, 10.25), ('E5', 'G5', 'A5', 'B5', 'D6'))):
+        M.put(scan(), x, 0.06, pan=0.2, rev=0.2)                   # each one scans instead
+        M.put(pluck(m(note), 2.0, 1.0), x + 0.05, 0.13, pan=(-0.3, 0.3)[i % 2], rev=0.35)
+    for i, (x, note) in enumerate(zip((11.35, 11.85, 12.35, 12.85), ('G5', 'B5', 'D6', 'B5'))):
+        M.put(bell(m(note), 2.0, 0.8), x, 0.08, pan=(-0.3, 0.3)[i % 2], rev=0.35)
+    seated(M, 13.35)
+    ending(M, 13.8, 15.0, 15.95, D)
+    return M
+
+
+def film_03():
+    """The gap: Mia's day as blocks. Bookings stay put, walk-ins fill the gaps, Kim gets her time."""
+    D = 17.0
+    M = Mix(D)
+    opening(M, 2.5)
+    for x, note in ((1.32, 'B4'), (1.62, 'D5')):                   # the two bookings drop in
+        thud(M, x)
+        M.put(bell(m(note), 2.0, 0.8), x, 0.10, pan=0.2, rev=0.35)
+    thud(M, 2.32, 0.12)
+    M.put(pluck(m('G4'), 2.0, 0.9), 2.32, 0.13, pan=-0.2, rev=0.3) # Amy, a walk-in
+    time_flies(M, 2.2, 4.05, chord=EMLOW, root='E2', fc=520)
+    ff_ticks(M, 2.2, 8.5, g=0.08)
+    ff_ticks(M, 8.5, 12.2, g=0.05)
+    thud(M, 4.19, 0.12)
+    M.put(pluck(m('A4'), 2.0, 0.9), 4.19, 0.13, pan=-0.2, rev=0.3) # Priya
+    ping(M, 5.3, 'G5', 0.08)                                       # Kim walks in
+    thud(M, 5.4, 0.2)                                              # her block hits Hannah's booking: it won't fit
+    M.put(pluck(m('F3'), 0.6, 0.25, 0.3), 5.4, 0.18, rev=0.15)
+    M.put(pluck(m('B3'), 0.6, 0.25, 0.3), 5.4, 0.14, rev=0.15)
+    n = N(0.45)
+    gl = np.sin(2 * np.pi * np.cumsum(hz(m('E5') + 3 * np.linspace(0, 1, n) ** 0.7)) / SR) * ramp(n, 0.03, 0.15)
+    M.put(gl, 5.6, 0.07, pan=0.2, rev=0.35)                        # it slides on to the next free hour
+    thud(M, 6.25)
+    M.put(pluck(m('G5'), 2.4, 1.1), 6.25, 0.18, rev=0.35)          # and drops in
+    M.put(pluck(m('E5'), 2.0, 0.9), 6.3, 0.10, pan=-0.3, rev=0.3)  # Ivy, the small gap
+    M.put(pad(CMAJ9, 1.4, fc=1400, a=0.08, r=0.4, air=0.6), 6.25, 0.45, bus='music', rev=0.35)
+    pulse(M, 6.5, 7.45, [(6.5, m('C2'))])
+    M.put(pad(D69, 1.25, fc=1400, a=0.08, r=0.4, air=0.6), 7.45, 0.45, bus='music', rev=0.35)
+    pulse(M, 7.5, 8.5, [(7.5, m('D2'))])
+    seated(M, 8.5)                                                 # Kim, back at 3:00
+    M.put(pad(GMAJ9, 2.2, fc=1200, a=0.6, r=0.6), 9.6, 0.38, bus='music', rev=0.35)
+    pulse(M, 9.5, 12.2, [(9.5, m('G1'))], kick_g=0.4, bass_g=0.15, eighths=False)
+    thud(M, 10.3, 0.1)
+    M.put(bell(m('D5'), 2.0, 0.8), 10.3, 0.08, pan=0.2, rev=0.35) # Zoe, on time for her booking
+    M.put(whoosh(0.8), 12.55, 0.07, rev=0.3)                       # the blocks fold into one line
+    ending(M, 12.3, 13.45, 14.25, D)
+    return M
+
+
+def film_04():
+    """Same time next month: she rebooks from the chair, a month flies by, one reminder, back in the same chair."""
+    D = 16.0
+    M = Mix(D)
+    M.put(night(D), 0, 0.010, bus='amb', rev=0)
+    opening(M, 5.6)
+    for x in (0.6, 1.25, 1.8, 2.3, 3.1, 3.6):                      # Ella at work
+        M.put(snip(), x, 0.05, pan=-0.1, rev=0.2)
+    M.put(scan(), 2.75, 0.10, pan=0.2, rev=0.2)                    # the card at the mirror
+    phone_in(M, 2.9)
+    taps(M, 3.25, 3.5)
+    booked_chime(M, 3.85)
+    walking(M, 4.5, 5.4)
+    phone_out(M, 4.9)
+    time_flies(M, 5.4, 2.6, chord=CMAJ9, fc=900)                   # a month in three seconds
+    ff_ticks(M, 5.4, 8.0)
+    pulse(M, 5.5, 8.0, [(5.5, m('C2'))])
+    notes = ['E5', 'G5', 'A5', 'B5', 'D6']
+    for i, x in enumerate(np.arange(5.55, 7.9, 0.19)):             # other clients come and go
+        M.put(pluck(m(notes[int(RNG.integers(0, 5))]), 1.2, 0.5, 0.45), float(x), 0.05, pan=float(RNG.uniform(-0.6, 0.6)), rev=0.4)
+    M.put(riser(0.8, 400, 6000), 7.2, 0.10, rev=0.1)
+    the_text(M, 8.0)                                               # the reminder, an hour before
+    heading_back(M, 8.6, 10.2)
+    seated(M, 10.2)
+    ending(M, 10.7, 11.9, 12.85, D)
+    return M
+
+
+def film_05():
+    """Founding: the owner sends one DM at closing; next morning we set the salon up."""
+    D = 15.5
+    M = Mix(D)
+    M.put(night(D), 0, 0.012, bus='amb', rev=0)
+    opening(M, 2.1, fc=1000)
+    M.put(pad(EMLOW, 2.3, fc=700, a=0.1, r=0.3), 1.95, 0.5, bus='music', rev=0.4)
+    walking(M, 0.5, 1.9)
+    M.put(tap(), 1.95, 0.06, pan=-0.4, rev=0.1)                    # lights off
+    phone_in(M, 2.05)
+    for i in range(8):                                             # F-O-U-N-D-I-N-G
+        M.put(tap(), 2.45 + i / 13, 0.10, pan=0.25, rev=0.05)
+    taps(M, 3.1, g=0.2)
+    M.put(whoosh(0.35), 3.12, 0.07, rev=0.1)                       # sent
+    booked_chime(M, 3.2, 0.18)
+    ping(M, 3.65, 'D6', 0.06)                                      # seen
+    phone_out(M, 3.95)
+    time_flies(M, 4.15, 0.95, chord=EMLOW, root='E2', fc=480)      # overnight
+    ff_ticks(M, 4.15, 5.0)
+    M.put(tap(), 4.85, 0.06, pan=-0.4, rev=0.1)                    # lights on
+    for x in (5.0, 5.4, 5.8):
+        M.put(chirp(), x, 0.03, pan=float(RNG.uniform(-0.7, 0.7)), rev=0.35)
+    # Morning: we arrive and set up
+    M.put(pad(CMAJ9, 2.25, fc=1500, a=0.1, r=0.4, air=0.6), 5.0, 0.45, bus='music', rev=0.35)
+    M.put(pad(D69, 2.2, fc=1500, a=0.1, r=0.4, air=0.6), 7.15, 0.45, bus='music', rev=0.35)
+    pulse(M, 5.0, 9.25, [(5.0, m('C2')), (7.15, m('D2'))])
+    ping(M, 5.15, 'G5', 0.08)
+    thud(M, 6.0, 0.12)
+    M.put(bell(m('B5'), 2.0, 0.8), 6.0, 0.10, pan=0.2, rev=0.35)  # the poster goes up
+    thud(M, 6.85, 0.12)
+    M.put(bell(m('D6'), 2.0, 0.8), 6.85, 0.10, pan=-0.3, rev=0.35) # the screen goes on the wall
+    M.put(shop_bell(), 7.75, 0.10, pan=0.1, rev=0.3)               # the owner comes in
+    for i, x in enumerate((8.5, 8.95)):                            # the first clients scan
+        M.put(scan(), x, 0.07, pan=(0.2, -0.2)[i], rev=0.2)
+        M.put(pluck(m(('E5', 'G5')[i]), 2.0, 1.0), x + 0.05, 0.12, pan=(0.2, -0.2)[i], rev=0.35)
+    seated(M, 9.25)
+    ending(M, 9.9, 10.9, 11.85, D)
+    return M
+
+
+def film_06():
+    """Lunch hour: she joins from her office desk and keeps working; one text; back at her desk by 1:50."""
+    D = 19.0
+    M = Mix(D)
+    M.put(night(D), 0, 0.010, bus='amb', rev=0)
+    opening(M, 4.0)
+    typing(M, 0.3, 1.05)
+    phone_in(M, 1.15)
+    taps(M, 2.0)
+    booked_chime(M, 2.25)                                          # her place waits on the salon's bench
+    ping(M, 2.3, 'D6', 0.07, pan=-0.3)
+    ping(M, 3.55, 'D6', 0.06, pan=-0.3)
+    time_flies(M, 3.8, 1.75)
+    ff_ticks(M, 3.8, 7.55)
+    typing(M, 4.0, 7.4, g=0.035)                                   # she keeps working
+    M.put(pad(CMAJ9, 2.2, fc=1300, a=0.1, r=0.2), 5.45, 0.45, bus='music', rev=0.35)
+    pulse(M, 5.5, 7.55, [(5.5, m('C2'))])
+    place_moves(M, (5.45, 7.0))
+    M.put(riser(0.75, 400, 6000), 6.85, 0.10, rev=0.1)
+    the_text(M, 7.6)
+    heading_back(M, 8.0, 10.8)
+    place_moves(M, (9.0,), ('A5',))
+    ping(M, 9.45, 'D6', 0.07)                                      # she reaches her place
+    ping(M, 10.1, 'B5', 0.09)                                      # her turn
+    seated(M, 10.8)                                                # desk 1 with Mia
+    ff_ticks(M, 10.85, 12.4, g=0.06)
+    M.put(pad(GMAJ9, 2.6, fc=1300, a=0.6, r=0.6, air=0.4), 11.6, 0.4, bus='music', rev=0.35)
+    pulse(M, 11.5, 13.75, [(11.5, m('G1'))], kick_g=0.42, bass_g=0.14, eighths=False)
+    for x, note in zip((12.25, 12.33, 12.41, 12.49), ('B6', 'D7', 'E7', 'G7')):
+        M.put(bell(m(note), 1.2, 0.4), x, 0.05, pan=float(RNG.uniform(-0.5, 0.5)), rev=0.45)   # the shine
+    walking(M, 12.5, 13.8, g=0.05)
+    ending(M, 13.9, 14.85, 15.7, D)
+    return M
+
+
+def film_07():
+    """The empty desk: Hannah cancels from the reminder; her 2:00 finds Priya, waiting at the café."""
+    D = 17.5
+    M = Mix(D)
+    M.put(street(D), 0, 0.020, bus='amb', rev=0)
+    opening(M, 5.35)
+    the_text(M, 1.45, hold=0)                                    # the reminder, an hour before
+    M.put(clink(), 1.8, 0.05, pan=0.35, rev=0.25)                  # Priya at the café
+    taps(M, 2.45)
+    phone_in(M, 2.85)
+    taps(M, 3.55)                                                  # Cancel booking
+    M.put(bell(m('D6'), 2.0, 0.8), 3.8, 0.12, pan=0.2, rev=0.3)    # cancelled
+    M.put(bell(m('G5'), 2.0, 0.8), 3.88, 0.10, pan=0.2, rev=0.3)
+    phone_out(M, 4.75)
+    n = N(0.95)
+    gl = np.sin(2 * np.pi * np.cumsum(hz(m('D5') + 5 * np.linspace(0, 1, n) ** 0.8)) / SR) * ramp(n, 0.05, 0.2)
+    M.put(gl, 4.35, 0.08, pan=0.3, rev=0.35)                       # the 2:00 lets go and finds Priya
+    ping(M, 4.95, 'B5', 0.09, pan=0.3)
+    M.put(pluck(m('G5'), 2.4, 1.1), 5.3, 0.16, pan=0.3, rev=0.35)  # it's hers
+    time_flies(M, 5.15, 1.3)
+    ff_ticks(M, 5.15, 8.15)
+    M.put(pad(CMAJ9, 1.85, fc=1300, a=0.1, r=0.2), 6.4, 0.45, bus='music', rev=0.35)
+    pulse(M, 6.5, 8.15, [(6.5, m('C2'))])
+    M.put(riser(0.75, 400, 6000), 7.45, 0.10, rev=0.1)
+    the_text(M, 8.2)                                               # Priya's text
+    heading_back(M, 8.75, 11.05)
+    seated(M, 11.05)                                               # 2:00, Mia's desk is never empty
+    ending(M, 12.4, 13.3, 14.15, D)
+    return M
+
+
+def film_08():
+    """The window: the live wait on the street. She scans, goes to the bookshop, one text, back in."""
+    D = 17.0
+    M = Mix(D)
+    M.put(street(D), 0, 0.022, bus='amb', rev=0)
+    opening(M, 6.2)
+    walking(M, 0.5, 2.6)
+    ping(M, 2.6)                                                   # she stops at the window
+    phone_in(M, 2.75)
+    M.put(scan(), 3.95, 0.10, pan=0.2, rev=0.2)
+    booked_chime(M, 4.55)                                          # her name joins the list on the screen
+    taps(M, 4.85, g=0.08)
+    phone_out(M, 5.45)
+    time_flies(M, 6.0, 0.6)
+    ff_ticks(M, 6.0, 8.4)
+    M.put(pad(CMAJ9, 1.95, fc=1300, a=0.1, r=0.2), 6.5, 0.45, bus='music', rev=0.35)
+    pulse(M, 6.5, 8.4, [(6.5, m('C2'))])
+    for x, pan in ((6.8, 0.4), (7.62, -0.4)):                      # others stop and scan too
+        M.put(scan(), x, 0.06, pan=pan, rev=0.2)
+        M.put(pluck(m('E5' if pan > 0 else 'G5'), 2.0, 1.0), x + 0.05, 0.10, pan=pan, rev=0.35)
+    M.put(riser(0.75, 400, 6000), 7.65, 0.10, rev=0.1)
+    the_text(M, 8.4)
+    heading_back(M, 9.0, 10.85)
+    seated(M, 10.85)
+    ending(M, 11.8, 12.9, 13.75, D)
+    return M
+
+
 FILMS = {
+    '01': (film_01, '01-saturday.mp4'),
+    '02': (film_02, '02-the-u-turn.mp4'),
+    '03': (film_03, '03-the-gap.mp4'),
+    '04': (film_04, '04-same-time-next-month.mp4'),
+    '05': (film_05, '05-founding.mp4'),
+    '06': (film_06, '06-lunch-hour.mp4'),
+    '07': (film_07, '07-the-empty-desk.mp4'),
+    '08': (film_08, '08-the-window.mp4'),
     '09': (film_09, '09-after-hours.mp4'),
     '10': (film_10, '10-running-late.mp4'),
     '11': (film_11, '11-first-free.mp4'),
