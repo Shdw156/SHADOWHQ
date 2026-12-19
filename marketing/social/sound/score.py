@@ -1,0 +1,664 @@
+#!/usr/bin/env python3
+"""Sound for "The line" films.
+
+Every sound here is made from scratch with maths (no samples, no music library),
+so the audio is ours to use anywhere, including TikTok business accounts.
+
+The shape works like a short trailer:
+  a quiet, detailed opening  ->  a drop when time starts to fly
+  ->  a steady pulse while the day runs  ->  a release when she sits down
+  ->  a rising swell as her line straightens  ->  one hit on the Chairline name, then a long tail.
+Sound effects sit on the moments in the picture (taps, the text, the shop bell, the bus doors).
+
+Usage (from marketing/social):
+  python3 sound/score.py 09 10 11        # writes the sound into export/videos/NN-*.mp4
+  python3 sound/score.py 09 --wav a.wav  # only write the WAV
+
+Needs: numpy, scipy (pip install numpy scipy) and ffmpeg.
+"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+import scipy.signal as sg
+from scipy.io import wavfile
+from scipy.ndimage import minimum_filter1d
+
+SR = 48000
+RNG = np.random.default_rng(11)
+HERE = os.path.dirname(os.path.abspath(__file__))
+VIDEOS = os.path.join(HERE, '..', 'export', 'videos')
+
+
+def N(sec):
+    return int(round(sec * SR))
+
+
+def ts(n):
+    return np.arange(n) / SR
+
+
+def hz(m):
+    return 440.0 * 2 ** ((np.asarray(m, dtype=float) - 69) / 12)
+
+
+_PC = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6,
+       'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
+
+
+def m(name):
+    g = re.fullmatch(r'([A-G][#b]?)(-?\d)', name)
+    return _PC[g[1]] + 12 * (int(g[2]) + 1)
+
+
+def ch(s):
+    return [m(x) for x in s.split()]
+
+
+def lp(x, fc, order=2):
+    return sg.sosfilt(sg.butter(order, fc, 'low', fs=SR, output='sos'), x, axis=0)
+
+
+def hp(x, fc, order=2):
+    return sg.sosfilt(sg.butter(order, fc, 'high', fs=SR, output='sos'), x, axis=0)
+
+
+def bp(x, lo, hi, order=2):
+    return sg.sosfilt(sg.butter(order, [lo, hi], 'band', fs=SR, output='sos'), x, axis=0)
+
+
+def ramp(n, a, r):
+    """Smooth (raised-cosine) attack a and release r, in seconds, over n samples."""
+    e = np.ones(n)
+    na, nr = min(n, max(1, N(a))), min(n, max(1, N(r)))
+    e[:na] = 0.5 - 0.5 * np.cos(np.pi * np.arange(na) / na)
+    e[n - nr:] *= 0.5 + 0.5 * np.cos(np.pi * np.arange(nr) / nr)
+    return e
+
+
+def noise(n):
+    return RNG.standard_normal(n)
+
+
+def pink(n):
+    X = np.fft.rfft(noise(n))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    X /= np.maximum(f, 20) ** 0.5
+    y = np.fft.irfft(X, n)
+    return y / (np.std(y) + 1e-12)
+
+
+# ---------------------------------------------------------------- instruments
+
+def _saw(f, n, fc, cap=36):
+    """Band-limited, soft-filtered saw made from sines."""
+    t = ts(n)
+    out = np.zeros(n)
+    k = 1
+    while k * f < min(fc * 3, 15000) and k <= cap:
+        a = (1 / k) / np.sqrt(1 + (k * f / fc) ** 4)
+        out += a * np.sin(2 * np.pi * k * f * t + RNG.uniform(0, 2 * np.pi))
+        k += 1
+    return out
+
+
+def pad(notes, dur, fc=1200, a=1.2, r=1.6, air=0.0):
+    """Warm, slowly moving chord. Stereo: each side is detuned the other way."""
+    n = N(dur)
+    t = ts(n)
+    L, R = np.zeros(n), np.zeros(n)
+    for mn in notes:
+        f = float(hz(mn))
+        L += _saw(f * 2 ** (-5 / 1200), n, fc) + 0.5 * _saw(f * 2 ** (3 / 1200), n, fc)
+        R += _saw(f * 2 ** (5 / 1200), n, fc) + 0.5 * _saw(f * 2 ** (-3 / 1200), n, fc)
+    lfo = 1 + 0.07 * np.sin(2 * np.pi * 0.21 * t + RNG.uniform(0, 6))
+    e = ramp(n, a, r) * lfo / (len(notes) * 1.6)
+    st = np.stack([L * e, R * e], 1)
+    if air:
+        h = hp(np.stack([pink(n), pink(n)], 1), 5000) * 0.04 * air
+        st += h * e[:, None]
+    return st
+
+
+def pluck(mn, dur=2.6, dec=1.1, bright=0.55):
+    """Soft felt-piano / mallet note."""
+    f = float(hz(mn))
+    n = N(dur)
+    t = ts(n)
+    out = np.zeros(n)
+    for k in range(1, 9):
+        fk = k * f * np.sqrt(1 + 0.00035 * k * k)
+        if fk > 15000:
+            break
+        a = (1 / k ** 1.5) * bright ** (k - 1)
+        out += a * np.sin(2 * np.pi * fk * t + RNG.uniform(0, 6)) * np.exp(-t * (1 + 0.8 * (k - 1)) / dec)
+    out *= np.minimum(1, t / 0.004)
+    out += lp(noise(n), 2400) * np.exp(-t / 0.004) * 0.08
+    return out * ramp(n, 0.0005, 0.05)
+
+
+def bell(mn, dur=3.0, dec=1.3):
+    """Glassy bell; used for the text and for the Chairline motif."""
+    f = float(hz(mn))
+    n = N(dur)
+    t = ts(n)
+    parts = [(1, 1, 1), (2.0, 0.42, 0.7), (3.01, 0.2, 0.45), (4.22, 0.1, 0.3), (5.41, 0.05, 0.22)]
+    out = sum(a * np.sin(2 * np.pi * f * r * t + RNG.uniform(0, 6)) * np.exp(-t / (dec * d))
+              for r, a, d in parts if f * r < 9000)
+    return out * np.minimum(1, t / 0.002) * ramp(n, 0.0005, 0.05)
+
+
+def tap():
+    """A finger tap on a phone screen."""
+    n = N(0.06)
+    t = ts(n)
+    nz = bp(noise(n), 1800, 6000) * np.exp(-t / 0.0025)
+    blip = np.sin(2 * np.pi * 1650 * t) * np.exp(-t / 0.010) * 0.5
+    return (nz * 0.6 + blip) * ramp(n, 0.0003, 0.01)
+
+
+def tick(accent=False):
+    """Clock tick for the fast-forward."""
+    n = N(0.03)
+    t = ts(n)
+    nz = lp(hp(noise(n), 3000), 9000) * np.exp(-t / 0.0016)
+    tone = np.sin(2 * np.pi * (4200 if accent else 3600) * t) * np.exp(-t / 0.004) * 0.4
+    return (nz + tone) * (1 if accent else 0.6)
+
+
+def kick(f0=44, f1=115):
+    """Soft, round heartbeat kick."""
+    n = N(0.7)
+    t = ts(n)
+    f = f0 + (f1 - f0) * np.exp(-t / 0.035)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    body = (np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.exp(-t / 0.26)
+    click = lp(noise(n), 1500) * np.exp(-t / 0.003) * 0.18
+    return (body + click) * np.minimum(1, t / 0.0008) * ramp(n, 0.0005, 0.05)
+
+
+def bass(mn, dur=0.25):
+    f = float(hz(mn))
+    n = N(dur)
+    t = ts(n)
+    s = np.sin(2 * np.pi * f * t) + 0.32 * np.sin(2 * np.pi * 2 * f * t) + 0.1 * np.sin(2 * np.pi * 3 * f * t)
+    return s * np.minimum(1, t / 0.006) * np.exp(-t / 0.13) * ramp(n, 0.001, 0.03)
+
+
+def sub(mn, dur, a=0.6, r=1.0):
+    n = N(dur)
+    return 0.45 * np.sin(2 * np.pi * float(hz(mn)) * ts(n)) * ramp(n, a, r)
+
+
+def _sweep(n, f0, f1, width=0.45, curve=1.0):
+    x = noise(n)
+    f, tt, Z = sg.stft(x, SR, nperseg=2048)
+    prog = np.clip(tt / (n / SR), 0, 1) ** curve
+    fc = f0 * (f1 / f0) ** prog
+    W = np.exp(-0.5 * (np.log(np.maximum(f[:, None], 1) / fc[None, :]) / width) ** 2)
+    _, y = sg.istft(Z * W, SR, nperseg=2048)
+    y = y[:n] if len(y) >= n else np.pad(y, (0, n - len(y)))
+    return y / (np.abs(y).max() + 1e-12)
+
+
+def riser(dur, f0=250, f1=6500, tone=None):
+    """Noise that rises in pitch and level into a hit; tone=(from, to) adds a gliding note."""
+    n = N(dur)
+    e = np.linspace(0, 1, n) ** 2.4
+    L, R = _sweep(n, f0, f1) * e, _sweep(n, f0, f1) * e
+    if tone:
+        mm = tone[0] + (tone[1] - tone[0]) * np.linspace(0, 1, n) ** 1.6
+        g = np.sin(2 * np.pi * np.cumsum(hz(mm)) / SR) * e * 0.35
+        L, R = L + g, R + g
+    st = np.stack([L, R], 1)
+    return st * ramp(n, 0.05, 0.004)[:, None]
+
+
+def whoosh(dur=0.45, up=True):
+    """A card sliding in (up) or out."""
+    n = N(dur)
+    f0, f1 = (350, 2600) if up else (2600, 350)
+    y = _sweep(n, f0, f1, width=0.6)
+    return y * np.sin(np.pi * np.linspace(0, 1, n)) ** 2
+
+
+def impact(dur=4.5):
+    """The hit on the Chairline name: a deep drop, a short thump and some air."""
+    n = N(dur)
+    t = ts(n)
+    f = 31 + 40 * np.exp(-t / 0.22)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    low = (np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.15 * np.sin(3 * ph)) * np.exp(-t / 1.2)
+    body = lp(noise(n), 700) * np.exp(-t / 0.22) * 0.55
+    thump = lp(noise(n), 3500) * np.exp(-t / 0.018) * 0.4
+    return (low + body + thump) * np.minimum(1, t / 0.0015) * ramp(n, 0.0005, 0.5)
+
+
+def drop():
+    """Smaller hit for the moment time starts to fly."""
+    n = N(2.2)
+    t = ts(n)
+    f = 36 + 30 * np.exp(-t / 0.15)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    low = (np.sin(ph) + 0.4 * np.sin(2 * ph)) * np.exp(-t / 0.7)
+    return (low + lp(noise(n), 500) * np.exp(-t / 0.12) * 0.3) * np.minimum(1, t / 0.001) * ramp(n, 0.0005, 0.3)
+
+
+def shop_bell():
+    """The little bell over a salon door."""
+    out = np.zeros(N(1.6))
+    for i, (note, g) in enumerate([('E7', 1), ('B6', 0.8), ('E7', 0.6), ('B6', 0.45), ('E7', 0.3), ('B6', 0.2)]):
+        b = bell(m(note), 1.2, 0.35) * g
+        k = N(i * 0.075)
+        out[k:k + len(b)] += b[:len(out) - k]
+    return out
+
+
+def buzz():
+    """A phone vibrating twice."""
+    n = N(0.62)
+    t = ts(n)
+    gate = (((t > 0.0) & (t < 0.2)) | ((t > 0.3) & (t < 0.5))).astype(float)
+    gate = lp(gate, 45)
+    s = np.sin(2 * np.pi * 172 * t) + 0.45 * np.sin(2 * np.pi * 344 * t + 1) + 0.2 * np.sin(2 * np.pi * 516 * t + 2)
+    s *= 1 + 0.35 * np.sin(2 * np.pi * 31 * t)
+    return lp(s, 1400) * gate
+
+
+def clink():
+    """A cup set down on a saucer."""
+    n = N(0.5)
+    t = ts(n)
+    out = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in
+              [(2390, 1, 0.12), (5130, 0.6, 0.06), (7340, 0.35, 0.04), (3610, 0.4, 0.08)])
+    return (out + hp(noise(n), 3000) * np.exp(-t / 0.003) * 0.5) * np.minimum(1, t / 0.0005)
+
+
+def snip():
+    """Scissors."""
+    out = np.zeros(N(0.12))
+    for k0 in (0, N(0.045)):
+        n = N(0.05)
+        t = ts(n)
+        s = bp(noise(n), 3000, 9000) * np.exp(-t / 0.004) + np.sin(2 * np.pi * 4300 * t) * np.exp(-t / 0.006) * 0.3
+        out[k0:k0 + n] += s
+    return out
+
+
+def hiss(dur=0.7):
+    """Bus doors opening."""
+    n = N(dur)
+    t = ts(n)
+    return hp(noise(n), 2200) * np.minimum(1, t / 0.01) * np.exp(-t / 0.25)
+
+
+def chirp():
+    """One small morning bird."""
+    out = np.zeros(N(0.5))
+    for i in range(RNG.integers(2, 4)):
+        n = N(0.07)
+        t = ts(n)
+        f = 3300 + 1500 * (t / t[-1]) ** 0.7 + RNG.uniform(-200, 200)
+        s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / t[-1]) ** 2
+        k = N(i * 0.11)
+        out[k:k + n] += s
+    return out
+
+
+def scan():
+    """The phone reading the poster's code."""
+    n = N(0.16)
+    t = ts(n)
+    f = np.where(t < 0.06, 1320, 1760)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * ramp(n, 0.003, 0.03) * np.exp(-t / 0.12)
+
+
+def car(dur=1.3):
+    n = N(dur)
+    y = lp(bp(pink(n), 120, 2400), 1800)
+    return y * np.exp(-0.5 * ((ts(n) - dur / 2) / (dur / 5)) ** 2)
+
+
+def engine(dur, f_of_t):
+    """Bus engine; f_of_t gives its pitch (Hz) over time."""
+    n = N(dur)
+    f = f_of_t(ts(n))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = sum((1 / k) * np.sin(k * ph + RNG.uniform(0, 6)) for k in range(1, 14))
+    s *= 1 + 0.5 * np.sin(ph / 3)
+    return lp(s, 380)
+
+
+def street(dur):
+    n = N(dur)
+    t = ts(n)
+    L, R = lp(pink(n), 260), lp(pink(n), 260)
+    am = 1 + 0.3 * np.sin(2 * np.pi * 0.13 * t)
+    return np.stack([L * am, R * am], 1)
+
+
+def night(dur):
+    n = N(dur)
+    return np.stack([lp(pink(n), 600), lp(pink(n), 600)], 1)
+
+
+def reverb_ir(dur=2.8, rt=2.4):
+    n = N(dur)
+    t = ts(n)
+    e = np.exp(-6.9 * t / rt)
+    w = np.clip(t / 1.3, 0, 1)
+    sides = []
+    for _ in range(2):
+        x = noise(n)
+        sides.append((lp(x, 3800) * (1 - w) + lp(x, 900) * w * 1.5) * e)
+    ir = np.stack(sides, 1)
+    ir[:N(0.012)] *= np.linspace(0, 1, N(0.012))[:, None]
+    ir = np.concatenate([np.zeros((N(0.022), 2)), ir])
+    return ir / np.sqrt((ir ** 2).sum() / 2)
+
+
+# ---------------------------------------------------------------- mixing
+
+class Mix:
+    def __init__(self, dur):
+        self.dur = dur
+        self.n = N(dur)
+        self.bus = {b: np.zeros((self.n, 2)) for b in ('music', 'fx', 'amb', 'low')}
+        self.send = np.zeros((self.n, 2))
+        self.duck = np.ones(self.n)
+
+    def put(self, sig, t, g=1.0, pan=0.0, rev=0.15, bus='fx'):
+        if sig.ndim == 1:
+            th = (pan + 1) * np.pi / 4
+            sig = np.stack([sig * np.cos(th), sig * np.sin(th)], 1) * np.sqrt(2)
+        i = N(t)
+        if i < 0:
+            sig, i = sig[-i:], 0
+        j = min(self.n, i + len(sig))
+        if j <= i:
+            return
+        x = sig[:j - i] * g
+        self.bus[bus][i:j] += x
+        self.send[i:j] += x * rev
+
+    def pump(self, t, depth=0.45, rel=0.16):
+        """Sidechain: the music dips under each kick."""
+        i = N(t)
+        k = ts(N(rel * 4))
+        d = 1 - depth * np.minimum(1, k / 0.004) * np.exp(-k / rel)
+        j = min(self.n, i + len(d))
+        if j > i:
+            self.duck[i:j] = np.minimum(self.duck[i:j], d[:j - i])
+
+    def render(self, wet=0.32):
+        out = self.bus['music'] * self.duck[:, None] + self.bus['fx'] + self.bus['amb'] + self.bus['low']
+        ir = reverb_ir()
+        rv = np.stack([sg.fftconvolve(self.send[:, c], ir[:, c])[:self.n] for c in range(2)], 1)
+        out = out + rv * wet
+        out = hp(out, 26, 2)
+        out = out - 0.4 * lp(out, 60, 2)          # ease off the deep bass phone speakers can't play
+        out[:N(0.01)] *= np.linspace(0, 1, N(0.01))[:, None]
+        out[-N(0.4):] *= np.linspace(1, 0, N(0.4))[:, None] ** 2
+        return out
+
+
+def lufs(x):
+    with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
+        p = f.name
+    write_wav(p, x)
+    r = subprocess.run(['ffmpeg', '-nostats', '-i', p, '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+                       capture_output=True, text=True).stderr
+    os.unlink(p)
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
+
+
+def limit(x, ceil):
+    g = np.minimum(1, ceil / np.maximum(np.abs(x).max(1), 1e-9))
+    g = minimum_filter1d(g, 481)
+    g = np.convolve(g, np.ones(241) / 241, mode='same')
+    return x * g[:, None]
+
+
+def master(x, target=-14.0, ceil_db=-1.2):
+    ceil = 10 ** (ceil_db / 20)
+    x = x / (np.abs(x).max() + 1e-12) * 0.5
+    for _ in range(3):
+        x = limit(x * 10 ** ((target - lufs(x)) / 20), ceil)
+    return limit(x, ceil)
+
+
+def write_wav(path, x):
+    wavfile.write(path, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
+
+
+# ---------------------------------------------------------------- the score
+# Home key: G major / E minor. The same chords and the same three-note "line" motif (B-D-G)
+# in every film, so the series has one sound.
+
+EM9 = ch('E2 B2 G3 D4 F#4')
+CMAJ9 = ch('C2 G2 E3 B3 D4')
+CLOW = ch('C2 G2 E3 B3')
+D69 = ch('D2 A2 E3 F#3 B3')
+GADD9 = ch('G2 D3 A3 B3 D4')
+GMAJ9 = ch('G2 D3 F#3 A3 B3 D4')
+EMLOW = ch('E2 B2 G3')
+MOTIF = ['B4', 'D5', 'G5']
+PENTA = ['E5', 'G5', 'A5', 'B5', 'D6', 'E6', 'D6', 'B5', 'G5']
+
+
+def grid(a, b, step=0.25):
+    k0 = int(np.ceil(a / step - 1e-9))
+    return [k * step for k in range(k0, int(np.floor(b / step + 1e-9)) + 1) if a - 1e-9 <= k * step < b]
+
+
+def ff_ticks(M, a, b, g=0.10):
+    for x in grid(a, b):
+        M.put(tick(abs(x * 2 - round(x * 2)) < 1e-6), x, g, pan=0.25, rev=0.05)
+
+
+def pulse(M, a, b, roots, kick_g=0.75, bass_g=0.22, eighths=True):
+    """Heartbeat kick every half second, bass on the eighths; roots = [(time, midi), ...]."""
+    for x in grid(a, b, 0.25 if eighths else 0.5):
+        on_beat = abs(x * 2 - round(x * 2)) < 1e-6
+        if on_beat:
+            M.put(kick(), x, kick_g, rev=0.04, bus='low')
+            M.pump(x)
+        root = [r for (tt, r) in roots if tt <= x + 1e-6][-1]
+        M.put(bass(root), x, bass_g * (1 if on_beat else 0.7), rev=0.02, bus='low')
+
+
+def motif(M, t, g=0.30, octave=0, gap=0.11, rev=0.35):
+    for i, note in enumerate(MOTIF):
+        mn = m(note) + 12 * octave
+        M.put(pluck(mn, 3.2, 1.4), t + i * gap, g, pan=(-0.25, 0, 0.25)[i], rev=rev)
+        M.put(bell(mn + (0 if octave else 12), 3.0, 1.0), t + i * gap, g * 0.32, pan=(-0.25, 0, 0.25)[i], rev=rev + 0.15)
+
+
+def text_chime(M, t, g=0.30):
+    M.put(bell(m('A5'), 2.4, 0.9), t, g, pan=0.15, rev=0.3)
+    M.put(bell(m('E6'), 2.4, 0.9), t + 0.1, g * 0.85, pan=0.15, rev=0.3)
+
+
+def booked_chime(M, t, g=0.20):
+    M.put(bell(m('G5'), 2.0, 0.8), t, g, pan=0.2, rev=0.3)
+    M.put(bell(m('D6'), 2.0, 0.8), t + 0.07, g * 0.8, pan=0.2, rev=0.3)
+
+
+def ending(M, fade, straight, fin, dur):
+    """Shared ending: the world fades, a swell rises while her line straightens, one hit on the name."""
+    M.put(pad(CLOW, fin - fade + 0.4, fc=750, a=0.9, r=0.5), fade, 0.42, bus='music', rev=0.3)
+    M.put(riser(fin - straight + 0.9, 220, 7000, tone=(m('G4'), m('G5'))), straight - 0.9, 0.16, rev=0.25)
+    M.put(impact(), fin, 0.8, rev=0.35, bus='low')
+    M.put(sub(m('G1'), dur - fin, 0.02, 2.5), fin, 0.30, bus='low', rev=0)
+    M.put(pad(GMAJ9, dur - fin + 0.3, fc=1700, a=0.06, r=2.6, air=1), fin, 0.55, bus='music', rev=0.4)
+    motif(M, fin, 0.30, octave=1, gap=0.13, rev=0.5)
+    M.put(pluck(m('D6'), 2.5, 1.2), fin + 0.6, 0.10, pan=-0.3, rev=0.5)    # tagline
+    M.put(bell(m('B5'), 2.5, 0.8), fin + 1.2, 0.07, pan=0.3, rev=0.5)      # call to action
+
+
+def film_09():
+    """After hours: Friday night, Saturday books itself while everyone sleeps."""
+    D = 17.6
+    M = Mix(D)
+    M.put(night(D), 0, 0.016, bus='amb', rev=0)
+    # Friday 11pm: she books from her sofa
+    M.put(pad(EM9, 4.2, fc=1100, a=0.5, r=0.35), 0, 0.6, bus='music', rev=0.35)
+    M.put(pluck(m('E4'), 3, 1.6), 0.3, 0.10, pan=-0.2, rev=0.5)
+    M.put(bell(m('G5'), 1.6, 0.6), 1.25, 0.10, rev=0.3)          # her phone lights up
+    M.put(whoosh(0.45), 1.22, 0.08, rev=0.1)
+    for x in (1.75, 2.0, 2.25):
+        M.put(tap(), x, 0.22, pan=0.35, rev=0.08)
+    booked_chime(M, 2.45)
+    M.put(pluck(m('B4'), 2.5, 1.2), 3.05, 0.20, pan=-0.3, rev=0.35)  # her block lands on Saturday
+    M.put(whoosh(0.45, up=False), 3.75, 0.07, rev=0.1)
+    M.put(riser(0.75, 400, 5000), 3.2, 0.10, rev=0.1)
+    # The night flies by: drop, a low drone, the clock racing, bookings landing one by one
+    M.put(drop(), 3.95, 0.6, bus='low', rev=0.25)
+    M.put(pad(EMLOW, 3.95, fc=520, a=0.08, r=0.6), 3.95, 0.5, bus='music', rev=0.4)
+    M.put(sub(m('E1'), 3.9, 0.05, 0.6), 3.95, 0.22, bus='low', rev=0)
+    ff_ticks(M, 3.95, 9.8)
+    lands = [4.8, 5.25, 5.7, 6.3, 7.0, 7.65, 8.4, 8.85, 9.25]
+    for i, (x, note) in enumerate(zip(lands, PENTA)):
+        M.put(pluck(m(note), 2.4, 1.0), x, 0.17, pan=((i % 3) - 1) * 0.35, rev=0.35)
+    for x in (4.1, 5.0, 5.3, 7.65, 7.85, 8.05):                   # lights off for the night, on in the morning
+        M.put(tap(), x, 0.05, pan=-0.4, rev=0.1)
+    # Morning: the pulse starts, birds, the door sign flips to OPEN
+    M.put(riser(0.9, 300, 6000), 6.75, 0.12, rev=0.1)
+    M.put(pad(CMAJ9, 2.2, fc=1500, a=0.1, r=0.4, air=0.6), 7.65, 0.45, bus='music', rev=0.35)
+    M.put(pad(D69, 1.75, fc=1500, a=0.08, r=0.4, air=0.6), 9.65, 0.45, bus='music', rev=0.35)
+    pulse(M, 7.65, 11.15, [(7.65, m('C2')), (9.65, m('D2'))])
+    for x in (7.9, 8.3, 8.75, 9.4):
+        M.put(chirp(), x, 0.035, pan=float(RNG.uniform(-0.7, 0.7)), rev=0.35)
+    M.put(shop_bell(), 9.05, 0.12, pan=0.1, rev=0.3)
+    # 10:00, she's in Ella's chair
+    motif(M, 11.15)
+    M.put(pad(GADD9, 1.6, fc=1600, a=0.05, r=0.8, air=0.6), 11.15, 0.5, bus='music', rev=0.4)
+    M.put(sub(m('G1'), 1.4, 0.05, 0.8), 11.15, 0.25, bus='low', rev=0)
+    ending(M, 12.3, 13.4, 14.25, D)
+    return M
+
+
+def film_10():
+    """Running late: stuck at a red light, one tap, the chair waits."""
+    D = 16.8
+    M = Mix(D)
+    M.put(street(D), 0, 0.03, bus='amb', rev=0)
+    M.put(engine(6.75, lambda t: 31 + 0 * t) * ramp(N(6.75), 0.4, 0.05), 0.2, 0.03, pan=0.2, rev=0.05, bus='amb')
+    M.put(engine(2.6, lambda t: 31 + 14 * np.clip(t / 1.4, 0, 1)) * ramp(N(2.6), 0.05, 0.3), 6.75, 0.04, pan=0.2, rev=0.05, bus='amb')
+    M.put(engine(1.4, lambda t: 38 + 10 * t) * ramp(N(1.4), 0.1, 1.0), 9.0, 0.035, pan=0.2, rev=0.05, bus='amb')
+    # Waiting at the red light: every second counts
+    M.put(pad(EM9, 5.3, fc=1000, a=0.5, r=0.3), 0, 0.6, bus='music', rev=0.35)
+    for x in grid(0.5, 5.05, 0.5):
+        M.put(tick(True), x, 0.06, pan=-0.3, rev=0.15)
+    M.put(whoosh(0.45), 1.2, 0.08, rev=0.1)
+    M.put(tap(), 2.4, 0.24, pan=-0.2, rev=0.08)
+    M.put(bell(m('G5'), 1.6, 0.6), 2.55, 0.08, rev=0.3)
+    booked_chime(M, 2.65, 0.17)                                    # "Ella knows you're running late."
+    M.put(whoosh(0.45, up=False), 3.75, 0.07, rev=0.1)
+    M.put(riser(1.15, 300, 5500), 3.9, 0.12, rev=0.1)
+    # Time flies: Ella's afternoon rearranges itself
+    M.put(drop(), 5.05, 0.6, bus='low', rev=0.25)
+    M.put(pad(CLOW, 1.6, fc=600, a=0.08, r=0.3), 5.05, 0.5, bus='music', rev=0.4)
+    M.put(sub(m('C2'), 1.5, 0.05, 0.3), 5.05, 0.2, bus='low', rev=0)
+    ff_ticks(M, 5.05, 9.6)
+    n = N(0.6)
+    gl = np.sin(2 * np.pi * np.cumsum(hz(m('D5') + 2 * np.linspace(0, 1, n) ** 0.6)) / SR) * ramp(n, 0.02, 0.2)
+    M.put(gl, 5.3, 0.07, pan=-0.2, rev=0.35)                       # her 4:00 slides to 4:10
+    M.put(pluck(m('E5'), 2, 1.0), 5.8, 0.15, pan=-0.2, rev=0.3)    # LATE +10
+    M.put(pluck(m('G5'), 2, 1.0), 6.25, 0.17, pan=0.1, rev=0.3)    # Lucy drops into the gap
+    M.put(pluck(m('G3'), 2, 0.6), 6.25, 0.12, rev=0.2)
+    # Green light: everything moves
+    M.put(bell(m('B5'), 1.8, 0.7), 6.5, 0.10, pan=0.3, rev=0.3)
+    for i, x in enumerate((6.6, 6.75, 6.9, 7.05)):
+        M.put(car(1.3), x, 0.10, pan=(-0.6, 0.6)[i % 2], rev=0.1)
+    M.put(pad(CMAJ9, 2.0, fc=1500, a=0.08, r=0.4, air=0.6), 6.5, 0.45, bus='music', rev=0.35)
+    M.put(pad(D69, 1.6, fc=1500, a=0.08, r=0.4, air=0.6), 8.5, 0.45, bus='music', rev=0.35)
+    pulse(M, 6.5, 10.1, [(6.5, m('C2')), (8.5, m('D2'))])
+    for x in (7.7, 8.05, 8.4, 8.75, 9.05):                         # Ella's quick fringe trim
+        M.put(snip(), x, 0.05, pan=-0.15, rev=0.2)
+    M.put(hiss(0.7), 8.78, 0.05, pan=0.3, rev=0.2)                 # bus doors
+    # 4:10, she's in the chair
+    motif(M, 10.1)
+    M.put(pad(GADD9, 1.6, fc=1600, a=0.05, r=0.8, air=0.6), 10.1, 0.5, bus='music', rev=0.4)
+    M.put(sub(m('G1'), 1.4, 0.05, 0.8), 10.1, 0.25, bus='low', rev=0)
+    ending(M, 11.3, 12.4, 13.25, D)
+    return M
+
+
+def film_11():
+    """First free: she doesn't mind who, so she gets the first free chair."""
+    D = 16.8
+    M = Mix(D)
+    M.put(street(D), 0, 0.022, bus='amb', rev=0)
+    M.put(pad(EM9, 6.6, fc=1100, a=0.5, r=0.3), 0, 0.58, bus='music', rev=0.35)
+    for i, x in enumerate(grid(0.5, 6.3, 0.5)):                    # a light walking figure
+        M.put(pluck(m(['E4', 'B4', 'D5', 'B4'][i % 4]), 1.5, 0.6, 0.45), x, 0.06, pan=0.2, rev=0.3)
+    M.put(bell(m('G5'), 1.6, 0.6), 2.2, 0.08, rev=0.3)
+    M.put(scan(), 2.35, 0.10, pan=0.2, rev=0.2)
+    M.put(whoosh(0.45), 2.4, 0.08, rev=0.1)
+    M.put(tap(), 3.35, 0.22, pan=-0.3, rev=0.08)                   # First free
+    M.put(tap(), 3.85, 0.22, pan=-0.3, rev=0.08)                   # Take my place
+    booked_chime(M, 3.95)
+    M.put(whoosh(0.45, up=False), 4.25, 0.07, rev=0.1)
+    for i, note in enumerate(['E5', 'G5', 'A5']):                  # a thread to each chair
+        M.put(pluck(m(note), 2.2, 1.0), 4.45 + i * 0.12, 0.14, pan=(-0.45, 0, 0.45)[i], rev=0.4)
+    M.put(clink(), 6.5, 0.06, pan=0.3, rev=0.25)                   # coffee
+    # Time flies while she has her coffee
+    M.put(drop(), 6.35, 0.55, bus='low', rev=0.25)
+    M.put(pad(CMAJ9, 1.95, fc=1100, a=0.08, r=0.15), 6.35, 0.45, bus='music', rev=0.35)
+    ff_ticks(M, 6.35, 8.2)
+    pulse(M, 6.35, 8.2, [(6.35, m('C2'))])
+    M.put(riser(0.85, 400, 6000), 7.35, 0.10, rev=0.1)
+    # The one text: everything stops for it
+    M.put(buzz(), 8.2, 0.10, pan=0.1, rev=0.1)
+    text_chime(M, 8.22)
+    M.put(pad(CMAJ9, 1.3, fc=1700, a=0.03, r=0.6, air=0.8), 8.2, 0.42, bus='music', rev=0.45)
+    M.put(pluck(m('B5'), 2.2, 1.2), 8.45, 0.12, pan=0.4, rev=0.4)  # Sam's thread holds
+    M.put(pad(D69, 1.75, fc=1400, a=0.4, r=0.4, air=0.5), 8.75, 0.45, bus='music', rev=0.35)
+    pulse(M, 8.75, 10.3, [(8.75, m('D2'))], kick_g=0.55, eighths=False)
+    # 11:40, she's in Sam's chair
+    motif(M, 10.3)
+    M.put(pad(GADD9, 1.6, fc=1600, a=0.05, r=0.8, air=0.6), 10.3, 0.5, bus='music', rev=0.4)
+    M.put(sub(m('G1'), 1.4, 0.05, 0.8), 10.3, 0.25, bus='low', rev=0)
+    ending(M, 11.3, 12.4, 13.25, D)
+    return M
+
+
+FILMS = {
+    '09': (film_09, '09-after-hours.mp4'),
+    '10': (film_10, '10-running-late.mp4'),
+    '11': (film_11, '11-first-free.mp4'),
+}
+
+
+def mux(video, wav):
+    tmp = video + '.tmp.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', wav, '-map', '0:v:0', '-map', '1:a:0',
+                    '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', str(SR), '-shortest',
+                    '-movflags', '+faststart', tmp], check=True)
+    os.replace(tmp, video)
+
+
+def main(argv):
+    wav_out = None
+    if '--wav' in argv:
+        i = argv.index('--wav')
+        wav_out = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+    for key in argv:
+        fn, video = FILMS[key]
+        x = master(fn().render())
+        path = wav_out or os.path.join(tempfile.gettempdir(), f'line-{key}.wav')
+        write_wav(path, x)
+        print(f'{key}: {lufs(x):.1f} LUFS, peak {20 * np.log10(np.abs(x).max()):.1f} dBFS')
+        if not wav_out:
+            mux(os.path.join(VIDEOS, video), path)
+            os.unlink(path)
+            print(f'    sound added to export/videos/{video}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:] or list(FILMS))
