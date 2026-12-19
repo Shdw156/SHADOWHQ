@@ -16,14 +16,14 @@ Keep to these rules for every new episode. They are what makes the series ours.
 
 | Folder | What | Size | Where |
 |---|---|---|---|
-| `videos/` | **The line**, 8 films (MP4) + a cover for each | 1080×1920 | TikTok, Instagram Reels, Stories |
+| `videos/` | **The line**, 11 films (MP4) + a cover for each | 1080×1920 | TikTok, Instagram Reels, Stories |
 | `carousel/` | Nº 01 as an 8-panel comic, one swipe post | 1080×1350 | Instagram (and TikTok photo mode) |
-| `posts/` | 8 stills, one from each film | 1080×1350 | Instagram and Facebook feed |
+| `posts/` | 11 stills, one from each film | 1080×1350 | Instagram and Facebook feed |
 | `stories/` | 2 stories (founding, poll) | 1080×1920 | Instagram and Facebook stories |
 | `profile-picture.png` | The "C" mark | 1080×1080 | Profile picture on every account |
 | `extras-text-led/` | The first set: 6 videos, 4 posts and a carousel with headlines | | Keep for paid ads or later. Not the main series. |
 
-### The eight films
+### The eleven films
 
 | Nº | Film | Length | What happens |
 |---|---|---|---|
@@ -35,8 +35,11 @@ Keep to these rules for every new episode. They are what makes the series ours.
 | 06 | **Lunch hour** | 19s | She joins the nail bar's line from her office desk across the road at 12:28. Her place waits on the salon's bench (a dashed rose ring) and moves up while she keeps working. One text at 12:55, Desk 1 with Mia at 1:00, back at her desk by 1:50. |
 | 07 | **The empty desk** | 17.5s | An hour before her 2:00 booking, Hannah gets the reminder and taps Cancel booking. The 2:00 on Mia's desk lets go of her and finds Priya, a walk-in waiting at the café. One text, and Priya is in Mia's chair at 2:00. The desk is never empty. |
 | 08 | **The window** | 17s | A Saturday street. The salon's screen in the window shows the live wait. She stops, scans, and her name joins the list on the screen. She goes to the bookshop, gets one text, and walks back in to a free desk. Others stop and scan too. |
+| 09 | **After hours** | 17.5s | Hair salon (sage). Friday night, the salon is closed. From the homes around it, Saturday fills up with bookings while everyone sleeps. Jess books 10:00 with Ella at 11pm. Morning comes, the sign turns to OPEN, and she's in Ella's chair at ten. |
+| 10 | **Running late** | 17s | Hair salon. Hannah's bus is stuck at a red light. She taps Running late. Her 4:00 slides to 4:10 on Ella's day, and a quick walk-in fills the gap. The bus moves, and Hannah sits down at 4:10. |
+| 11 | **First free** | 17s | Hair salon. Two people on the sofa wait for Ella. Nia scans the poster and picks First free. Three threads run from her to the three chairs while she has a coffee. One text, and the first chair to free up is hers. |
 
-The films have no music on purpose. Add a sound inside the app (see "Sound").
+Films 04 and 09–11 are for hair salons, so their client is sage green. The others are for nail bars. The films have no music on purpose. Add a sound inside the app (see "Sound").
 
 ## Set up the accounts (once)
 
@@ -58,7 +61,7 @@ The films have no music on purpose. Add a sound inside the app (see "Sound").
 - **Instagram:** when posting a Reel, tap *Edit cover* → *Add from camera roll* → choose the film's `-cover.png`. Do this every time: the covers make the profile grid look like a numbered series.
 - **TikTok:** tap *Edit cover* and choose the frame where only the line is left (just before the Chairline name appears).
 
-## Three-week plan
+## Four-week plan
 
 Post in the evening (around 7–9pm), and on Sundays and Mondays when many salons are quieter. Reply to every comment the same day.
 
@@ -76,8 +79,12 @@ Post in the evening (around 7–9pm), and on Sundays and Mondays when many salon
 | Week 3 · Wed | Nº 07 The empty desk | Reel Nº 07 + Post 7 |
 | Week 3 · Fri | Nº 08 The window | Reel Nº 08 + Post 8 |
 | Week 3 · Sun | Repost your best film | Post 6 |
+| Week 4 · Mon | Nº 09 After hours | Reel Nº 09 + Post 9 |
+| Week 4 · Wed | Nº 10 Running late | Reel Nº 10 + Post 10 |
+| Week 4 · Fri | Nº 11 First free | Reel Nº 11 + Post 11 |
+| Week 4 · Sun | Repost your best hair film | Post 4 |
 
-After three weeks, check which film got the most views, rewatches and saves, and make more like it. A new episode only needs a new story; the look and the rules stay the same.
+After four weeks, check which film got the most views, rewatches and saves, and make more like it. A new episode only needs a new story; the look and the rules stay the same.
 
 ## Captions
 
@@ -125,10 +132,25 @@ The film does the talking, so keep captions short: one line about the episode, o
 >
 > A screen in your window shows the wait and a code to join. People scan, go about their day, and come back when it's their turn. DM us FOUNDING.
 
+### Nº 09 · After hours
+> Nº 09 · After hours. Booked at 11pm. In the chair at ten.
+>
+> Your clients book any time, even when you're closed. One reminder an hour before, and that's the only text they get. DM us FOUNDING.
+
+### Nº 10 · Running late
+> Nº 10 · Running late. Ten minutes late, and the chair was never empty.
+>
+> One tap tells the stylist she's running late. Her chair is kept from ten past, and a quick walk-in can use the gap. DM us FOUNDING.
+
+### Nº 11 · First free
+> Nº 11 · First free. She didn't mind who, so she got the first free chair.
+>
+> Clients can pick a stylist or the first one free, and get one text when they're nearly up. Chairline: walk-ins and bookings, one live line. DM us FOUNDING.
+
 ### Carousel · Nº 01 as a comic
 > Nº 01 · Saturday, frame by frame. Swipe and follow the rose dot.
 
-### Posts 1–8
+### Posts 1–11
 Use the caption of the film each still comes from (post 1 = Nº 01, post 2 = Nº 02, and so on).
 
 ### Story 1 · Founding
@@ -154,7 +176,7 @@ Then share the results in a story a few days later.
 
 ## Changing the films
 
-The source files are in `src/`. Each film is an HTML page (`e1-saturday.html` … `e8-window.html`) that uses `story.js` (the line drawing, dots and paths) and `kit.js`. Open one in a browser to watch it loop live. `render.cjs` turns it into an MP4 with Playwright and ffmpeg:
+The source files are in `src/`. Each film is an HTML page (`e1-saturday.html` … `e11-firstfree.html`) that uses `story.js` (the line drawing, dots and paths) and `kit.js`. Open one in a browser to watch it loop live. `render.cjs` turns it into an MP4 with Playwright and ffmpeg:
 
 ```
 node render.cjs video src/e1-saturday.html export/videos/01-saturday.mp4

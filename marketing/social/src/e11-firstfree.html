@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 11 · First free</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .thr { fill: none; stroke-linecap: round; }
+  /* The join page on her phone */
+  .inset .jh { font-family: var(--serif); font-size: 52px; line-height: 1; letter-spacing: -.01em; margin-top: 26px; }
+  .inset .jl { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--muted); margin-top: 22px; }
+  .inset .gr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .inset .sc { height: 78px; border-radius: 14px; border: 1px solid var(--line); background: var(--s1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .inset .sc b { font-weight: 500; font-size: 20px; }
+  .inset .sc span { font-family: var(--mono); font-size: 14px; color: var(--t2); }
+  .inset .jb { margin-top: 14px; height: 58px; border-radius: 14px; background: var(--text); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="stage" class="hair">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#A9B89A" stop-opacity=".5"/><stop offset="1" stop-color="#A9B89A" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="cam">
+      <g id="world">
+        <g id="salon"></g>
+        <!-- The poster by the door -->
+        <g data-a=".9" data-d=".4" data-f>
+          <rect x="612" y="808" width="36" height="36" rx="3" fill="#F1EEE7"/>
+          <rect x="616" y="812" width="9" height="9" fill="#121210"/><rect x="635" y="812" width="9" height="9" fill="#121210"/><rect x="616" y="831" width="9" height="9" fill="#121210"/>
+          <rect x="630" y="826" width="5" height="5" fill="#121210"/><rect x="638" y="834" width="6" height="6" fill="#121210"/>
+        </g>
+        <!-- Street -->
+        <path class="rd" pathLength="1" data-a=".2" data-d=".8" d="M-20 880 H1100"/>
+        <path class="rd" pathLength="1" data-a=".3" data-d=".8" d="M-20 1000 H1100"/>
+        <g data-a=".6" data-d=".6" data-f>
+          <path d="M0 940 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30"/>
+          <rect x="660" y="890" width="100" height="12" fill="#1C1C1F"/><rect x="660" y="914" width="100" height="12" fill="#1C1C1F"/>
+          <rect x="660" y="938" width="100" height="12" fill="#1C1C1F"/><rect x="660" y="962" width="100" height="12" fill="#1C1C1F"/>
+          <rect x="660" y="986" width="100" height="12" fill="#1C1C1F"/>
+        </g>
+        <!-- Café across the road. Door gap x 650–770. -->
+        <path class="wl" pathLength="1" data-a=".45" data-d="1" d="M650 1060 H560 V1290 H940 V1060 H770"/>
+        <text class="sign" x="808" y="1042" data-a="1" data-d=".5" data-f>CAFÉ</text>
+        <rect class="fx" pathLength="1" data-a=".8" data-d=".6" x="590" y="1230" width="250" height="26" rx="6"/>
+        <circle class="fx" pathLength="1" data-a=".8" data-d=".6" cx="860" cy="1150" r="26"/>
+        <circle class="fx" pathLength="1" data-a=".85" data-d=".6" cx="650" cy="1140" r="26"/>
+        <path class="wl" pathLength="1" data-a=".5" data-d="1" d="M140 1060 H520 V1290 H140 Z" style="stroke-opacity:.45"/>
+      </g>
+      <g id="threads">
+        <path id="e0" class="thr" stroke="#6A6762" stroke-width="2" stroke-dasharray="6 8"/>
+        <path id="e1" class="thr" stroke="#6A6762" stroke-width="2" stroke-dasharray="6 8"/>
+        <path id="n0" class="thr" stroke="#A9B89A"/><path id="n1" class="thr" stroke="#A9B89A"/><path id="n2" class="thr" stroke="#A9B89A"/>
+      </g>
+      <path id="trail" class="trail"/>
+      <g id="dots"></g>
+      <g id="meG"><circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/><circle id="meGlow" r="44" fill="url(#glow)"/><circle id="me" class="me" r="15"/></g>
+      <circle id="scan" class="ring" r="0"/>
+      <circle id="cup" cx="842" cy="1150" r="8" fill="#F1EEE7" opacity="0"/>
+    </g>
+    <line id="lead" stroke="#A9B89A" stroke-width="2" stroke-opacity=".55"/>
+    <circle id="leadDot" r="5" fill="#A9B89A" opacity="0"/>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+  <div class="clock" id="clock"><span id="clk">SAT 11:18</span><span class="ff" id="ff">▶▶</span></div>
+
+  <div class="inset" id="inset"><div class="ph"><div class="isl"></div>
+    <div class="pg">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>LIVE</span></div>
+      <div class="jh">Take your place.</div>
+      <div class="jl">CHOOSE YOUR STYLIST</div>
+      <div class="gr">
+        <div class="sc" id="ffc"><b>First free</b><span>20 MIN</span></div>
+        <div class="sc"><b>Ella</b><span>55 MIN</span></div>
+        <div class="sc"><b>Mia</b><span>25 MIN</span></div>
+        <div class="sc"><b>Sam</b><span>30 MIN</span></div>
+      </div>
+      <div class="jb" id="jb">Take my place</div>
+    </div>
+  </div></div>
+
+  <div id="smsWrap"></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  K.$('#salon').innerHTML = S.hairSalon(0);
+  const [MIA, ELLA, SAM] = S.CHAIRS;
+  const SPOT = [630, 860], CAFE = [842, 1180];
+  // Nia: doesn't mind who does her hair. She scans, picks First free, has a coffee, and gets the first chair to come free.
+  const me = S.walk([
+    { t0: 0.5, t1: 2.2, pts: [[1140, 860], SPOT], e: 'out3' },
+    { t0: 4.85, t1: 6.3, pts: [SPOT, [700, 870], [712, 900], [712, 1060], [760, 1120], CAFE] },
+    { t0: 8.75, t1: 10.3, pts: [CAFE, [740, 1110], [738, 1060], [738, 890], [700, 862], [565, 862], [555, 800], [700, 600], SAM] },
+  ]);
+  const W = (legs) => S.walk(legs, { r: 20 });
+  const people = [
+    ['c0', 'guest', MIA, null], ['c1', 'guest', ELLA, null],
+    ['c2', 'guest', SAM, W([{ t0: 9.0, t1: 9.7, pts: [SAM, [690, 600], [585, 800], [585, 850], [1160, 850]] }])],
+    ['w0', 'guest', S.SOFA[0], null], ['w1', 'guest', S.SOFA[1], null],
+    ['k0', 'guest', [650, 1140], null], ['k1', 'staff', [715, 1272], null],
+    ['ella', 'staff', null, null], ['mia', 'staff', null, null], ['sam', 'staff', null, null],
+    ['pass', 'guest', [-60, 846], W([{ t0: 1.0, t1: 4.6, pts: [[-60, 846], [1140, 846]], e: 'lin' }])],
+  ];
+  K.$('#dots').innerHTML = people.map(([id, cls]) => `<circle id="${id}" class="${cls}" r="0"/>`).join('');
+  K.$('#finWrap').innerHTML = S.fin({ tag1: 'Any stylist?', tag2: 'The first free chair.' }) + S.cover('11', 'First free.');
+  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Nia, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.tcfcore.com/t/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
+
+  const camKeys = [[0, 540, 960, 1], [7.9, 540, 960, 1], [8.4, 690, 1110, 1.25], [8.9, 690, 1110, 1.25], [10.1, 620, 680, 1.2], [11.0, 620, 680, 1.2], [11.7, 540, 960, 1]];
+  const clockKeys = [[0, 18], [2.2, 19], [4.8, 20], [6.35, 21], [8.2, 33], [10.3, 40], [11.3, 41]];
+  const full = me.all();
+  const line = (el, a, b) => el.setAttribute('d', `M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)}`);
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    const cam = S.cam(camKeys, t);
+    K.$('#cam').setAttribute('transform', cam.tf);
+    K.$('#clk').textContent = S.clock(S.num(clockKeys, t, 'lin'), 'SAT', 11);
+    K.$('#ff').style.opacity = t > 6.35 && t < 8.2 ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+    K.$('#clk').style.color = t > 10.3 && t < 11.2 ? 'var(--accent)' : '';
+
+    for (const [id, , at, w] of people) {
+      const el = K.$('#' + id);
+      let p = w ? w.pos(t) : at;
+      if (id === 'ella') p = S.work(t, ELLA, 2.4);
+      if (id === 'mia') p = S.work(t, MIA, 2.1, 1);
+      if (id === 'sam') p = t < 9.0 ? S.work(t, SAM, 1.9, 2) : t < 10.3 ? [700, 470] : S.work(t, SAM, 2.3, 2);
+      S.dot(el, p, 13 * (id === 'pass' ? 1 : S.pop(t, 0.6)));
+      el.style.opacity = p[0] < -20 || p[0] > 1100 ? 0 : 1;
+    }
+    // Two people on the sofa are waiting for Ella, and only Ella
+    K.$('#e0').setAttribute('d', `M${S.SOFA[0][0] + 14} ${S.SOFA[0][1]} Q420 640 532 468`);
+    K.$('#e1').setAttribute('d', `M${S.SOFA[1][0] + 14} ${S.SOFA[1][1]} Q430 690 546 470`);
+    K.$('#e0').style.opacity = K.p(t, 1.1, 0.4) * 0.8; K.$('#e1').style.opacity = K.p(t, 1.2, 0.4) * 0.8;
+    K.$('#e0').style.strokeDashoffset = K.$('#e1').style.strokeDashoffset = (-t * 20).toFixed(1);
+
+    // Nia
+    let [x, y] = me.pos(t);
+    if (t > 8.2 && t < 8.7) x += Math.sin((t - 8.2) * 70) * 6 * (1 - (t - 8.2) / 0.5);
+    S.dot(K.$('#me'), [x, y], 15 * (x > 1100 ? 0 : 1)); S.dot(K.$('#meGlow'), [x, y]);
+    const [r1, o1] = t < 5 ? S.ring(t, 2.2, 0.6, 16, 46) : S.ring(t, 8.2, 0.7, 16, 70);
+    const [r2, o2] = t < 9 ? S.ring(t, 8.45, 0.7, 16, 70) : S.ring(t, 10.3, 0.8, 16, 80);
+    S.dot(K.$('#ring1'), [x, y], r1); K.$('#ring1').style.opacity = t < 5 ? o1 * 0.7 : o1;
+    S.dot(K.$('#ring2'), [x, y], r2); K.$('#ring2').style.opacity = o2;
+    const [sr, so] = S.ring(t, 2.35, 0.55, 18, 80);
+    S.dot(K.$('#scan'), [630, 826], sr); K.$('#scan').style.opacity = so;
+    K.$('#cup').style.opacity = K.p(t, 6.5, 0.4) * (t < 8.75 ? 1 : 0);
+
+    // First free: she's waiting for whichever chair frees first. Sam's does.
+    [MIA, ELLA, SAM].forEach((c, i) => {
+      const el = K.$('#n' + i), on = K.p(t, 4.45 + i * 0.12, 0.3);
+      const picked = i === 2, settle = K.p(t, 8.2, 0.4);
+      line(el, [x, y], c);
+      el.style.strokeDasharray = picked && settle > 0.5 ? '' : '8 9';
+      el.style.strokeDashoffset = (-t * 30).toFixed(1);
+      el.style.strokeWidth = picked ? 2.5 + settle : 2.5;
+      el.style.opacity = (on * (picked ? 0.75 + 0.25 * settle : 0.75 * (1 - settle))) * (1 - K.p(t, picked ? 9.4 : 8.6, 0.6));
+    });
+
+    // Her phone
+    const inset = K.$('#inset');
+    const ii = K.p(t, 2.45, 0.55), io = K.p(t, 4.35, 0.45, 'io3');
+    inset.style.opacity = K.p(t, 2.45, 0.22) * (1 - io);
+    inset.style.transform = `translateY(${((1 - ii) * 80 + io * 60).toFixed(1)}px)`;
+    const pick = t > 3.35;
+    const fc = K.$('#ffc');
+    fc.style.background = pick ? 'var(--accent)' : ''; fc.style.borderColor = pick ? 'var(--accent)' : ''; fc.style.color = pick ? 'var(--ink)' : '';
+    fc.querySelector('span').style.color = pick ? 'var(--ink)' : '';
+    const pr = K.p(t, 3.85, 0.1) * (1 - K.p(t, 3.97, 0.12));
+    K.$('#jb').style.transform = `scale(${(1 - pr * 0.05).toFixed(3)})`;
+    const [sx, sy] = cam.map([x, y]);
+    const lead = K.$('#lead'), lo = +inset.style.opacity * 0.9;
+    lead.setAttribute('x1', sx); lead.setAttribute('y1', sy); lead.setAttribute('x2', 440); lead.setAttribute('y2', 992);
+    lead.style.opacity = lo; S.dot(K.$('#leadDot'), [440, 992]); K.$('#leadDot').style.opacity = lo;
+
+    // The one text she gets
+    K.show(K.$('#sms'), t, 8.2, 0.45, { y: -60, out: 9.6, outY: -60 });
+
+    // The end: the world fades, her line is left, then it straightens into the underline
+    const fade = 1 - K.p(t, 11.3, 0.8, 'io3');
+    world.style.opacity = fade; K.$('#dots').style.opacity = fade; K.$('#threads').style.opacity = fade; K.$('#cup').style.opacity *= fade;
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * fade * (1 - +K.$('#sms').style.opacity);
+    const tr = K.$('#trail'), ln = K.$('#line');
+    const ms = K.p(t, 12.4, 1.1, 'io3');
+    if (t < 12.4) { tr.style.opacity = 1; ln.style.opacity = 0; tr.setAttribute('d', S.d(me.trail(t))); }
+    else { tr.style.opacity = 0; ln.style.opacity = 1; ln.setAttribute('d', S.d(S.straighten(S.thin(full.map(cam.map), 2), ms, S.WM.x0, S.WM.x1, S.WM.y))); }
+    K.$('#meG').style.opacity = t < 12.4 ? 1 : 1 - K.p(t, 12.4, 0.4);
+    S.finAnim(t, 13.25);
+  }
+  S.mount(16.8, render, 12.25);
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 09 · After hours</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .booked { fill: var(--bone); }
+  .blk rect { stroke-width: 2; }
+  .blk text { font-family: var(--mono); font-size: 15px; letter-spacing: .04em; text-anchor: middle; }
+  .rl { font-family: var(--mono); font-size: 18px; letter-spacing: .14em; fill: #6E6B66; }
+  .hr { font-family: var(--mono); font-size: 18px; fill: var(--muted); text-anchor: middle; }
+  .win { fill: #F1EEE7; }
+  .plate text { font-family: var(--mono); font-size: 17px; letter-spacing: .2em; }
+  /* Her phone: the booking she makes at night (moved to the right of the frame) */
+  .inset { left: auto; right: 96px; }
+  .inset .ttl { font-family: var(--serif); font-size: 48px; line-height: 1; margin-top: 18px; }
+  .inset .who2 { margin-top: 14px; height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; display: flex; align-items: center; font-size: 18px; }
+  .inset .who2 i { font-style: normal; color: var(--muted); margin: 0 8px; }
+  .inset .lb { margin-top: 16px; font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+  .inset .chips { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .inset .chips span { height: 54px; border-radius: 12px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 19px; }
+  .inset .days span { height: 62px; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
+  .inset .days span b { font-family: var(--serif); font-weight: 400; font-size: 25px; color: var(--text); }
+  .inset .ok { margin-top: 16px; height: 54px; border-radius: 12px; background: var(--text); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 19px; }
+  .inset .bk, .inset .bkd { position: absolute; left: 22px; right: 22px; top: 62px; }
+  .inset .big { font-family: var(--serif); font-size: 92px; line-height: 1; letter-spacing: -.02em; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="stage" class="hair">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#A9B89A" stop-opacity=".5"/><stop offset="1" stop-color="#A9B89A" stop-opacity="0"/></radialGradient>
+      <radialGradient id="lamp"><stop offset="0" stop-color="#F1EEE7" stop-opacity=".16"/><stop offset="1" stop-color="#F1EEE7" stop-opacity="0"/></radialGradient>
+      <clipPath id="railClip"><rect x="220" y="1270" width="770" height="160"/></clipPath>
+      <radialGradient id="wglow"><stop offset="0" stop-color="#F1EEE7" stop-opacity=".22"/><stop offset="1" stop-color="#F1EEE7" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="world">
+      <g id="salon"></g>
+      <!-- The sign on the door -->
+      <g class="plate" id="plate" data-a=".8" data-d=".4" data-f>
+        <rect id="plateR" x="604" y="812" width="118" height="34" rx="4" fill="none" stroke="#6A6762" stroke-width="2"/>
+        <text id="plateT" x="663" y="835" text-anchor="middle" fill="#8E8B85">CLOSED</text>
+      </g>
+      <!-- Street, and the lamps that are on all night -->
+      <path class="rd" pathLength="1" data-a=".2" data-d=".8" d="M-20 870 H1100"/>
+      <path class="rd" pathLength="1" data-a=".3" data-d=".8" d="M-20 990 H1100"/>
+      <path data-a=".5" data-d=".5" data-f d="M0 930 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30"/>
+      <g id="lamps"><circle cx="120" cy="852" r="44" fill="url(#lamp)"/><circle cx="420" cy="852" r="44" fill="url(#lamp)"/><circle cx="960" cy="852" r="44" fill="url(#lamp)"/>
+        <circle cx="400" cy="1010" r="44" fill="url(#lamp)"/><circle cx="680" cy="1010" r="44" fill="url(#lamp)"/>
+        <g fill="#8E8B85"><circle cx="120" cy="852" r="4"/><circle cx="420" cy="852" r="4"/><circle cx="960" cy="852" r="4"/><circle cx="400" cy="1010" r="4"/><circle cx="680" cy="1010" r="4"/></g></g>
+      <!-- Three homes across the road. Doors face the street. -->
+      <path class="wl" pathLength="1" data-a=".4" data-d=".9" d="M240 1030 H140 V1210 H380 V1030 H290" style="stroke-opacity:.7"/>
+      <path class="wl" pathLength="1" data-a=".48" data-d=".9" d="M520 1030 H420 V1210 H660 V1030 H570" style="stroke-opacity:.7"/>
+      <path class="wl" pathLength="1" data-a=".56" data-d=".9" d="M800 1030 H700 V1210 H940 V1030 H850" style="stroke-opacity:.7"/>
+      <rect class="fx" pathLength="1" data-a=".7" data-d=".5" x="170" y="1150" width="120" height="36" rx="10"/>
+      <rect class="fx" pathLength="1" data-a=".75" data-d=".5" x="470" y="1150" width="120" height="36" rx="10"/>
+      <rect class="fx" pathLength="1" data-a=".8" data-d=".5" x="760" y="1150" width="120" height="36" rx="10"/>
+      <circle id="wg0" cx="334" cy="1190" r="60" fill="url(#wglow)"/><circle id="wg1" cx="614" cy="1190" r="60" fill="url(#wglow)"/><circle id="wg2" cx="894" cy="1190" r="60" fill="url(#wglow)"/>
+      <rect class="win" id="win0" x="306" y="1205" width="56" height="10" rx="2"/>
+      <rect class="win" id="win1" x="586" y="1205" width="56" height="10" rx="2"/>
+      <rect class="win" id="win2" x="866" y="1205" width="56" height="10" rx="2"/>
+      <!-- Saturday, stylist by stylist: 9 to 5 -->
+      <g id="rail">
+        <text class="rl" x="90" y="1240" data-a=".9" data-d=".4" data-f>SATURDAY</text>
+        <g id="ticks"></g>
+        <g id="rows"></g>
+        <g clip-path="url(#railClip)"><g id="blocks"></g></g>
+        <g id="head" style="opacity:0"><line id="phl" stroke="#A9B89A" stroke-width="3"/><circle id="phd" r="7" fill="#A9B89A"/></g>
+      </g>
+    </g>
+    <g id="flyG"></g>
+    <path id="trail" class="trail"/>
+    <g id="dots"></g>
+    <g id="meG"><circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/><circle id="meGlow" r="44" fill="url(#glow)"/><circle id="me" class="me" r="15"/></g>
+    <line id="lead" stroke="#A9B89A" stroke-width="2" stroke-opacity=".55"/>
+    <circle id="leadDot" r="5" fill="#A9B89A" opacity="0"/>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+  <div class="clock" id="clock"><span id="clk">FRI 11:10 PM</span><span class="ff" id="ff">▶▶</span></div>
+
+  <div class="inset" id="inset"><div class="ph"><div class="isl"></div>
+    <div class="bk" id="bk">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv" style="color:var(--muted)"><i style="background:var(--muted)"></i>CLOSED</span></div>
+      <div class="ttl">Book a time.</div>
+      <div class="who2">Ella<i>·</i>Cut &amp; finish</div>
+      <div class="lb">DAY</div>
+      <div class="chips days"><span id="sat">SAT<b>16</b></span><span>SUN<b>17</b></span><span>TUE<b>19</b></span></div>
+      <div class="lb">MORNING</div>
+      <div class="chips"><span>9:15</span><span id="ten">10:00</span><span>11:30</span></div>
+      <div class="ok" id="okb">Book 10:00 AM</div>
+    </div>
+    <div class="bkd" id="bkd" style="opacity:0">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>BOOKED</span></div>
+      <div class="tk" style="margin-top:22px">
+        <div class="r"><span class="s">Your Salon</span><span class="m">BOOKING</span></div>
+        <div class="big">10:00</div>
+        <div class="ns" style="margin-top:4px">Saturday morning</div>
+        <div class="r" style="margin-top:14px"><span class="m">ELLA · CUT &amp; FINISH</span><span class="m">JESS</span></div>
+      </div>
+      <div class="ah" style="margin-top:14px">WE'LL TEXT YOU AN HOUR BEFORE</div>
+    </div>
+  </div></div>
+
+  <div id="finWrap"></div>
+</div>
+<script>
+  K.$('#salon').innerHTML = S.hairSalon(0);
+  const [MIA, ELLA, SAM] = S.CHAIRS;            // Mia left, Ella in the middle, Sam on the right
+  const HOMES = [[250, 1110], [530, 1110], [820, 1110]];
+  const PX = 96.25, X = (h) => 220 + (h - 9) * PX;   // 9am → x 220, 5pm → x 990
+  const ROWY = { ELLA: 1280, MIA: 1328, SAM: 1376 }, RH = 40;
+  K.$('#ticks').innerHTML = [9, 10, 11, 12, 1, 2, 3, 4, 5].map((h, i) => `<g data-a="${(0.95 + i * 0.04).toFixed(2)}" data-d=".4" data-f><text class="hr" x="${X(9 + i)}" y="1262">${h}</text></g>`).join('');
+  K.$('#rows').innerHTML = Object.entries(ROWY).map(([n, y], i) => `<g data-a="${(1.0 + i * 0.08).toFixed(2)}" data-d=".4" data-f><text class="rl" x="90" y="${y + 27}">${n}</text><line x1="220" x2="990" y1="${y + RH}" y2="${y + RH}" stroke="#2A2A2E" stroke-width="2"/></g>`).join('');
+
+  // Bookings that arrive through the night: [time t, from, stylist, start hour, minutes, name]
+  // from: 'h0'–'h2' = a phone in one of the homes, 'L'/'R' = someone elsewhere in town
+  const BK = [
+    [2.55, 'me', 'ELLA', 10, 45, 'JESS'],
+    [4.3, 'h1', 'MIA', 9.5, 60, 'AMY'], [4.75, 'R', 'SAM', 10.5, 45, 'ZOE'], [5.2, 'h2', 'ELLA', 11, 90, 'KATE'],
+    [5.8, 'L', 'MIA', 12, 45, 'NIA'], [6.5, 'h1', 'ELLA', 13, 45, 'ROSA'], [7.15, 'R', 'SAM', 13.5, 30, 'BEA'],
+    [7.9, 'L', 'MIA', 15, 90, 'IVY'], [8.35, 'h2', 'SAM', 16, 45, 'LUCY'], [8.75, 'R', 'ELLA', 14.5, 45, 'EVE'],
+  ];
+  const FROM = { me: HOMES[0], h0: HOMES[0], h1: HOMES[1], h2: HOMES[2], L: [-30, 1090], R: [1110, 1060] };
+  K.$('#blocks').innerHTML = BK.map(([, f, row, h, m, n], i) => {
+    const w = m / 60 * PX - 4, me = f === 'me';
+    return `<g class="blk" id="b${i}" transform="translate(${X(h) + 2} ${ROWY[row]})"><rect width="${w.toFixed(1)}" height="${RH - 6}" rx="5" fill="${me ? '#A9B89A' : '#F1EEE7'}" stroke="${me ? '#A9B89A' : '#F1EEE7'}"/><text x="${(w / 2).toFixed(1)}" y="${RH / 2 + 2}" fill="#121210">${n}</text></g>`;
+  }).join('');
+  K.$('#flyG').innerHTML = BK.map((_, i) => `<circle id="f${i}" r="10" fill="${i ? '#F1EEE7' : '#A9B89A'}" opacity="0"/><circle id="fr${i}" class="ring" r="0" style="stroke:${i ? '#F1EEE7' : ''}"/>`).join('');
+  const target = (i) => { const [, , row, h, m] = BK[i]; return [X(h) + m / 120 * PX, ROWY[row] + (RH - 6) / 2]; };
+  const flyAt = (i, t) => {
+    const a = BK[i][0], p = K.clamp((t - a) / 0.55), s = FROM[BK[i][1]], e = target(i);
+    const c = [(s[0] + e[0]) / 2, Math.min(s[1], e[1]) - 170], u = K.ease.io3(p), v = 1 - u;
+    return { p, pos: [v * v * s[0] + 2 * v * u * c[0] + u * u * e[0], v * v * s[1] + 2 * v * u * c[1] + u * u * e[1]] };
+  };
+
+  // Jess: books from her sofa at 11pm, sleeps, walks in at ten
+  const me = S.walk([{ t0: 9.8, t1: 11.15, pts: [HOMES[0], [265, 1060], [265, 1030], [265, 1000], [420, 930], [520, 860], [530, 800], [535, 600], ELLA] }]);
+  const W = (legs) => S.walk(legs, { r: 20 });
+  const people = [
+    ['p1', 'guest', HOMES[1], null], ['p2', 'guest', HOMES[2], null],
+    ['ella', 'staff', [-60, 850], W([{ t0: 8.3, t1: 9.0, pts: [[-60, 850], [500, 850], [515, 800], [560, 600], [ELLA[0], ELLA[1] + 65]] }])],
+    ['mia', 'staff', [-60, 840], W([{ t0: 8.45, t1: 9.1, pts: [[-60, 840], [495, 840], [500, 800], [360, 560], [MIA[0], MIA[1] + 65]] }])],
+    ['sam', 'staff', [1140, 850], W([{ t0: 8.6, t1: 9.2, pts: [[1140, 850], [600, 850], [570, 800], [700, 560], [SAM[0], SAM[1] + 65]] }])],
+    ['amy', 'booked', [1140, 845], W([{ t0: 9.25, t1: 9.75, pts: [[1140, 845], [610, 845], [580, 800], [420, 560], MIA] }])],
+  ];
+  K.$('#dots').innerHTML = people.map(([id, cls]) => `<circle id="${id}" class="${cls}" r="0"/>`).join('');
+  K.$('#finWrap').innerHTML = S.fin({ tag1: 'Booked while', tag2: 'you were asleep.' }) + S.cover('09', 'After hours.');
+
+  // Clock: minutes since Friday midnight
+  const clockKeys = [[0, 1390], [1.3, 1391], [3.9, 1394], [5.0, 1470], [7.6, 1830], [9.0, 1978], [9.1, 1980], [9.8, 2025], [11.15, 2040], [12.4, 2046]];
+  const fmt = (m) => { m = Math.floor(m); const d = m < 1440 ? 'FRI' : 'SAT', h = Math.floor(m / 60) % 24, mm = m % 60; return `${d} ${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+  const full = me.all();
+  const isCover = () => document.body.classList.contains('isCover');
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    const mins = S.num(clockKeys, t, 'lin');
+    K.$('#clk').textContent = fmt(mins);
+    K.$('#ff').style.opacity = t > 3.95 && t < 9.8 ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+
+    // Night: the salon is dark and shut, the lamps are on, the homes go to sleep and wake up
+    const open = K.p(t, 9.05, 0.5);
+    K.$('#salon').style.opacity = 0.4 + 0.6 * open;
+    K.$('#plateT').textContent = t < 9.05 ? 'CLOSED' : 'OPEN';
+    K.$('#plateT').style.fill = t < 9.05 ? '#8E8B85' : '#A9B89A';
+    K.$('#plateR').style.stroke = t < 9.05 ? '#6A6762' : '#A9B89A';
+    K.$('#lamps').style.opacity = K.p(t, 0.3, 0.8) * (1 - K.p(t, 8.1, 0.5));
+    const lit = (on, off, on2) => K.p(t, on, 0.3) * (1 - K.p(t, off, 0.3)) + K.p(t, on2, 0.3);
+    K.$('#win0').style.opacity = 0.7 * lit(0.6, 4.1, 7.65);
+    K.$('#win1').style.opacity = 0.7 * lit(0.7, 5.0, 7.85);
+    K.$('#win2').style.opacity = 0.7 * lit(0.8, 5.3, 8.05);
+    [0, 1, 2].forEach((i) => (K.$('#wg' + i).style.opacity = K.$('#win' + i).style.opacity / 0.7));
+
+    // People at home, and the staff arriving in the morning
+    for (const [id, , at, w] of people) {
+      const el = K.$('#' + id);
+      let p = w ? w.pos(t) : at;
+      if (id === 'ella' && t > 11.15) p = S.work(t, ELLA, 2.4);
+      if (id === 'mia' && t > 9.75) p = S.work(t, MIA, 2.1, 1);
+      S.dot(el, p, 13 * (w ? 1 : S.pop(t, 0.9)));
+      el.style.opacity = p[0] < -20 || p[0] > 1100 ? 0 : (id === 'p1' || id === 'p2') ? 0.85 : 1;
+    }
+
+    // Jess
+    const [x, y] = me.pos(t);
+    S.dot(K.$('#me'), [x, y], 15 * S.pop(t, 0.8)); S.dot(K.$('#meGlow'), [x, y]);
+    K.$('#meGlow').style.opacity = 1 - 0.75 * K.p(t, 4.1, 0.4) + 0.75 * K.p(t, 7.65, 0.4);   // she sleeps
+    const [r1, o1] = S.ring(t, 1.25, 0.6, 16, 52), [r2, o2] = S.ring(t, 11.15, 0.8, 16, 80);
+    S.dot(K.$('#ring1'), [x, y], r1); K.$('#ring1').style.opacity = o1;
+    S.dot(K.$('#ring2'), [x, y], r2); K.$('#ring2').style.opacity = o2;
+
+    // Each booking: a phone lights up, the booking flies across town, Saturday fills in
+    BK.forEach((b, i) => {
+      const { p, pos } = flyAt(i, t);
+      const f = K.$('#f' + i), fr = K.$('#fr' + i), src = FROM[b[1]];
+      S.dot(f, pos); f.style.opacity = p > 0 && p < 1 ? 1 : 0;
+      const [rr, ro] = S.ring(t, b[0] - 0.3, 0.5, 12, 46);
+      S.dot(fr, src, rr); fr.style.opacity = b[1] === 'L' || b[1] === 'R' || b[1] === 'me' ? 0 : ro;
+      const g = K.$('#b' + i), land = K.p(t, b[0] + 0.5, 0.3, 'back');
+      g.style.opacity = t < b[0] + 0.5 ? 0 : 1;
+      const tg = target(i);
+      g.setAttribute('transform', `translate(${X(b[3]) + 2} ${ROWY[b[2]]}) translate(${((1 - land) * (tg[0] - X(b[3]) - 2)).toFixed(1)} 0) scale(${land.toFixed(3)} 1)`);
+    });
+    // The day begins: a playhead runs along Saturday
+    const h = 9 + Math.max(0, mins - 1980) / 60;
+    const hx = X(Math.min(h, 17));
+    K.$('#head').style.opacity = K.p(t, 9.1, 0.3) * (1 - K.p(t, 12.3, 0.4));
+    K.$('#phl').setAttribute('x1', hx); K.$('#phl').setAttribute('x2', hx); K.$('#phl').setAttribute('y1', 1272); K.$('#phl').setAttribute('y2', 1420);
+    S.dot(K.$('#phd'), [hx, 1272]);
+
+    // Her phone, late on Friday night
+    const inset = K.$('#inset');
+    const ii = K.p(t, 1.3, 0.55), io = K.p(t, 3.85, 0.45, 'io3');
+    inset.style.opacity = K.p(t, 1.3, 0.22) * (1 - io);
+    inset.style.transform = `translateY(${((1 - ii) * 80 + io * 60).toFixed(1)}px)`;
+    const sel = (el, on) => { el.style.background = on ? 'var(--accent)' : ''; el.style.color = on ? 'var(--ink)' : ''; el.style.borderColor = on ? 'var(--accent)' : ''; el.querySelectorAll('b').forEach((b) => (b.style.color = on ? 'var(--ink)' : '')); };
+    sel(K.$('#sat'), t > 1.75); sel(K.$('#ten'), t > 2.0);
+    const pr = K.p(t, 2.25, 0.1) * (1 - K.p(t, 2.37, 0.12));
+    K.$('#okb').style.transform = `scale(${(1 - pr * 0.05).toFixed(3)})`;
+    const bd = K.p(t, 2.45, 0.3);
+    K.$('#bk').style.opacity = 1 - bd; K.$('#bkd').style.opacity = bd;
+    const [sx, sy] = [x, y];
+    const lead = K.$('#lead'), lo = +inset.style.opacity * 0.9;
+    lead.setAttribute('x1', sx); lead.setAttribute('y1', sy); lead.setAttribute('x2', 640); lead.setAttribute('y2', 992);
+    lead.style.opacity = lo; S.dot(K.$('#leadDot'), [640, 992]); K.$('#leadDot').style.opacity = lo;
+
+    // The end: the town fades, her line is left, then it straightens into the underline
+    const fade = 1 - K.p(t, 12.3, 0.8, 'io3');
+    world.style.opacity = isCover() ? 0 : fade;
+    K.$('#dots').style.opacity = fade; K.$('#flyG').style.opacity = fade;
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * fade;
+    const tr = K.$('#trail'), line = K.$('#line');
+    const ms = K.p(t, 13.4, 1.1, 'io3');
+    if (t < 13.4) { tr.style.opacity = 1; line.style.opacity = 0; tr.setAttribute('d', S.d(me.trail(t))); }
+    else { tr.style.opacity = 0; line.style.opacity = 1; line.setAttribute('d', S.d(S.straighten(S.thin(full, 2), ms, S.WM.x0, S.WM.x1, S.WM.y))); }
+    K.$('#meG').style.opacity = t < 13.4 ? 1 : 1 - K.p(t, 13.4, 0.4);
+    if (isCover()) { tr.setAttribute('transform', 'translate(0 230)'); K.$('#meG').setAttribute('transform', 'translate(0 230)'); }
+    K.$('#clk').style.color = t > 11.15 && t < 12.2 ? 'var(--accent)' : '';
+    S.finAnim(t, 14.25);
+  }
+  S.mount(17.6, render, 13.25);
+</script>
+</body>
+</html>

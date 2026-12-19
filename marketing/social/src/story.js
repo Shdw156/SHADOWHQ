@@ -144,3 +144,26 @@ S.mount = (dur, render, coverT) => {
 };
 /** Set a dot (circle) position and radius. */
 S.dot = (el, p, r) => { el.setAttribute('cx', p[0].toFixed(1)); el.setAttribute('cy', p[1].toFixed(1)); if (r != null) el.setAttribute('r', Math.max(0, r).toFixed(2)); };
+
+// ── Hair salon (Nº 04, 09–11): mirrors on the back wall, three chairs, basins, a sofa. Door gap x 470–590 at y 800. ──
+/** The salon's floor plan, drawing on from time a. */
+S.hairSalon = (a = 0) => {
+  const A = (x) => (a + x).toFixed(2);
+  return `<path class="wl" pathLength="1" data-a="${A(0)}" data-d="1" d="M470 800 H140 V330 H940 V800 H590"/>
+  <rect class="fx" pathLength="1" data-a="${A(.25)}" data-d=".5" x="230" y="343" width="140" height="12" rx="3"/>
+  <rect class="fx" pathLength="1" data-a="${A(.3)}" data-d=".5" x="470" y="343" width="140" height="12" rx="3"/>
+  <rect class="fx" pathLength="1" data-a="${A(.35)}" data-d=".5" x="710" y="343" width="140" height="12" rx="3"/>
+  <circle class="fx" pathLength="1" data-a="${A(.35)}" data-d=".5" cx="300" cy="440" r="30"/>
+  <circle class="fx" pathLength="1" data-a="${A(.4)}" data-d=".5" cx="540" cy="440" r="30"/>
+  <circle class="fx" pathLength="1" data-a="${A(.45)}" data-d=".5" cx="780" cy="440" r="30"/>
+  <path class="fx" pathLength="1" data-a="${A(.5)}" data-d=".5" d="M925 560 A34 34 0 0 0 925 628 M925 660 A34 34 0 0 0 925 728"/>
+  <rect class="fx" pathLength="1" data-a="${A(.55)}" data-d=".5" x="834" y="571" width="46" height="46" rx="10"/>
+  <rect class="fx" pathLength="1" data-a="${A(.6)}" data-d=".5" x="834" y="671" width="46" height="46" rx="10"/>
+  <rect class="fx" pathLength="1" data-a="${A(.5)}" data-d=".5" x="190" y="690" width="170" height="44" rx="8"/>
+  <rect class="fx" pathLength="1" data-a="${A(.55)}" data-d=".5" x="160" y="520" width="44" height="130" rx="10"/>
+  <text class="sign" x="182" y="832" data-a="${A(.6)}" data-d=".4" data-f>HAIR</text>`;
+};
+S.CHAIRS = [[300, 440], [540, 440], [780, 440]];
+S.SOFA = [[182, 545], [182, 585], [182, 625]];
+/** A stylist at work: moving round behind the client in chair c. */
+S.work = (t, c, k = 2.6, ph = 0) => { const th = Math.PI / 2 + 0.95 * Math.sin(t * k + ph); return [c[0] + 64 * Math.cos(th), c[1] + 64 * Math.sin(th)]; };

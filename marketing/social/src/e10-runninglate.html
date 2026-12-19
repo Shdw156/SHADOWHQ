@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 10 · Running late</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .blk rect { stroke-width: 2.5; }
+  .blk text { font-family: var(--mono); font-size: 18px; letter-spacing: .06em; text-anchor: middle; }
+  .hr { font-family: var(--mono); font-size: 20px; fill: var(--muted); text-anchor: middle; }
+  .rl { font-family: var(--mono); font-size: 20px; letter-spacing: .14em; fill: #6E6B66; }
+  .car { fill: var(--ink); stroke: #6A6762; stroke-width: 2; }
+  .bus { fill: var(--ink); stroke: rgba(237,235,230,.82); stroke-width: 3; }
+  /* Her booking page, opened on the bus */
+  .card { position: absolute; left: 90px; top: 250px; width: 900px; border-radius: 44px; background: rgba(38,38,42,.96); padding: 32px 40px 36px; color: var(--text); }
+  .card .top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 22px; letter-spacing: .08em; color: var(--t2); }
+  .card .big { font-family: var(--serif); font-size: 92px; line-height: 1; margin-top: 18px; }
+  .card .sub { font-family: var(--serif); font-style: italic; font-size: 36px; color: var(--accent); margin-top: 6px; }
+  .card .bt { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+  .card .bt div { height: 86px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 31px; font-weight: 600; }
+  .card .late { background: var(--text); color: var(--ink); }
+  .card .here { border: 2px solid #34343A; color: var(--t2); }
+  .card .toast { margin-top: 20px; height: 70px; border-radius: 35px; background: var(--bone); color: var(--bink); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 500; opacity: 0; }
+  .tap { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 3px solid rgba(237,235,230,.9); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage" class="hair">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#A9B89A" stop-opacity=".5"/><stop offset="1" stop-color="#A9B89A" stop-opacity="0"/></radialGradient>
+      <clipPath id="railClip"><rect x="90" y="1150" width="550" height="140"/></clipPath>
+    </defs>
+    <g id="cam">
+      <g id="world">
+        <!-- The road the bus is stuck on (drawn first: that's where she is) -->
+        <path class="rd" pathLength="1" data-a="0" data-d="1" d="M720 2000 V980"/>
+        <path class="rd" pathLength="1" data-a=".1" data-d="1" d="M880 2000 V980"/>
+        <path data-a=".4" data-d=".5" data-f d="M800 2000 V990" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30"/>
+        <path class="rd" pathLength="1" data-a=".9" data-d=".9" d="M-20 860 H1100"/>
+        <path class="rd" pathLength="1" data-a="1.0" data-d=".9" d="M-20 980 H720 M880 980 H1100"/>
+        <path data-a="1.3" data-d=".5" data-f d="M0 920 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30"/>
+        <!-- The lights at the junction, and the stop -->
+        <g data-a=".5" data-d=".4" data-f>
+          <rect x="688" y="992" width="20" height="46" rx="5" fill="none" stroke="#6A6762" stroke-width="2"/>
+          <circle id="red" cx="698" cy="1004" r="6"/><circle id="green" cx="698" cy="1026" r="6"/>
+        </g>
+        <g data-a=".7" data-d=".4" data-f>
+          <circle cx="700" cy="1090" r="9" fill="none" stroke="#6A6762" stroke-width="2"/>
+          <text class="sign" x="560" y="1098">BUS</text>
+        </g>
+        <!-- The salon (drawn as the camera pulls back) -->
+        <g id="salon"></g>
+        <!-- Ella's Friday afternoon -->
+        <g id="rail">
+          <text class="rl" x="90" y="1176" data-a="2.2" data-d=".4" data-f>ELLA · FRIDAY</text>
+          <path class="fx" pathLength="1" data-a="2.2" data-d=".8" d="M90 1268 H640"/>
+          <g id="ticks"></g>
+          <rect id="gap" x="0" y="1206" width="0" height="58" rx="6" fill="none" stroke="#4A4844" stroke-width="2" stroke-dasharray="7 7" style="opacity:0"/>
+          <g clip-path="url(#railClip)"><g id="blocks"></g></g>
+          <text id="lateChip" x="0" y="1198" style="font-family:var(--mono);font-size:17px;letter-spacing:.1em;fill:#E2C48A;opacity:0">LATE +10</text>
+          <g id="head" style="opacity:0"><line id="phl" stroke="#A9B89A" stroke-width="3"/><circle id="phd" r="7" fill="#A9B89A"/></g>
+        </g>
+        <!-- Traffic -->
+        <rect id="car0" class="car" width="44" height="70" rx="10"/>
+        <rect id="car1" class="car" width="44" height="70" rx="10"/>
+        <rect id="car2" class="car" width="44" height="70" rx="10"/>
+        <rect id="car3" class="car" width="44" height="70" rx="10"/>
+        <g id="busG"><rect class="bus" x="-28" y="-78" width="56" height="156" rx="10"/><text x="0" y="-48" text-anchor="middle" style="font-family:var(--mono);font-size:20px;fill:var(--t2)">47</text></g>
+      </g>
+      <path id="trail" class="trail"/>
+      <g id="dots"></g>
+      <g id="meG"><circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/><circle id="meGlow" r="44" fill="url(#glow)"/><circle id="me" class="me" r="15"/></g>
+    </g>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+  <div class="clock" id="clock"><span id="clk">FRI 3:46</span><span class="ff" id="ff">▶▶</span></div>
+  <div class="card" id="card" style="opacity:0">
+    <div class="top"><span>YOUR SALON · BOOKED</span><span>HANNAH</span></div>
+    <div class="big">4:00 PM</div>
+    <div class="sub">Friday · Ella · Cut &amp; finish</div>
+    <div class="bt"><div class="late" id="lateB">Running late</div><div class="here">I'm here</div></div>
+    <div class="toast" id="toast">Ella knows you're running late.</div>
+  </div>
+  <div class="tap" id="tap"></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  K.$('#salon').innerHTML = S.hairSalon(2.0);
+  const [MIA, ELLA, SAM] = S.CHAIRS;
+  const R = (m) => 90 + (m - 40) * 6.875;          // rail: minutes past 3 → x (3:40 at x 90, 5:00 at x 640)
+  K.$('#ticks').innerHTML = [[40, '3:40'], [60, '4:00'], [80, '4:20'], [100, '4:40'], [120, '5:00']]
+    .map(([m, l], i) => `<g data-a="${(2.4 + i * 0.05).toFixed(2)}" data-d=".4" data-f><line x1="${R(m)}" x2="${R(m)}" y1="1268" y2="1280" stroke="#6A6762" stroke-width="2"/><text class="hr" x="${Math.min(R(m), 615)}" y="1308">${l}</text></g>`).join('');
+  // Blocks: [id, from, to, fill, stroke, text, label]
+  const BL = [['maya', 10, 58, '#141416', '#A9A6A0', '#EDEBE6', 'MAYA'], ['han', 60, 105, '#A9B89A', '#A9B89A', '#121210', 'HANNAH'], ['lucy', 58, 68, '#141416', '#A9A6A0', '#EDEBE6', 'LUCY']];
+  K.$('#blocks').innerHTML = BL.map(([id, a, b, f, s, c, l]) => `<g class="blk" id="${id}"><rect x="0" y="0" width="${((b - a) * 6.875 - 4).toFixed(1)}" height="58" rx="6" fill="${f}" stroke="${s}"/><text x="${(((b - a) * 6.875 - 4) / 2).toFixed(1)}" y="36" fill="${c}" style="${b - a < 15 ? 'font-size:14px;letter-spacing:0' : ''}">${l}</text></g>`).join('');
+
+  // Hannah: on the 47, stuck at the lights. She taps Running late; the bus gets going; she walks in at ten past.
+  const BUS0 = 1470, STOP = 1100;
+  const busY = (t) => K.lerp(BUS0, STOP, K.p(t, 6.75, 1.95, 'io3'));
+  const walk = S.walk([{ t0: 8.85, t1: 10.1, pts: [[760, STOP + 20], [706, STOP + 20], [706, 1000], [640, 930], [565, 862], [532, 800], [535, 600], ELLA] }]);
+  const meAt = (t) => (t < 8.85 ? [760, busY(t) + 22] : walk.pos(t));
+  const busPts = [[760, BUS0 + 22], [760, STOP + 22]];
+  const trailAt = (t) => {
+    const out = [];
+    if (t > 6.75) out.push([760, BUS0 + 22], [760, Math.min(BUS0, busY(t)) + 22]);
+    if (t > 8.85) out.push(...walk.trail(t));
+    return out;
+  };
+  const full = [...S.smooth(busPts), ...walk.all()];
+  const W = (legs) => S.walk(legs, { r: 20 });
+  const people = [
+    ['maya', 'guest', ELLA, W([{ t0: 6.95, t1: 7.6, pts: [ELLA, [560, 600], [545, 800], [545, 850], [-60, 850]] }])],
+    ['lucy', 'guest', S.SOFA[0], W([{ t0: 7.2, t1: 7.55, pts: [S.SOFA[0], [330, 560], [480, 470], ELLA] }, { t0: 9.3, t1: 9.95, pts: [ELLA, [520, 600], [520, 800], [520, 845], [-60, 845]] }])],
+    ['w1', 'guest', S.SOFA[1], null], ['c0', 'guest', MIA, null], ['c2', 'guest', SAM, null],
+    ['ella', 'staff', null, null], ['mia', 'staff', null, null], ['sam', 'staff', null, null],
+  ];
+  K.$('#dots').innerHTML = people.map(([id, cls]) => `<circle id="${id}" class="${cls}" r="0"/>`).join('');
+  K.$('#finWrap').innerHTML = S.fin() + S.cover('10', 'Running late.');
+
+  const camKeys = [[0, 780, 1500, 1.3], [3.9, 780, 1500, 1.3], [5.0, 540, 1000, 1], [12, 540, 1000, 1]];
+  const clockKeys = [[0, 46], [3.9, 47], [5.0, 48], [9.6, 69], [10.1, 70], [11.3, 71]];
+  const isCover = () => document.body.classList.contains('isCover');
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    const cam = S.cam(camKeys, t);
+    K.$('#cam').setAttribute('transform', cam.tf);
+    const mins = S.num(clockKeys, t, 'lin');
+    K.$('#clk').textContent = S.clock(mins, 'FRI', 15);
+    K.$('#ff').style.opacity = t > 5.05 && t < 9.6 ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+    K.$('#clk').style.color = t > 10.1 && t < 11.2 ? 'var(--accent)' : '';
+
+    // Traffic: red until five to four, then everyone moves off
+    const go = t > 6.5;
+    K.$('#red').style.fill = go ? '#2A2A2E' : '#E9A99E';
+    K.$('#green').style.fill = go ? '#7FC79A' : '#2A2A2E';
+    [[1050, 6.5, -1], [1140, 6.6, 1], [1230, 6.7, -1], [1320, 6.8, 1]].forEach(([y0, a, side], i) => {
+      const p = K.p(t, a, 1.1, 'in3'), up = Math.min(1, p * 1.6), turn = Math.max(0, p * 1.6 - 1) / 0.6;
+      let cx = 760, cy = K.lerp(y0, 890, up);
+      if (turn > 0) { cx = 760 + side * turn * 700; cy = side < 0 ? 890 : 930; }
+      const el = K.$('#car' + i);
+      el.setAttribute('x', (cx - 22).toFixed(1)); el.setAttribute('y', (cy - 35).toFixed(1));
+      el.setAttribute('transform', turn > 0 ? `rotate(90 ${cx.toFixed(1)} ${cy.toFixed(1)})` : '');
+      el.style.opacity = S.pop(t, 0.3 + i * 0.05) > 0 ? 1 : 0;
+    });
+    const by = busY(t);
+    K.$('#busG').setAttribute('transform', `translate(760 ${by.toFixed(1)})`);
+    K.$('#busG').style.opacity = K.p(t, 0.2, 0.3) * (1 - K.p(t, 9.0, 0.5));
+    if (t > 9.0) K.$('#busG').setAttribute('transform', `translate(760 ${(STOP - K.p(t, 9.0, 0.8, 'in3') * 400).toFixed(1)})`);
+
+    // People in the salon
+    for (const [id, , at, w] of people) {
+      const el = K.$('#' + id);
+      let p = w ? w.pos(t) : at;
+      if (id === 'ella') p = t < 6.95 ? S.work(t, ELLA, 2.4) : t < 7.55 ? [612, 470] : t < 9.3 ? S.work(t, ELLA, 5.2) : t < 10.1 ? [612, 470] : S.work(t, ELLA, 2.4);
+      if (id === 'mia') p = S.work(t, MIA, 2.1, 1);
+      if (id === 'sam') p = S.work(t, SAM, 1.9, 2);
+      S.dot(el, p, 13 * S.pop(t, 2.6));
+      el.style.opacity = p[0] < -20 || p[0] > 1100 ? 0 : 1;
+    }
+
+    // Hannah
+    let [x, y] = meAt(t);
+    S.dot(K.$('#me'), [x, y], 15 * S.pop(t, 0.35)); S.dot(K.$('#meGlow'), [x, y]);
+    const [r1, o1] = S.ring(t, 2.55, 0.6, 16, 56), [r2, o2] = S.ring(t, 10.1, 0.8, 16, 80);
+    S.dot(K.$('#ring1'), [x, y], r1); K.$('#ring1').style.opacity = o1;
+    S.dot(K.$('#ring2'), [x, y], r2); K.$('#ring2').style.opacity = o2;
+
+    // Her booking page: Running late → Late noted
+    const card = K.$('#card');
+    K.show(card, t, 1.3, 0.45, { y: 60, out: 3.85, outY: -60 });
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * (1 - +card.style.opacity);
+    const pr = K.p(t, 2.4, 0.12) * (1 - K.p(t, 2.54, 0.15));
+    const lb = K.$('#lateB');
+    lb.style.transform = `scale(${(1 - pr * 0.05).toFixed(3)})`;
+    const noted = t > 2.6;
+    lb.textContent = noted ? 'Late noted' : 'Running late';
+    lb.style.background = noted ? 'transparent' : ''; lb.style.color = noted ? 'var(--t2)' : ''; lb.style.border = noted ? '2px solid #34343A' : '';
+    K.show(K.$('#toast'), t, 2.65, 0.4, { y: 20 });
+    const q = K.clamp((t - 2.4) / 0.45), tap = K.$('#tap');
+    tap.style.left = '312px'; tap.style.top = '584px';
+    tap.style.opacity = q > 0 && q < 1 ? 1 - q : 0; tap.style.transform = `scale(${(0.6 + q * 0.7).toFixed(3)})`;
+
+    // Ella's afternoon: Hannah's 4:00 moves to 4:10, and a ten-minute fringe trim fits the gap
+    const slide = K.p(t, 5.3, 0.6, 'io3');
+    K.$('#blocks').style.opacity = K.p(t, 2.5, 0.5);
+    const pos = { maya: R(40) - 48 * 6.875 + 2, han: R(60 + 10 * slide) + 2, lucy: R(58) + 2 };
+    K.$('#maya').setAttribute('transform', `translate(${(R(10) + 2).toFixed(1)} 1206)`);
+    K.$('#han').setAttribute('transform', `translate(${pos.han.toFixed(1)} 1206)`);
+    const drop = K.p(t, 6.0, 0.35, 'in3');
+    K.$('#lucy').setAttribute('transform', `translate(${pos.lucy.toFixed(1)} ${K.lerp(1100, 1206, drop).toFixed(1)})`);
+    K.$('#lucy').style.opacity = t < 6.0 ? 0 : 1;
+    const gp = K.$('#gap');
+    gp.setAttribute('x', R(58) + 2); gp.setAttribute('width', (12 * 6.875 - 4).toFixed(1));
+    gp.style.opacity = K.p(t, 5.75, 0.3) * (1 - K.p(t, 6.3, 0.2));
+    const chip = K.$('#lateChip');
+    chip.setAttribute('x', pos.han.toFixed(1)); chip.style.opacity = K.p(t, 5.8, 0.3);
+    const hx = R(K.clamp(mins, 40, 120));
+    K.$('#head').style.opacity = K.p(t, 5.0, 0.3) * (1 - K.p(t, 11.3, 0.4));
+    K.$('#phl').setAttribute('x1', hx); K.$('#phl').setAttribute('x2', hx); K.$('#phl').setAttribute('y1', 1196); K.$('#phl').setAttribute('y2', 1280);
+    S.dot(K.$('#phd'), [hx, 1196]);
+
+    // The end: the world fades, her line is left, then it straightens into the underline
+    const fade = 1 - K.p(t, 11.3, 0.8, 'io3');
+    world.style.opacity = isCover() ? 0 : fade; K.$('#dots').style.opacity = fade;
+    K.$('#clock').style.opacity *= fade;
+    const tr = K.$('#trail'), line = K.$('#line');
+    const ms = K.p(t, 12.4, 1.1, 'io3');
+    if (t < 12.4) { tr.style.opacity = 1; line.style.opacity = 0; tr.setAttribute('d', S.d(trailAt(t))); }
+    else { tr.style.opacity = 0; line.style.opacity = 1; line.setAttribute('d', S.d(S.straighten(S.thin(full.map(cam.map), 2), ms, S.WM.x0, S.WM.x1, S.WM.y))); }
+    K.$('#meG').style.opacity = t < 12.4 ? 1 : 1 - K.p(t, 12.4, 0.4);
+    if (isCover()) { tr.setAttribute('transform', 'translate(0 150)'); K.$('#meG').setAttribute('transform', 'translate(0 150)'); }
+    S.finAnim(t, 13.25);
+  }
+  S.mount(16.8, render, 12.25);
+</script>
+</body>
+</html>
