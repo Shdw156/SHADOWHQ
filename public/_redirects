@@ -5,4 +5,5 @@
 /s/:shop/privacy    /privacy  200
 /s/:shop/board      /board    200
 /s/:shop/tv/:key    /tv       200
+/s/:shop/print      /print    200
 /s/:shop            /join     200

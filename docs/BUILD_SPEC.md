@@ -24,7 +24,8 @@ No payments, no deposits and no guest accounts in v1.
 | Book a time | `/s/{shop}/book` | Guest | Public (only when the shop has bookings on) |
 | Booking (manage) | `/s/{shop}/b/{token}` | Guest | Anyone with the token (random, 22+ chars) |
 | Barber board | `/s/{shop}/board` | Staff | Shop PIN (6 digits), then a remembered device cookie (90 days) |
-| TV display | `/tv` | Shop screen | Paired with a 6-character code (§5.1); backup: `/s/{shop}/tv/{displayKey}` |
+| Shop screen (optional) | `/tv` | A TV, tablet or old phone | Paired with a 6-character code (§5.1); backup: `/s/{shop}/tv/{displayKey}` |
+| Poster and cards | `/s/{shop}/print` | Owner / TCF | Public (shows only the join QR and link); §5.2 |
 | Owner settings | `/admin` | Owner | Email + password |
 | Privacy notice | `/s/{shop}/privacy` | Public | Public |
 | TCF super-admin | `/tcf` | Shadow only | Separate login; create shops, set plans, top up texts, see usage |
@@ -89,7 +90,7 @@ One page, top to bottom, each section opening when the one above is chosen. Stic
 
 Tablet landscape first (1180×820 reference), must also work on a phone (stacked).
 
-- Top bar: shop mark, name, status chip (`OPEN · {n} WAITING · ~{m} MIN` or amber `PAUSED · NOT TAKING NEW GUESTS`), **Pause list / Resume list**, **+ Add walk-in**, **+ Add booking** (when bookings are on), and a menu with **TV screens** (§5.1).
+- Top bar: shop mark, name, status chip (`OPEN · {n} WAITING · ~{m} MIN` or amber `PAUSED · NOT TAKING NEW GUESTS`), **Pause list / Resume list**, **+ Add walk-in**, **+ Add booking** (when bookings are on), and a menu with **Screens** (§5.1).
 - **Chair cards** (one per barber working today): `CHAIR {n}`, barber name, tag IN CHAIR / FREE / BREAK. Under the tag, if the barber has a booking still to come today: "Next booking {h:mm} · {guest}".
   - In chair: guest name · service, live timer (mm:ss since seated), **Finished**. If the cut is running into the next booking: amber "Running into {guest}'s {h:mm}".
   - Free: use `nextForChair()` with the shop context (§7.8). Three cases:
@@ -114,23 +115,30 @@ Tablet landscape first (1180×820 reference), must also work on a phone (stacked
 
 ---
 
-## 5. TV display (`/tv`)
+## 5. Shop screen (`/tv`) — optional
 
-1920×1080 target (design is 1600×900; scale proportionally). Dark.
+A screen is optional: salons with only phones use the poster and cards (§5.2) instead. Any screen works: a TV (1920×1080 target; the design is 1600×900, scaled proportionally), or a tablet or old phone stood upright, which gets a stacked layout (900 wide, 780 on a phone; as tall as the screen allows, 1300–2000; QR panel along the bottom). Phones and tablets are asked to keep the screen on (Screen Wake Lock). Dark.
 - Left: shop mark + name, "Wait if you join now: {m} minutes". "In the chair": each chair with barber and guest **first name only** (or "{guest}, you're up" in the accent when called; "Back {time}" on break). "Up next": the next 6 guests by estimated start, walk-ins and bookings together. Walk-ins show "≈ {m} min"; bookings show their time ("3:40") and a small `BOOKED` tag.
 - Right: bone panel "Don't wait here. Take your place from anywhere." + the shop's QR code (generated server-side as SVG, pointing to `/s/{shop}?src=tv`) + "Scan, go about your day. We text you when you're nearly up." If bookings are on, the first line becomes "Scan to join the line, or book a time." (the QR opens the Join page, which has the Book a time switch). Booked rows in "Up next" have a thin accent rule on the left.
 - Polls every 10 s. Must run unattended for 12+ hours (no memory growth; reload itself once a night).
 - Privacy: first names only, never phone numbers, never surnames.
 
-### 5.1 Pairing a TV (no typing on the TV beyond one address)
-1. On the TV's web browser (smart TV, Fire TV Stick, Android TV box, or any computer plugged into the TV), open `{domain}/tv`.
+### 5.1 Pairing a screen (no typing on the screen beyond one address)
+1. On the screen's web browser (smart TV, Fire TV Stick, Android TV box, a computer plugged into the TV, or a tablet or old phone), open `{domain}/tv`.
 2. An unpaired screen shows "Pair this screen.", three numbered steps, and a 6-character code in very large Geist Mono (for example `K7P 2QD`) on a bone panel with a countdown line. The code changes every 10 minutes. No shop branding until it's paired.
-3. On the board (or owner settings), **TV screens → Add a screen**: enter the code and a name ("Front window"). The board shows "Paired. Look at the TV."
-4. Within 3 seconds the TV switches to the shop display. It stays paired after power cuts and restarts.
+3. On the board (or owner settings), **Screens → Add a screen**: enter the code and a name ("Front window"). The board shows "Paired. Look at the screen."
+4. Within 3 seconds the screen switches to the shop display. It stays paired after power cuts and restarts.
 - Settings and the board list paired screens (name, last seen). **Remove** sends that screen back to the pairing code.
 - Backup for TVs whose browser forgets everything on restart: owner settings show a secret TV link (`/s/{shop}/tv/{displayKey}`) that can be bookmarked; **Rotate** makes a new one.
 
 ---
+
+### 5.2 Poster and cards (`/s/{shop}/print`)
+
+What a salon puts up so clients can see the wait and join, with or without a screen. Two A4 pages, printed at 100%, on white (to save ink) with design/Card's double ink frame and the salon's accent darkened for paper:
+- **Page 1, door or window poster:** mark, salon name, "See the wait." / *"Take your place from anywhere."*, a large QR (`/api/s/{shop}/qr.svg?src=print`, which opens the Join page with its live waits), "Point your phone camera here", the three steps (Scan the code · Add your name · Come back when we text), "Want a set time? Scan, then tap Book a time." when bookings are on, and the short link (`{domain}/s/{shop}`) for anyone whose camera won't scan.
+- **Page 2, four A6 desk cards** with dashed cut lines: design/Card's layout, "Skip the wait." (barbers: "Skip the bench.").
+- Linked from owner settings › Board & print and from TCF admin (Print).
 
 ## 6. Owner settings (`/admin`)
 
@@ -141,8 +149,8 @@ Sections (design numbers them I–VIII):
 4. **Chairs & services**: barbers (name, chair number, working days, active, **takes bookings** on/off, **services they do** — tick list, all ticked by default); services (name, default minutes); per-barber per-service learned averages (read-only, with "reset to default").
 5. **Bookings**: bookings on/off (default on); **First free** on the join page on/off (default on); how far ahead guests can book (7 / 14 / 28 days, default 14); minimum notice (none / 15 / 30 / 60 / 120 min, default 30); last booking time (default: the latest start that finishes by closing). Time steps are fixed at 15 min in v1.
 6. **Guest data**: retention (fixed 30 days in v1, shown read-only), privacy notice on (always), promotional texts: Never (read-only statement), texts per guest: One.
-7. **TV screens**: paired list (name, last seen), Add a screen (enter the TV's code), Remove, backup TV link with Copy and Rotate.
-8. **Board & print**: board PIN (change), hold length for a called guest (5/10/15 min), shop QR code (download SVG/PNG for print).
+7. **Screens** (optional: a TV, a tablet or an old phone): paired list (name, last seen), Add a screen (enter the screen's code), Remove, backup screen link with Copy and Rotate.
+8. **Board & print**: board PIN (change), hold length for a called guest (5/10/15 min), **Poster and cards** (opens §5.2 to print), shop QR code (download SVG/PNG for print).
 
 ---
 
@@ -318,8 +326,8 @@ Every write: validate input, check shop scope, write an `events` row.
 - Board keep-free: "Keeping free for {guest} · booked {h:mm}"
 - TV panel: "Don't wait here." / "Take your place from anywhere." / "Scan, go about your day. We text you when you're nearly up." (bookings on: "Scan to join the line, or book a time. We text you when you're nearly up.")
 - TV "Up next" header: "Up next" / "Walk-ins and bookings, one line"
-- TV pairing: "Pair this screen." / "On the barber board, open TV screens." / "Tap Add a screen and type this code." / "This screen switches to your shop by itself." / "YOUR CODE" / "NEW CODE IN {m:ss}" / "The code changes every 10 minutes. Once it's paired, this screen remembers the shop, even after it's switched off."
-- Board, after pairing: "Paired. Look at the TV."
+- TV pairing: "Pair this screen." / "On the staff board, tap Screens." / "Tap Add a screen and type this code." / "This screen switches to your shop by itself." / "YOUR CODE" / "NEW CODE IN {m:ss}" / "The code changes every 10 minutes. Once it's paired, this screen remembers the shop, even after it's switched off."
+- Board, after pairing: "Paired. Look at the screen."
 
 **Privacy notice — DRAFT, must be checked by a professional before launch:**
 "{Shop} uses Chairline, provided by TCF Firm Ltd, to run its queue and bookings. When you join the line or book, we collect your first name and mobile number so we can hold your place or your booking and send you one text: when you're nearly up, or an hour before your booking. We don't send marketing. Your number is deleted 30 days after your visit. {Shop} is responsible for your information; TCF Firm Ltd processes it on {Shop}'s behalf. Questions or requests: {shop contact}."

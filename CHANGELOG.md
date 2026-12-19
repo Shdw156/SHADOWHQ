@@ -67,3 +67,11 @@ One line (or so) per phase: what you can try, and anything not done.
 - **Tests:** 9 new tests (224 in total), plus a browser walk-through of a nail salon's join, ticket, called, seated, book, board, TV and settings pages. No "barber" or "chair" appears anywhere except the settings dropdown that offers them.
 - **Try:** `/tcf` › New shop › Nail salon, then open its guest link and its board.
 - **Not done:** real phones and the live deploy, as before. The privacy notice and the salon agreement still need a professional's check.
+
+## Salons with no TV
+- **Phones only is enough.** The staff board already worked on a phone. Now the screen page does too: an old phone or tablet stood upright gets its own stacked layout, and it stays awake. Before this fix, a phone used as the screen showed only black.
+- **Poster and cards** to print from owner settings › Board & print, or TCF admin › Print. Page 1 is an A4 poster for the door or window ("See the wait."). Page 2 is four desk cards. The QR opens the join page, which shows the live wait.
+- "TV screens" is now "Screens" everywhere.
+- **Tests:** 3 new (227 in total). Browser checks: the screen page on a phone, a tablet and a TV, upright and sideways; the print kit on screen, on a phone and as a 2-page A4 PDF.
+- **Try:** `/s/northgate/print`, and `/s/northgate/tv/{key}` on your phone held upright.
+- **Not done:** staff still can't add a client's number for a walk-in they add by hand (spec question). Real phones and the live deploy are still to do, as before.

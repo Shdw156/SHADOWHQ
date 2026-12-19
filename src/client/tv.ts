@@ -2,6 +2,8 @@
 //  • /tv — paired by code: shows the pairing screen until staff claim the code, then the shop display.
 //    The screen token is kept in an HttpOnly cookie (set by the server) and in localStorage as a backup.
 //  • /s/{shop}/tv/{displayKey} — the owner's backup link; no pairing.
+// Any screen works: a TV (laid out 1600×900, landscape), or a tablet or old phone stood upright (900 wide,
+// as tall as the screen allows). Phones and tablets are asked to keep the screen awake.
 // Built to run unattended for days: one timer chain, the DOM is only touched when something changed,
 // and the page reloads itself once a night (around 4am, shop time).
 import { esc, localHour, mmss, pathParts, serverNow, syncClock } from './_common.ts';
@@ -55,11 +57,35 @@ function next(fn: () => void, ms: number) {
   timer = setTimeout(fn, ms);
 }
 
+/** The visible area. Not innerWidth: on a phone that grows to the stage's 1600px and pushes it off-screen. */
+function viewport(): { w: number; h: number } {
+  const d = document.documentElement;
+  return { w: d.clientWidth || window.innerWidth, h: d.clientHeight || window.innerHeight };
+}
+
+/** Upright screens (a phone or tablet stood on the desk) get the stacked layout: 900 wide (780 on a phone, so
+ *  the type is bigger), as tall as the screen's shape, between 1300 and 2000. */
 function fit() {
-  const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
-  const x = (window.innerWidth - 1600 * s) / 2;
-  const y = (window.innerHeight - 900 * s) / 2;
-  stage.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  const vp = viewport();
+  const w = vp.w, h = vp.h;
+  const tall = h > w * 1.05;
+  const W = tall ? (w < 600 ? 780 : 900) : 1600;
+  const H = tall ? Math.round(Math.min(2000, Math.max(1300, (W * h) / w))) : 900;
+  stage.classList.toggle('tall', tall);
+  stage.style.width = W + 'px';
+  stage.style.height = H + 'px';
+  const s = Math.min(w / W, h / H);
+  stage.style.transform = `translate(${(w - W * s) / 2}px, ${(h - H * s) / 2}px) scale(${s})`;
+}
+
+/** Keep a phone or tablet screen on (Screen Wake Lock: Safari 16.4+, Chrome). TVs ignore it. */
+let wake: WakeLockSentinel | null = null;
+async function keepAwake() {
+  if (wake || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+  try {
+    wake = await navigator.wakeLock.request('screen');
+    wake.addEventListener('release', () => { wake = null; });
+  } catch { /* not allowed until a tap, or not supported: the setup steps say to turn auto-lock off */ }
 }
 
 /** Once a night, around 4am shop time, start fresh (clears any slow memory growth in old TV browsers). */
@@ -87,7 +113,7 @@ function leftHtml(v: View): string {
     : `<div class="tv-row"><span class="t">${r.wait ? `≈ ${r.wait} min` : 'Next'}</span><span class="n ell">${esc(r.name)}</span><span class="s">In line · ${esc(r.who)}</span></div>`
   ).join('');
   return `<div class="tv-head"><div class="tv-mark"><div>${mark}</div></div><div class="tv-name ell">${esc(s.name)}</div><div class="tv-wait">${wait}</div></div>
-    ${chairs ? `<div class="lbl" style="margin-top:30px">${esc(cap(inSeat(s.seat)))}</div><div class="tv-chairs${many ? ' many' : ''}" style="--n:${Math.min(Math.max(v.chairs.length, 1), 6)}">${chairs}</div>` : ''}
+    ${chairs ? `<div class="lbl" style="margin-top:30px">${esc(cap(inSeat(s.seat)))}</div><div class="tv-chairs${many ? ' many' : ''}" style="--n:${Math.min(Math.max(v.chairs.length, 1), 6)};--nt:${Math.min(Math.max(v.chairs.length, 1), 3)}">${chairs}</div>` : ''}
     <div class="lbl tv-nexthead"><span>Up next</span><span>Walk-ins and bookings, one line</span></div>
     <div class="tv-next">${rows || '<div class="tv-empty">The list is clear.</div>'}</div>`;
 }
@@ -161,13 +187,13 @@ function pairHtml(err: string | null): string {
     <div class="pair-mid">
       <div class="pair-l"><div class="pair-h">Pair this<br><i>screen.</i></div>
         <div class="pair-steps">
-          <div class="pair-step"><span class="n">1</span><span class="x">On the staff board, open TV screens.</span></div>
+          <div class="pair-step"><span class="n">1</span><span class="x">On the staff board, tap Screens.</span></div>
           <div class="pair-step"><span class="n">2</span><span class="x">Tap Add a screen and type this code.</span></div>
           <div class="pair-step"><span class="n">3</span><span class="x">This screen switches to your shop by itself.</span></div>
         </div></div>
       <div class="pair-card">${card}</div>
     </div>
-    <div class="pair-foot"><span>${esc(location.host.toUpperCase())}/TV</span><span>NO TYPING ON THE TV · NO LOGIN</span></div>
+    <div class="pair-foot"><span>${esc(location.host.toUpperCase())}/TV</span><span>NOTHING TO TYPE HERE · NO LOGIN</span></div>
   </div>`;
 }
 
@@ -228,5 +254,8 @@ async function boot() {
 
 fit();
 window.addEventListener('resize', fit);
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('pointerdown', keepAwake);
 setInterval(tickCountdown, 1000);
+keepAwake();
 boot();

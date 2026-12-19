@@ -164,7 +164,7 @@ function render() {
       <div class="field"><label class="lbl" for="f-review">Google review link (optional)</label><input id="f-review" class="input" data-f="reviewUrl" type="url" placeholder="https://g.page/r/…" value="${esc(d.reviewUrl)}"></div>
       <div class="row"><span class="k">Your team are called</span>${sel('data-s="staff" aria-label="What your team are called"', STAFF_WORDS.map((w) => [w, cap(plural(w))]), d.staff)}</div>
       <div class="row"><span class="k">Their places are called</span>${sel('data-s="seat" aria-label="What their places are called"', SEAT_WORDS.map((w) => [w, cap(plural(w))]), d.seat)}</div>
-      <p class="note">Clients see these words on their phone, the board and the TV.</p>
+      <p class="note">Clients see these words on their phone, the board and any screen.</p>
     </section>
 
     <section class="sec">
@@ -226,18 +226,19 @@ function render() {
     </section>
 
     <section class="sec">
-      <div class="sec-h"><span class="n">VII.</span><span class="t">TV screens</span><button type="button" class="link" data-panel="screen">Add a screen</button></div>
+      <div class="sec-h"><span class="n">VII.</span><span class="t">Screens</span><button type="button" class="link" data-panel="screen">Add a screen</button></div>
       ${v.screens.length ? v.screens.map((s) => `<div class="row"><span class="k">${esc(s.name)}</span><span>${s.pending ? 'Pairing…' : s.lastSeenAt ? (v.now - s.lastSeenAt < 5 * 60_000 ? 'On now' : 'Last seen ' + t12(s.lastSeenAt, v.tz)) : 'Paired'} · <button type="button" class="link quiet" data-rmscreen="${esc(s.id)}">Remove</button></span></div>`).join('') : '<div class="row"><span class="k">No screens yet</span></div>'}
-      <div class="row"><span class="k">Backup TV link</span><span><button type="button" class="link" data-act="copy">Copy</button> · <button type="button" class="link" data-act="rotate">Rotate</button></span></div>
-      <p class="note">Open ${esc(v.shop.tvUrl.replace(/^https?:\/\//, ''))} on the TV and type its code here or on the board.</p>
+      <div class="row"><span class="k">Backup screen link</span><span><button type="button" class="link" data-act="copy">Copy</button> · <button type="button" class="link" data-act="rotate">Rotate</button></span></div>
+      <p class="note">Optional. A TV, a tablet or an old phone by the door: open ${esc(v.shop.tvUrl.replace(/^https?:\/\//, ''))} on it and type its code here or on the board. No screen? The printed poster does the same job.</p>
     </section>
 
     <section class="sec">
       <div class="sec-h"><span class="n">VIII.</span><span class="t">Board &amp; print</span></div>
       <div class="row"><span class="k">Board PIN</span><button type="button" class="link" data-panel="pin">Change</button></div>
       <div class="row"><span class="k">Hold a called place for</span>${sel('data-s="holdMinutes"', [[5, '5 min'], [10, '10 min'], [15, '15 min']], d.holdMinutes)}</div>
+      <div class="row"><span class="k">Poster and cards</span><a href="/s/${esc(v.shop.slug)}/print" target="_blank" rel="noopener">Open to print</a></div>
       <div class="row"><span class="k">Shop QR code</span><span><a href="/api/s/${esc(v.shop.slug)}/qr.svg?src=print&amp;download=1" download>SVG</a> · <a href="/api/s/${esc(v.shop.slug)}/qr.png?download=1" download>PNG</a></span></div>
-      <p class="note">The QR opens the join page, with Book a time one tap away.</p>
+      <p class="note">The QR opens the join page: clients see the wait before they join, with Book a time one tap away. The poster goes on the door or in the window; the cards go on the desks.</p>
     </section>
   </div>
   <p class="note">Signed in as ${esc(v.owner.email)}. Guest link: <a href="${esc(v.shop.joinUrl)}" target="_blank" rel="noopener">${esc(v.shop.joinUrl.replace(/^https?:\/\//, ''))}</a></p>
@@ -316,11 +317,11 @@ function panelHtml(p: Panel): { title: string; html: string } {
   if (p.kind === 'screen') {
     return {
       title: 'Add a screen',
-      html: `<p class="note">On the TV's browser, open ${esc(v.shop.tvUrl.replace(/^https?:\/\//, ''))}. Type the code it shows.</p>
-        <div class="field"><label class="lbl" for="tv-code">Code on the TV</label><input id="tv-code" class="input code" data-pf="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7P 2QD" value="${esc(pf.code)}"></div>
+      html: `<p class="note">On the TV, tablet or phone, open ${esc(v.shop.tvUrl.replace(/^https?:\/\//, ''))} in its browser. Type the code it shows.</p>
+        <div class="field"><label class="lbl" for="tv-code">Code on the screen</label><input id="tv-code" class="input code" data-pf="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7P 2QD" value="${esc(pf.code)}"></div>
         <div class="field"><label class="lbl" for="tv-name">Name this screen</label><input id="tv-name" class="input" data-pf="name" maxlength="30" placeholder="Front window" value="${esc(pf.name)}"></div>
         ${pf.err ? `<p class="err">${esc(pf.err)}</p>` : ''}
-        <p class="note go">The TV switches over within a few seconds and stays paired after it's switched off.</p>
+        <p class="note go">The screen switches over within a few seconds and stays paired after it's switched off.</p>
         <button type="button" class="btn" data-go="pair">Pair screen</button>`
     };
   }
@@ -415,12 +416,12 @@ async function onClick(e: Event) {
     if (a === 'mark') return ($('#mark-file') as HTMLInputElement).click();
     if (a === 'unmark') { await act('/api/owner/mark', { remove: true }); return render(); }
     if (a === 'copy') {
-      try { await navigator.clipboard.writeText(view.shop.backupTvUrl); toast('Backup TV link copied. Open it on the TV and bookmark it.'); }
+      try { await navigator.clipboard.writeText(view.shop.backupTvUrl); toast('Backup screen link copied. Open it on the screen and bookmark it.'); }
       catch { window.prompt('Backup TV link (keep it private):', view.shop.backupTvUrl); }
       return;
     }
     if (a === 'rotate') {
-      return openPanel({ kind: 'confirm', title: 'Make a new backup link?', body: 'Any TV using the old backup link stops showing the shop until you open the new one on it. Paired screens are not affected.', act: 'Make new link', run: async () => { await act('/api/owner/display-key', {}); } });
+      return openPanel({ kind: 'confirm', title: 'Make a new backup link?', body: 'Any screen using the old backup link stops showing the shop until you open the new one on it. Paired screens are not affected.', act: 'Make new link', run: async () => { await act('/api/owner/display-key', {}); } });
     }
   }
   if ((x = el('data-panel'))) {
@@ -498,11 +499,11 @@ async function onClick(e: Event) {
     }
     if (g === 'pair') {
       const code = pf.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (code.length !== 6) { pf.err = 'Enter the 6-character code on the TV.'; return render(); }
+      if (code.length !== 6) { pf.err = 'Enter the 6-character code on the screen.'; return render(); }
       const r = await api<Res>(`/api/s/${encodeURIComponent(view.shop.slug)}/board/screens/claim`, { code, name: pf.name.trim() });
       if (!r.ok) { pf.err = r.data.message ?? 'Something went wrong.'; return render(); }
       if (r.data.screens) view.screens = r.data.screens;
-      panel = null; toast(r.data.toast ?? 'Paired. Look at the TV.');
+      panel = null; toast(r.data.toast ?? 'Paired. Look at the screen.');
       setTimeout(refreshScreens, 5000);
       return render();
     }

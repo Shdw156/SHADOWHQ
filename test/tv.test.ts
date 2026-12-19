@@ -1,5 +1,6 @@
 // Phase 4 — TV display, QR code and pairing (BUILD_SPEC §5, §5.1, §11).
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
 import { makeDb, seed, SAT_1420, MIN, TEST_PIN } from './helpers.ts';
 import type { TestDb } from './helpers.ts';
 import { createApp } from '../src/app.ts';
@@ -96,6 +97,32 @@ describe('QR code (server-side SVG)', () => {
     expect(dl.headers.get('content-disposition')).toMatch(/attachment; filename="northgate-qr.svg"/);
     expect((await call('GET', '/api/s/nope/qr.svg')).status).toBe(404);
   });
+
+  test('the printed QR (poster and cards) is black on white', async () => {
+    const r = await call('GET', '/api/s/northgate/qr.svg?src=print');
+    expect(r.status).toBe(200);
+    expect(String(r.json)).toContain('#FFFFFF');
+    expect(String(r.json)).toContain('#121210');
+  });
+});
+
+describe('Pages served at shop addresses (public/_redirects)', () => {
+  const rules = readFileSync('public/_redirects', 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'))
+    .map((l) => l.split(/\s+/));
+
+  test('every rewrite lands on a page that exists', () => {
+    for (const [, to, code] of rules) {
+      expect(code).toBe('200');
+      expect(existsSync(`public${to}.html`)).toBe(true);
+    }
+  });
+
+  test('the print kit and the screen link come before the join page, so /s/{shop} does not swallow them', () => {
+    const at = (from: string) => rules.findIndex((r) => r[0] === from);
+    expect(at('/s/:shop/print')).toBeGreaterThanOrEqual(0);
+    expect(at('/s/:shop/print')).toBeLessThan(at('/s/:shop'));
+    expect(at('/s/:shop/tv/:key')).toBeLessThan(at('/s/:shop'));
+  });
 });
 
 describe('Pairing (§5.1, §11)', () => {
@@ -113,7 +140,7 @@ describe('Pairing (§5.1, §11)', () => {
     const p = await newCode();
     const c = await claim(p.code, 'Front window');
     expect(c.status).toBe(200);
-    expect(c.json.toast).toBe('Paired. Look at the TV.');
+    expect(c.json.toast).toBe('Paired. Look at the screen.');
     expect(c.json.screens).toHaveLength(1);
     expect(c.json.screens[0].pending).toBe(true);
     // Someone who saw the code but doesn't hold the nonce gets nothing.
@@ -155,7 +182,7 @@ describe('Pairing (§5.1, §11)', () => {
   test('a badly typed code is refused without counting as a wrong try', async () => {
     const r = await claim('K7P2');
     expect(r.status).toBe(400);
-    expect(r.json.message).toBe('Enter the 6-character code on the TV.');
+    expect(r.json.message).toBe('Enter the 6-character code on the screen.');
     expect((await claim('K7P2Q0')).status).toBe(400); // 0 is never in a code
   });
 

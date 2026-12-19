@@ -239,7 +239,7 @@ function render() {
       <div class="bd-grow"></div>
       <span class="bd-clock" id="clock">${clockText()}</span>
       <button type="button" class="tb" data-open="${v.paused ? 'resume' : 'pause'}">${v.paused ? 'Resume list' : 'Pause list'}</button>
-      <button type="button" class="tb" data-open="tv">TV screens</button>
+      <button type="button" class="tb" data-open="tv">Screens</button>
       ${s.bookingsOn ? '<button type="button" class="tb strong" data-open="book">+ Add booking</button>' : ''}
       <button type="button" class="tb fill" data-open="walk">+ Add walk-in</button>
     </header>
@@ -369,21 +369,21 @@ function panelBody(p: Panel): { title: string; html: string } {
   }
   if (p === 'tv') {
     const f = form.tv;
-    const seen = (s: Screen) => s.pending ? 'PAIRING… LOOK AT THE TV'
+    const seen = (s: Screen) => s.pending ? 'PAIRING… LOOK AT THE SCREEN'
       : s.lastSeenAt == null ? `PAIRED ${t12(s.pairedAt)} ${ampm(s.pairedAt, tz())}`
       : serverNow() - s.lastSeenAt < 5 * 60_000 ? "ON NOW" : `LAST SEEN ${t12(s.lastSeenAt)} ${ampm(s.lastSeenAt, tz())}`;
     const list = f.screens == null ? '<div class="lbl">LOADING…</div>'
       : f.screens.map((s) => `<div class="scr-row"><div class="who"><span class="serif">${esc(s.name)}</span><span class="mono">${seen(s)}</span></div>
           <button type="button" class="sb quiet" data-rmscreen="${esc(s.id)}">Remove</button></div>`).join('') || '<p class="note" style="margin:0">No screens yet.</p>';
     return {
-      title: 'TV screens',
+      title: 'Screens',
       html: `<div class="scr-list">${list}</div>
         <div class="serif" style="font-size:24px;margin-top:6px">Add a screen</div>
-        <div class="note" style="margin:0">On the TV's browser, open ${esc(location.host)}/tv. Type the code it shows.</div>
-        <div class="field"><label class="lbl" for="tv-code">CODE ON THE TV</label><input id="tv-code" class="input code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7P 2QD" value="${esc(f.code)}"></div>
+        <div class="note" style="margin:0">A TV, a tablet or an old phone. Open ${esc(location.host)}/tv in its browser and type the code it shows.</div>
+        <div class="field"><label class="lbl" for="tv-code">CODE ON THE SCREEN</label><input id="tv-code" class="input code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7P 2QD" value="${esc(f.code)}"></div>
         <div class="field"><label class="lbl" for="tv-name">NAME THIS SCREEN</label><input id="tv-name" class="input" type="text" maxlength="30" autocomplete="off" placeholder="Front window" value="${esc(f.name)}"></div>
         ${f.err ? `<p class="err">${esc(f.err)}</p>` : ''}
-        <div class="note" style="margin-top:auto">The TV switches over within a few seconds and stays paired after it's switched off.</div>
+        <div class="note" style="margin-top:auto">The screen switches over within a few seconds and stays paired after it's switched off.</div>
         <button type="button" class="go${f.busy ? ' off' : ''}" data-go="tv">Pair screen</button>`
     };
   }
@@ -511,7 +511,7 @@ async function onPanelClick(e: Event) {
     } else if (what === 'tv') {
       const f = form.tv;
       const code = f.code.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (code.length !== 6) { f.err = 'Enter the 6-character code on the TV.'; drawPanel(); return; }
+      if (code.length !== 6) { f.err = 'Enter the 6-character code on the screen.'; drawPanel(); return; }
       if (f.busy) return;
       f.busy = true; drawPanel();
       const res = await api<{ toast?: string; screens?: Screen[]; message?: string }>(API + '/screens/claim', { code, name: f.name.trim() });
@@ -519,7 +519,7 @@ async function onPanelClick(e: Event) {
       if (res.ok) {
         f.code = ''; f.name = ''; f.err = '';
         if (res.data.screens) f.screens = res.data.screens;
-        toast(res.data.toast ?? 'Paired. Look at the TV.');
+        toast(res.data.toast ?? 'Paired. Look at the screen.');
         setTimeout(() => { if (panel === 'tv') loadScreens(); }, 5000);
       } else {
         f.err = res.data.message ?? 'Something went wrong. Try again.';

@@ -47,7 +47,7 @@ Steps 2 and 3 run side by side. Never start selling to a real shop until the dem
 
 - Visit on quiet weekday mornings. Run the 2-minute demo: your phone shows the board, the owner joins on their own phone.
 - Founding terms: free setup and the first month free, in return for written OK to name the shop and use a quote and photo.
-- Collect: logo, barbers, services and times (and which barber does which), hours, which barbers take bookings, which device runs the board, and whether the TV has a browser (if not, a TV stick).
+- Collect: logo, barbers, services and times (and which barber does which), hours, which barbers take bookings, which phones or tablet run the board, and whether they want a screen. A TV is optional: an old phone or tablet stood up by the door works, and with no screen the poster does the job.
 - If they're moving from another booking app: their upcoming bookings to copy over (staff can add them with Add booking), and when that app's contract or billing ends. Don't promise to import bookings automatically.
 - Aim: 20 visits → 5 founding shops. That's a target, not a forecast.
 

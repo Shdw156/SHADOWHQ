@@ -93,14 +93,14 @@ All of these go in the same place as Step 3: chairline › Settings › Variable
    - Go to **Monitor › Logs › Messaging** and open one text. Its status should reach **Delivered**.
    - If you see a **403** there, or **NOT DELIVERED** next to the shop in TCF admin, tell Claude before any real shop goes live.
 7. **Set up the screens.**
-   - Open the **Board** link (from when you created the shop) on a tablet and enter the PIN.
-   - Open `/tv` on the TV and pair it from the owner's settings.
+   - Open the **Board** link (from when you created the shop) on a tablet or phone and enter the PIN.
+   - If the salon has a screen (a TV, a tablet or an old phone), open `/tv` on it and pair it from the board's **Screens**. No screen is fine: the poster does the same job.
 
 ## Step 6: the first real shop (you)
 
 1. Get the privacy notice (`/s/<shop>/privacy`) checked by someone qualified.
 2. Create the shop, or click **Make live** on a concept shop. Only live shops text real guests.
-3. Print the QR poster from `/admin` › **Board & print**.
+3. Print the poster and desk cards: `/admin` › **Board & print** › **Poster and cards**, or **Print** next to the shop in TCF admin. Print on A4 at 100%.
 4. For the first days, keep an eye on **NOT DELIVERED** in TCF admin. Send Claude anything that looks wrong.
 
 ---

@@ -192,3 +192,20 @@ Chairline now sells mainly to nail bars, with hair, lash, brow and beauty salons
   - the client's rights, and the ICO.
 
   It's still a draft for a professional to check.
+
+## Salons with no TV (phones only)
+
+- **A TV is optional.** Many salons only have phones, so nothing in Chairline needs a TV. Without one, three jobs need another way:
+  - **Letting people join.** The printed door poster and desk cards carry the QR.
+  - **Showing the wait.** The QR opens the join page, which already shows the live wait for each team member before anyone joins. So the poster in the window works from outside.
+  - **Showing who's next.** Each client who scanned sees their own place on their phone. Staff call anyone they added by hand, as before.
+- **Any screen works, upright too.** The screen page (`/tv` and the backup link) now has a stacked layout for a tablet or old phone stood upright: 900 wide, or 780 on a phone so the type is bigger, and as tall as the screen allows. It also asks the browser to keep the screen on (Screen Wake Lock: Safari 16.4+, Chrome). Pairing is unchanged.
+  - Fixed: on a phone, the page measured itself with `innerWidth`, which grows to the 1600px stage. That pushed everything off-screen, so a phone showed black. It now uses the visible area (`clientWidth`) and clips the stage in a fixed frame.
+- **"TV screens" is now "Screens"** on the board, in owner settings and in TCF admin. The messages say "the screen" ("Paired. Look at the screen."), because it may be a tablet or a phone.
+- **Poster and cards** (`/s/{shop}/print`, linked from owner settings › Board & print and from TCF admin › Print):
+  - A4 page 1: the door or window poster, "See the wait. Take your place from anywhere.", with a big QR, the three steps from design/Card and the short link for anyone whose camera won't scan.
+  - A4 page 2: four A6 desk cards to cut out, in design/Card's layout ("Skip the wait.", or "Skip the bench." for barbers).
+  - **Printed on white, not bone**, to save ink on home printers. It keeps design/Card's double ink frame, and the salon's accent is darkened for paper (`accentBone`).
+  - It's public, like the QR and the join page, so it needs no login and shows nothing private.
+- **Several staff phones can run the board** (the board cookie is per device, with no limit). Each open board polls every 5 s, so on the free plan TCF suggests one main board. A locked phone pauses polling (iOS), and a hidden page slows to every 30 s.
+- **Not changed:** staff-added walk-ins still take no phone number (BUILD_SPEC §4), so they get no text. Letting staff type a client's number would change the spec and how phone numbers are collected, so it's a question for Shadow, not done here.

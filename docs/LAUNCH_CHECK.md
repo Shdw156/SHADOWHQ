@@ -40,7 +40,7 @@ Keep a simple **"do not contact"** list: salon name, date and how they said no. 
 Your own posts are ads under the CAP Code, the ASA's rules.
 
 - **The free offer has to show its conditions** ([ASA on free trials](https://www.asa.org.uk/news/how-to-ensure-your-free-trial-advertising-sticks-to-the-rules.html)). The artwork already says "Then £29 a month". I've added the rest to the Nº 05 caption and the guide: *nothing is charged automatically, you choose a plan or stop, 5 places, UK only*. Put those words in any caption that mentions the offer.
-- **Fixed: "Poster, cards and a TV screen."** That read as if you supply a TV. It now says **"Poster, cards and your TV set up"**. I re-rendered the founding post (`extras-text-led/posts/3-founding-salons.png`) and the founding video (`extras-text-led/videos/06-founding-salons-wanted.mp4`). If you decide to give founding salons a TV stick, we can say that instead.
+- **Fixed: "Poster, cards and a TV screen."** That read as if you supply a TV. It now says **"Poster and cards. No TV needed."**, which is true for every salon: Chairline runs on the phones they already have. I re-rendered the founding post (`extras-text-led/posts/3-founding-salons.png`) and the founding video (`extras-text-led/videos/06-founding-salons-wanted.mp4`).
 - **Testimonials:**
   - Founding salons got something free, so their quotes are incentivised and must say so ([CAP rule 3.45](https://www.asa.org.uk/advice-online/fake-consumer-reviews.html)). Label them like this: *"Founding salon · free setup and first month"*.
   - Keep their written OK and their real words.
@@ -134,15 +134,16 @@ A salon happy on Fresha would have to enter bookings twice, so pitch Chairline t
 **Setup (about 30 minutes, from home):**
 
 1. In `/tcf`, create the salon: services and times, staff, hours, who takes bookings, and the 11-letter sender name.
-2. Print the door poster and table cards. A local print shop charges about £10–20.
+2. Print the door poster and desk cards: TCF admin › **Print** next to the salon, A4 at 100%. A home printer is fine. A print shop does a nicer card for about £10–20.
 
 **Install day (about 45 minutes, in the salon):**
 
 1. Sign the agreement.
-2. Open the board on their tablet or phone, and the screen on their TV. A TV with a browser works; if it hasn't got one, a TV stick.
-3. Put the poster by the door.
-4. Show staff the three taps (seat, done, late), about 2 minutes.
-5. Run one real ticket end to end, using your own phone for the text.
+2. Open the board on their phones or tablet and enter the PIN. Every member of staff can have it on their own phone. Each open board counts towards the free plan's daily requests, though, so keep one main board on the counter phone. A phone locked in a pocket stops asking.
+3. Put the poster on the door or in the window, facing out, and a card on each desk and the counter.
+4. **A screen is optional.** If they have a TV, a spare tablet or an old phone, open `/tv` on it and pair it from the board's **Screens**. Stand an old phone or tablet upright on a charger by the door, and set Auto-Lock to Never. No screen is fine: the poster's QR shows the live wait.
+5. Show staff the three taps (seat, done, late), about 2 minutes. Clients who don't scan: staff add them with **+ Add walk-in** and call them by name.
+6. Run one real ticket end to end, using your own phone for the text.
 
 **After install:**
 

@@ -1,0 +1,86 @@
+/* Chairline — poster and cards (design/Card). A4 sheets in millimetres so print matches the design exactly.
+   Printed on white with the ink double frame; the salon's accent (darkened for paper) on the italic lines. */
+:root {
+  --ink: #121210; --muted: #6B665D; --faint: #8F897E; --rule: #B9B2A4; --accent: #7D5F2C;
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* ── On screen: a bar with the Print button, and the sheets shrunk to fit ── */
+@media screen {
+  body { background: #0B0B0C; color: #EDEBE6; }
+  .pk-bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 20px; align-items: center; justify-content: space-between;
+    padding: 16px; background: #0B0B0C; border-bottom: 1px solid #26262A; }
+  .pk-bar p { margin: 6px 0 0; max-width: 640px; font-size: 14px; line-height: 1.45; color: #8E8B85; }
+  .pk-t { font-family: var(--serif); font-size: 26px; }
+  .pk-btn { flex-shrink: 0; height: 48px; padding: 0 28px; border: 0; border-radius: 12px; background: #EDEBE6; color: #0B0B0C;
+    font: 600 16px var(--sans); cursor: pointer; }
+  .pk-btn:disabled { opacity: 0.5; }
+  .sheets { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 16px 48px; }
+  .sheet { zoom: var(--z, 1); background: #fff; color: var(--ink); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+  .pk-msg { padding: 48px 16px; font-family: var(--mono); font-size: 13px; letter-spacing: 0.1em; color: #8E8B85; text-align: center; }
+  .pk-msg h1 { font: 400 34px var(--serif); letter-spacing: 0; color: #EDEBE6; margin: 0 0 8px; }
+  .pk-msg p { font-family: var(--sans); letter-spacing: 0; margin: 0; }
+}
+@media screen and (max-width: 560px) {
+  .pk-bar { flex-direction: column; align-items: stretch; }
+}
+
+/* ── Paper ── */
+@page { size: A4; margin: 0; }
+@media print {
+  .pk-bar, .pk-msg { display: none; }
+  .sheet { break-after: page; page-break-after: always; }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+}
+.sheet { width: 210mm; height: 297mm; overflow: hidden; position: relative; }
+
+/* The double frame from design/Card. */
+.pk-frame { height: 100%; border: 0.3mm solid var(--ink); padding: 1.6mm; }
+.pk-in { height: 100%; border: 0.3mm solid var(--ink); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pk-mark { border-radius: 50%; border: 0.3mm solid var(--ink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pk-mark > div { border-radius: 50%; border: 0.3mm solid var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: var(--serif); }
+.pk-mark img { width: 100%; height: 100%; object-fit: cover; }
+.pk-name { text-transform: uppercase; color: var(--muted); }
+.pk-h { font-family: var(--serif); line-height: 1.05; }
+.pk-sub { font-family: var(--serif); font-style: italic; color: var(--accent); }
+.pk-qr { display: block; }
+.pk-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.pk-steps > div { display: flex; flex-direction: column; gap: 1mm; }
+.pk-steps .n { font-family: var(--serif); font-style: italic; color: var(--accent); }
+.pk-foot { margin-top: auto; text-transform: uppercase; color: var(--faint); }
+
+/* Page 1: the A4 poster, framed 10 mm in from the edge (inside any printer's margin). */
+.sheet > .pk-frame { position: absolute; inset: 10mm; height: auto; }
+.poster { padding: 13mm 14mm 10mm; }
+.poster .pk-mark { width: 17mm; height: 17mm; }
+.poster .pk-mark > div { width: 14.4mm; height: 14.4mm; font-size: 6.4mm; }
+.poster .pk-name { margin-top: 4mm; font-size: 4mm; letter-spacing: 0.24em; }
+.poster .pk-h { margin-top: 9mm; font-size: 21mm; }
+.poster .pk-sub { margin-top: 2mm; font-size: 9mm; }
+.poster .pk-qr { margin-top: 9mm; width: 88mm; height: 88mm; }
+.pk-cue { margin-top: 3mm; font-family: var(--mono); font-size: 3mm; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.poster .pk-steps { margin-top: 9mm; gap: 6mm; }
+.poster .pk-steps .n { font-size: 7mm; }
+.poster .pk-steps span:last-child { font-size: 5.2mm; line-height: 1.3; }
+.pk-note { margin-top: 6mm; font-size: 4.4mm; color: var(--muted); }
+.poster .pk-foot { font-size: 3.2mm; letter-spacing: 0.2em; }
+
+/* Page 2: four A6 cards (105 × 148.5 mm), dashed cut lines between them. */
+.pk-cards { display: grid; grid-template-columns: 105mm 105mm; grid-template-rows: 148.5mm 148.5mm; }
+.pk-card { padding: 7mm; outline: 0.2mm dashed #B9B2A4; outline-offset: -0.1mm; }
+.pk-card .pk-in { padding: 5.5mm 5mm 4mm; }
+.pk-card .pk-mark { width: 10mm; height: 10mm; }
+.pk-card .pk-mark > div { width: 8.4mm; height: 8.4mm; font-size: 3.6mm; }
+.pk-card .pk-name { margin-top: 2mm; font-size: 2.4mm; letter-spacing: 0.22em; }
+.pk-card .pk-h { margin-top: 4mm; font-size: 8.4mm; }
+.pk-card .pk-sub { margin-top: 1mm; font-size: 4.2mm; }
+.pk-card .pk-qr { margin-top: 5.5mm; width: 54mm; height: 54mm; }
+.pk-card .pk-steps { margin-top: 5.5mm; gap: 2.5mm; }
+.pk-card .pk-steps .n { font-size: 3.6mm; }
+.pk-card .pk-steps span:last-child { font-size: 2.9mm; line-height: 1.3; }
+.pk-card .pk-foot { font-size: 2.1mm; letter-spacing: 0.2em; }

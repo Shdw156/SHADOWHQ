@@ -229,7 +229,7 @@ tv.post('/api/s/:shop/board/screens/claim', staff(async (c, shop, now) => {
   }
   const body = await readJson(c);
   const code = normCode(body.code);
-  if (!code) return fail(c, 400, 'invalid', 'Enter the 6-character code on the TV.');
+  if (!code) return fail(c, 400, 'invalid', 'Enter the 6-character code on the screen.');
   const count = (await db.prepare('SELECT COUNT(*) AS n FROM screens WHERE shop_id = ?').bind(shop.id).first<{ n: number }>())?.n ?? 0;
   const name = cleanName(body.name, 30) || `Screen ${count + 1}`;
   const screenId = newId('scr');
@@ -249,7 +249,7 @@ tv.post('/api/s/:shop/board/screens/claim', staff(async (c, shop, now) => {
     }
     return fail(c, 404, 'wrong_code', "That code doesn't match a screen. Check the TV and try again.");
   }
-  return c.json({ ok: true, toast: 'Paired. Look at the TV.', screens: await listScreens(db, shop.id) });
+  return c.json({ ok: true, toast: 'Paired. Look at the screen.', screens: await listScreens(db, shop.id) });
 }));
 
 tv.delete('/api/s/:shop/board/screens/:id', staff(async (c, shop, now) => {

@@ -88,7 +88,8 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 2. **Both texts on a real phone** (Phase 6 "Done when"). This needs a paid Twilio account and its keys. Steps are in §5. Tests cover the exact Twilio request, but no real text has been sent.
 3. **Twilio's delivery reports for real.** The signature check follows Twilio's published method (full URL, then the POST fields sorted by name, HMAC-SHA1 with the Auth Token, Base64). It's tested against an independent HMAC, but not yet against a real Twilio request. Twilio's docs pages couldn't be opened from the build session, so check this on the first real text (§5 step 7, item 4).
 4. **The deployed Worker.** Real D1 speed, the cron running on Cloudflare, and the TCF usage chart (Cloudflare GraphQL), which has never been called for real.
-5. **Smart TVs and TV sticks.** The TV page targets old Chromium (Chrome 61 / Safari 12) and was checked at 1080p and 720p in current Chromium. Try a real TV browser or Fire TV stick for an evening.
+5. **Smart TVs, TV sticks and phones as screens.** The screen page targets old Chromium (Chrome 61 / Safari 12) and was checked at 1080p and 720p in current Chromium, and upright and sideways at phone and tablet size. Try a real TV browser or Fire TV stick for an evening. Try an old iPhone stood upright on a charger for a day, with Auto-Lock on Never, to check it stays on.
+   - Print the poster and cards from a real printer at 100% and scan both QR codes with an iPhone and an Android phone.
 6. **Login speed on the Free plan.** PBKDF2 (210,000 rounds, as the spec says) takes about 25–30 ms of CPU, and Workers Free allows 10 ms. Cloudflare allows occasional overruns, so it should be fine. If board, owner or TCF logins ever fail with **error 1102**, move to Workers Paid ($5/month).
 7. **The privacy notice** is the §13 draft. It must be reviewed by a professional before a real shop uses it.
 8. **The Ofcom rule from July 2027.** Texts from a shop's own name will need checks that the name belongs to that business; Twilio will ask. See DECISIONS.md, Phase 6.
@@ -187,7 +188,7 @@ npx wrangler deploy
 **6. First shop.** Sign in at `/tcf`.
 - Create the demo shop as **Concept**, type **Nail salon**. Note the owner password and board PIN shown once.
 - Sign in at `/admin` as that owner and set it up: name, name on texts, colour, hours, team (nail techs, stylists or barbers), services.
-- Open `/s/<slug>` on an iPhone, the board on a tablet, and `/tv` on a TV, then pair it.
+- Open `/s/<slug>` on an iPhone, the board on a tablet or phone, and `/tv` on a TV, tablet or old phone, then pair it. Print `/s/<slug>/print`.
 
 **7. Texts.**
 - In Twilio:

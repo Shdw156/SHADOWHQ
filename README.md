@@ -62,7 +62,8 @@ Leave this terminal window open while you use Chairline. When it says `Ready on 
 | Join page (guest) | http://localhost:8787/s/northgate | — |
 | Book a time (guest) | http://localhost:8787/s/northgate/book | — |
 | Barber board | http://localhost:8787/s/northgate/board | PIN `123456` |
-| Shop TV | http://localhost:8787/tv (pair it from the board: **TV screens**) | — |
+| Shop screen (optional: TV, tablet or old phone) | http://localhost:8787/tv (pair it from the board: **Screens**) | — |
+| Poster and cards | http://localhost:8787/s/northgate/print | — |
 | Owner settings | http://localhost:8787/admin | `owner@northgate.test` / `northgate-demo` |
 | TCF admin | http://localhost:8787/tcf | `tcf@local.test` / `tcf-local-password` |
 

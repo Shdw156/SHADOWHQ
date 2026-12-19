@@ -140,8 +140,8 @@ function render() {
           <span><select class="q" data-plan>${l.plans.map((p) => `<option value="${esc(p)}"${p === s.plan ? ' selected' : ''}>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</option>`).join('')}</select></span>
           <span${full ? ' style="color:var(--danger)"' : ''}>${s.used} of <input class="q mono" data-allow type="number" min="0" value="${s.allowance}" style="width:64px;text-align:left" aria-label="Monthly allowance">${s.topup ? ` <span class="muted">+${s.topup}</span>` : ''}</span>
           <span class="muted">${s.today.walkins} in line · ${s.today.bookings} booked</span>
-          <span class="muted">${s.barbers} ${esc(s.barbers === 1 ? s.staff : plural(s.staff))} · ${s.screens} TV</span>
-          <span class="acts"><button type="button" class="btn line sm" data-topup>+200 texts</button><button type="button" class="link quiet" data-numbers>Numbers</button><button type="button" class="link quiet" data-concept>${s.concept ? 'Make live' : 'Make concept'}</button><button type="button" class="link quiet" data-reset>Reset owner</button><button type="button" class="link danger" data-delete>Delete</button></span>
+          <span class="muted">${s.barbers} ${esc(s.barbers === 1 ? s.staff : plural(s.staff))} · ${s.screens} ${s.screens === 1 ? 'screen' : 'screens'}</span>
+          <span class="acts"><button type="button" class="btn line sm" data-topup>+200 texts</button><button type="button" class="link quiet" data-numbers>Numbers</button><a class="link quiet" href="/s/${esc(s.slug)}/print" target="_blank" rel="noopener">Print</a><button type="button" class="link quiet" data-concept>${s.concept ? 'Make live' : 'Make concept'}</button><button type="button" class="link quiet" data-reset>Reset owner</button><button type="button" class="link danger" data-delete>Delete</button></span>
         </div>`;
       }).join('')}
     </div>
