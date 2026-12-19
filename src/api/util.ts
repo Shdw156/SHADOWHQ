@@ -62,6 +62,17 @@ export function clearAppCookie(c: C, name: string, path = '/') {
 export { getCookie };
 
 /** What every guest page needs to draw the shop header. No settings, no secrets. */
+/** Who provides Chairline, for the privacy page, or null until the name and address are set (go-live checklist).
+ *  Only what the law asks a website to show: a name, a postal address and an email. */
+export function operatorOf(env: Pick<Env, 'OPERATOR_NAME' | 'OPERATOR_TRADING_AS' | 'OPERATOR_ADDRESS' | 'OPERATOR_EMAIL'>):
+  { name: string; tradingAs: string | null; address: string; email: string | null } | null {
+  const clean = (v: string | undefined) => (v ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const name = clean(env.OPERATOR_NAME), address = clean(env.OPERATOR_ADDRESS), email = clean(env.OPERATOR_EMAIL);
+  if (!name || !address) return null;
+  return { name, tradingAs: clean(env.OPERATOR_TRADING_AS) || null, address, email: EMAIL_RE.test(email) ? email : null };
+}
+export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
 export function shopHeader(shop: ShopRow) {
   const accent = accentPair(shop.colour);
   return {

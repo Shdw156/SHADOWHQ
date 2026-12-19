@@ -1,4 +1,4 @@
-# Chairline — Launch Plan (TCF Firm Ltd)
+# Chairline — Launch Plan (shdw.studios)
 
 ## The whole plan at a glance
 
@@ -18,8 +18,8 @@ Steps 2 and 3 run side by side. Never start selling to a real shop until the dem
 
 ## 1. Decide and set up
 
-- [x] Name: **Chairline** (by TCF). Web checks on 25 Nov 2026 found no barber or queue software using it. Still do the free GOV.UK trade mark search (classes 9 and 42) before printing anything.
-- [ ] Address: use `chairline.tcfcore.com` if tcfcore.com's DNS is on Cloudflare (free, nothing to buy). Otherwise use the free workers.dev address for the demo.
+- [x] Name: **Chairline** (by shdw.studios). Web checks on 25 Nov 2026 found no barber or queue software using it. Still do the free GOV.UK trade mark search (classes 9 and 42) before printing anything.
+- [ ] Address: use a `chairline.` subdomain of a domain you keep (like chairline.shdw.studios) if its DNS is on Cloudflare (free, nothing to buy). Otherwise use the free workers.dev address for the demo. Decide before printing posters.
 - [ ] New GitHub repo for Chairline. Keep it separate from the HQ repo.
 - [ ] Cloudflare: use your existing account. Add the domain when ready.
 - [ ] Twilio (or the cheaper UK provider Claude Code recommends): create the account at Phase 6, not before.
@@ -73,7 +73,7 @@ If not, find out why before visiting another shop.
 
 ## Costs to expect (confirm before paying)
 
-- Domain: none needed if you use a tcfcore.com subdomain.
+- Domain: none needed if you use a subdomain of a domain you already own.
 - Printing: counter cards, window posters and mirror cards per shop (get local quotes).
 - Texts: pay-as-you-go per text, covered by each plan's allowance.
 - Hosting: Cloudflare free tier for the build and demo, which covers about 7 busy shops. Switch to Workers Paid ($5/month) before the 5th live shop.

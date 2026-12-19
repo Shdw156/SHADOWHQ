@@ -1,10 +1,10 @@
 # Chairline
 
-One live line for barbershops: walk-ins and bookings together. By TCF Firm Ltd.
+One live line for nail bars, hair salons and barbers: walk-ins and bookings together. By shdw.studios.
 
 **Keep your walk-ins. Take bookings. One line.**
 
-This repo holds the whole product: the guest pages (join the line, book a time, ticket, booking), the barber board, the shop TV, owner settings and the TCF admin. It runs on Cloudflare Workers + D1 (free tier first).
+This repo holds the whole product: the guest pages (join the line, book a time, ticket, booking), the barber board, the shop TV, owner settings and Chairline admin (`/tcf`). It runs on Cloudflare Workers + D1 (free tier first).
 
 - What to build, exactly: [`docs/BUILD_SPEC.md`](docs/BUILD_SPEC.md)
 - How it looks: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) and `design/`
@@ -65,7 +65,7 @@ Leave this terminal window open while you use Chairline. When it says `Ready on 
 | Shop screen (optional: TV, tablet or old phone) | http://localhost:8787/tv (pair it from the board: **Screens**) | — |
 | Poster and cards | http://localhost:8787/s/northgate/print | — |
 | Owner settings | http://localhost:8787/admin | `owner@northgate.test` / `northgate-demo` |
-| TCF admin | http://localhost:8787/tcf | `tcf@local.test` / `tcf-local-password` |
+| Chairline admin | http://localhost:8787/tcf | `tcf@local.test` / `tcf-local-password` |
 
 To stop it, click the terminal and press `Ctrl + C`.
 
@@ -107,7 +107,7 @@ All tests should pass (the line engine's 43 tests plus the database, API and sec
 src/queue/      line engine (pure functions) + its 43 tests
 src/lib/        time zones, crypto, formatting
 src/data/       D1 data layer (loads a shop and calls the engine)
-src/api/        API routes (guest, booking, board, TV, owner, TCF)
+src/api/        API routes (guest, booking, board, TV, owner, Chairline admin in tcf.ts)
 src/sms/        text adapter (Twilio + fake)
 src/client/     small page scripts (TypeScript → public/js)
 public/         the pages and CSS (static assets)

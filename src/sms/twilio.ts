@@ -4,7 +4,7 @@
 // Each shop texts from its own name (a UK alphanumeric sender ID), sent as `From` without a Messaging Service:
 // a Messaging Service holds only one alphanumeric sender, and a `From` sent with one must be in its pool.
 // The fallback send (when a shop's name is refused) goes through the Messaging Service if one is set
-// (its pool holds TCF's sender), otherwise from "TCF".
+// (its pool holds the backup sender), otherwise from "Chairline".
 import type { Env } from '../env.ts';
 import type { SmsProvider, SmsResult } from './provider.ts';
 import { hmacSha1Base64, timingSafeEqual } from '../lib/crypto.ts';

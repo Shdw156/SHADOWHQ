@@ -75,3 +75,11 @@ One line (or so) per phase: what you can try, and anything not done.
 - **Tests:** 3 new (227 in total). Browser checks: the screen page on a phone, a tablet and a TV, upright and sideways; the print kit on screen, on a phone and as a 2-page A4 PDF.
 - **Try:** `/s/northgate/print`, and `/s/northgate/tv/{key}` on your phone held upright.
 - **Not done:** staff still can't add a client's number for a walk-in they add by hand (spec question). Real phones and the live deploy are still to do, as before.
+
+## Trading as shdw.studios
+- **TCF Firm Ltd is gone from everything salons and clients see.** The home page says "BY SHDW.STUDIOS". The screen page lost its "BY TCF" tag. Admin, support messages and the backup text sender now say "Chairline".
+- **Your name, address and email** go on every salon's privacy page once you add them as Cloudflare Secrets (`OPERATOR_NAME`, `OPERATOR_ADDRESS`, `OPERATOR_EMAIL`; GO_LIVE.md Step 3). The Going live checklist has a new row, **Who provides Chairline**.
+- **Docs:** LAUNCH_CHECK section 3 is now a sole-trader checklist (Self Assessment, name rules, ICO, insurance, what to do about TCF Firm Ltd). GO_LIVE, the walkthrough PDF, README, the spec and REVIEW.md are updated to match.
+- **Tests:** 3 new (230 in total).
+- **Try:** `/s/northgate/privacy`, then `/tcf` › Going live.
+- **Not done:** the web address (chairline.tcfcore.com, or one on a domain you keep) and your contact link wait for go-live.

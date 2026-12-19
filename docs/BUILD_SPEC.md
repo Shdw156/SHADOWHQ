@@ -1,6 +1,6 @@
 # Chairline v1 — Build Spec
 
-Owner: TCF Firm Ltd (Shadow). Status: approved for build. First version 23 Nov 2026; **bookings and TV pairing added 30 Nov 2026**.
+Owner: Shadow, a sole trader trading as shdw.studios (was TCF Firm Ltd until Dec 2026; "TCF" in names like `/tcf` and `TCF_*` is now just an internal label for Chairline admin). Status: approved for build. First version 23 Nov 2026; **bookings and TV pairing added 30 Nov 2026**.
 Demo shop for all development: **Northgate Barbers (Concept)**, slug `northgate`. Always labelled "Concept" anywhere public.
 
 ---
@@ -25,10 +25,10 @@ No payments, no deposits and no guest accounts in v1.
 | Booking (manage) | `/s/{shop}/b/{token}` | Guest | Anyone with the token (random, 22+ chars) |
 | Barber board | `/s/{shop}/board` | Staff | Shop PIN (6 digits), then a remembered device cookie (90 days) |
 | Shop screen (optional) | `/tv` | A TV, tablet or old phone | Paired with a 6-character code (§5.1); backup: `/s/{shop}/tv/{displayKey}` |
-| Poster and cards | `/s/{shop}/print` | Owner / TCF | Public (shows only the join QR and link); §5.2 |
+| Poster and cards | `/s/{shop}/print` | Owner / Chairline admin | Public (shows only the join QR and link); §5.2 |
 | Owner settings | `/admin` | Owner | Email + password |
 | Privacy notice | `/s/{shop}/privacy` | Public | Public |
-| TCF super-admin | `/tcf` | Shadow only | Separate login; create shops, set plans, top up texts, see usage |
+| Chairline admin (super-admin) | `/tcf` | Shadow only | Separate login; create shops, set plans, top up texts, see usage |
 
 `{shop}` is a lowercase slug (`a-z0-9-`, 3–40 chars).
 
@@ -138,14 +138,14 @@ A screen is optional: salons with only phones use the poster and cards (§5.2) i
 What a salon puts up so clients can see the wait and join, with or without a screen. Two A4 pages, printed at 100%, on white (to save ink) with design/Card's double ink frame and the salon's accent darkened for paper:
 - **Page 1, door or window poster:** mark, salon name, "See the wait." / *"Take your place from anywhere."*, a large QR (`/api/s/{shop}/qr.svg?src=print`, which opens the Join page with its live waits), "Point your phone camera here", the three steps (Scan the code · Add your name · Come back when we text), "Want a set time? Scan, then tap Book a time." when bookings are on, and the short link (`{domain}/s/{shop}`) for anyone whose camera won't scan.
 - **Page 2, four A6 desk cards** with dashed cut lines: design/Card's layout, "Skip the wait." (barbers: "Skip the bench.").
-- Linked from owner settings › Board & print and from TCF admin (Print).
+- Linked from owner settings › Board & print and from Chairline admin (Print).
 
 ## 6. Owner settings (`/admin`)
 
 Sections (design numbers them I–VIII):
 1. **Identity**: shop name, mark (upload PNG/SVG ≤ 500 KB, or use the first letter), house colour (4 presets + custom hex), Google review link (optional).
 2. **Hours**: per day open/close or closed; holiday closures (date list).
-3. **Texts**: plan name, allowance, used this month (resets on the 1st, UK time), bar; buttons **Add 200 · £15** and **Move to Pro** (v1: these send TCF a request / open WhatsApp link — no in-app payment).
+3. **Texts**: plan name, allowance, used this month (resets on the 1st, UK time), bar; buttons **Add 200 · £15** and **Move to Pro** (v1: these send Chairline a request / open WhatsApp link — no in-app payment).
 4. **Chairs & services**: barbers (name, chair number, working days, active, **takes bookings** on/off, **services they do** — tick list, all ticked by default); services (name, default minutes); per-barber per-service learned averages (read-only, with "reset to default").
 5. **Bookings**: bookings on/off (default on); **First free** on the join page on/off (default on); how far ahead guests can book (7 / 14 / 28 days, default 14); minimum notice (none / 15 / 30 / 60 / 120 min, default 30); last booking time (default: the latest start that finishes by closing). Time steps are fixed at 15 min in v1.
 6. **Guest data**: retention (fixed 30 days in v1, shown read-only), privacy notice on (always), promotional texts: Never (read-only statement), texts per guest: One.
@@ -198,7 +198,7 @@ At closing + 60 min, open tickets and bookings not yet seated → `expired`. Gue
 ## 8. SMS
 
 - Adapter interface `send({to, from, body, shopId, ticketId}) → {ok, providerId, cost?}`. Implement Twilio first. Keys in secrets.
-- Sender ID: the shop's short name (max 11 chars, letters/numbers) if the provider and UK rules allow it for this use; otherwise a TCF number. See §15 and record each shop's outcome in `DECISIONS.md`.
+- Sender ID: the shop's short name (max 11 chars, letters/numbers) if the provider and UK rules allow it for this use; otherwise a Chairline number. See §15 and record each shop's outcome in `DECISIONS.md`.
 - Bodies (exact, one segment, ≤ 160 chars, GSM characters only):
   - Walk-in near text: `{Name}, you're nearly up at {Shop}. Head back now - we'll hold your place for {hold} min. {shortlink}` (`nearTextBody()`)
   - Booking reminder: `{Name}, see you at {Shop} at {time} with {Barber}. Running late or can't make it? {shortlink}` (`bookingReminderBody()`; `{time}` like `3:40pm`)
@@ -264,7 +264,7 @@ Bookings: `GET /api/s/{shop}/book` (barbers who take bookings, their services, o
 Board (PIN cookie): `GET /api/s/{shop}/board` · `POST …/tickets/{id}/seat` · `…/call` · `…/no-show` · `…/undo` · `…/move` · `…/arrived` · `…/cancel` · `POST …/walkins` · `POST …/bookings` · `POST …/chairs/{barberId}/finish` · `…/break` · `…/back` · `POST …/pause` · `…/resume` · `GET …/screens` · `POST …/screens/claim` (code + name) · `DELETE …/screens/{id}`.
 TV: `POST /api/tv/pair` (unpaired screen gets a code + secret nonce) · `GET /api/tv/pair/{code}?nonce=` (poll every 3 s; once claimed, returns the screen token once) · `GET /api/tv` (screen token in cookie or `Authorization` header) · backup `GET /api/s/{shop}/tv/{displayKey}`.
 Owner (session): CRUD for shop settings (including booking settings), hours, closures, barbers (including services and takes-bookings), services, screens; `GET …/usage`.
-TCF admin: create shop, set plan/allowance, add top-up, view all shops' usage.
+Chairline admin: create shop, set plan/allowance, add top-up, view all shops' usage.
 
 Every write: validate input, check shop scope, write an `events` row.
 
@@ -293,7 +293,7 @@ Every write: validate input, check shop scope, write an `events` row.
 | 2 | Guest pages: Join, Ticket (all states), Book a time, Booking page (all states, `.ics`) | On an iPhone 11 in Safari: join in < 20 s; book in < 45 s; two phones can't book the same time; ticket updates within 10 s of a board action |
 | 3 | Barber board + PIN, with the booked strip, Arrived, Add booking | Every action in §4 works; two devices stay in sync; walk-ins are never seated into a booked time without a warning |
 | 4 | TV display + QR + pairing | A screen pairs with a code in under a minute and stays paired after a restart; runs 12 h unattended; first names only; bookings shown with their time |
-| 5 | Owner settings (incl. Bookings, services per barber, TV screens) + TCF admin | Owner can rebrand, edit hours/barbers/services and booking rules; Shadow can create a second shop |
+| 5 | Owner settings (incl. Bookings, services per barber, TV screens) + Chairline admin | Owner can rebrand, edit hours/barbers/services and booking rules; Shadow can create a second shop |
 | 6 | SMS (near text + booking reminder) + allowance + retention cron | Both texts received on a real phone; one text per ticket; cap stops sends; phone numbers nulled after 30 days (tested with a fake clock) |
 | 7 | Hardening + `REVIEW.md` | Tenant isolation test (two shops) passes; rate limits and pairing lockout tested; double-booking race tested; Lighthouse mobile ≥ 90; review file written. **Stop for Claude review before deploying live.** |
 
@@ -330,7 +330,7 @@ Every write: validate input, check shop scope, write an `events` row.
 - Board, after pairing: "Paired. Look at the screen."
 
 **Privacy notice — DRAFT, must be checked by a professional before launch:**
-"{Shop} uses Chairline, provided by TCF Firm Ltd, to run its queue and bookings. When you join the line or book, we collect your first name and mobile number so we can hold your place or your booking and send you one text: when you're nearly up, or an hour before your booking. We don't send marketing. Your number is deleted 30 days after your visit. {Shop} is responsible for your information; TCF Firm Ltd processes it on {Shop}'s behalf. Questions or requests: {shop contact}."
+"{Shop} uses Chairline, provided by {operator name} trading as shdw.studios, to run its queue and bookings. When you join the line or book, we collect your first name and mobile number so we can hold your place or your booking and send you one text: when you're nearly up, or an hour before your booking. We don't send marketing. Your number is deleted 30 days after your visit. {Shop} is responsible for your information; {operator name} processes it on {Shop}'s behalf. Questions or requests: {shop contact}."
 
 ---
 
@@ -346,15 +346,15 @@ Payments, deposits or card-on-file for no-shows, repeat/recurring bookings, chan
 - Serve every page, CSS, JS and font file as **static assets**. Only `/api/*` runs Worker code.
 - Polling budget per shop (10-hour day): board every 5 s ≈ 7,200 requests; TV every 10 s ≈ 3,600; guest tickets ≈ 2,400 (iPhones pause the page when locked); joins, bookings, slot lookups and other calls ≈ 800. That's about **14,000 API requests per shop per day**, so the free tier covers about **7 busy shops**.
 - Keep every API query indexed and small (one board poll should read under 100 rows; a slot lookup reads one barber's bookings for one day).
-- **Plan:** stay on Free for the build and the demo. Switch to Workers Paid ($5/month) before the 5th live shop, or as soon as daily requests pass 60,000. Show daily request counts in the TCF admin.
+- **Plan:** stay on Free for the build and the demo. Switch to Workers Paid ($5/month) before the 5th live shop, or as soon as daily requests pass 60,000. Show daily request counts in the Chairline admin.
 
 **Texts (Twilio, UK).** Twilio's UK guidance recommends an alphanumeric sender ID for one-way messages. UK alphanumeric IDs are "dynamic" (no pre-registration), **except** names on the MEF protected list, which need a Letter of Authorisation. Guests can't reply to an alphanumeric sender, which suits one-way service texts (the reminder points to the booking page for changes).
-- Use a Twilio Messaging Service. Sender ID = the shop's short name (≤ 11 letters/numbers). If a shop's name is refused or protected, fall back to "TCF" or a Twilio number. Record the outcome per shop.
+- Use a Twilio Messaging Service. Sender ID = the shop's short name (≤ 11 letters/numbers). If a shop's name is refused or protected, fall back to "Chairline" or a Twilio number. Record the outcome per shop.
 
 **Time zone.** Shop hours and bookings are UK local time, and the clocks change (GMT/BST). Cron Triggers run in UTC. Always convert using `Europe/London` (store hours as local "HH:MM", compute each day's open/close and slot times with the time zone). Test both sides of a clock change, including a booking made in October for a day in November.
 
 **iPhone behaviour.** Safari pauses pages when the phone is locked or the tab is in the background. On `visibilitychange` back to visible, fetch immediately. The text message is the real alert; the live page is the backup.
 
-**Address.** Chairline runs under TCF. If tcfcore.com's DNS is on Cloudflare, use `chairline.tcfcore.com` (free subdomain on the Worker, no new domain to buy). If not, use the free `*.workers.dev` address for the demo and decide on the domain before the first live shop. The TV pairing address (`{domain}/tv`) must be short enough to type with a TV remote.
+**Address.** Chairline runs under shdw.studios. If a domain the owner keeps (for example shdw.studios, or tcfcore.com while it is kept) has its DNS on Cloudflare, use a `chairline.` subdomain of it (free on the Worker, no new domain to buy). If not, use the free `*.workers.dev` address for the demo and decide on the domain before the first live shop. The TV pairing address (`{domain}/tv`) must be short enough to type with a TV remote.
 
 **Phase 1 is already done.** `src/queue/engine.ts` + `src/queue/engine.test.ts` (43 tests, all passing, bookings included; run with `node --experimental-strip-types --test src/queue/engine.test.ts` on Node 22+). Keep its behaviour. You may move the tests to Vitest, but every existing test must still pass, and the API and pages must call these functions rather than re-implementing the maths.

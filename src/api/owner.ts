@@ -369,12 +369,12 @@ owner.post('/api/owner/display-key', signedIn(async (c, shop, me, now) => {
 owner.post('/api/owner/request', signedIn(async (c, shop, me, now) => {
   const b = await readJson(c);
   const kind = b.kind === 'pro' ? 'pro' : 'topup';
-  // Max 5 requests a day, so a stuck button can't flood TCF.
-  if (!(await rateHit(c.env.DB, `ownerreq:${shop.id}`, 5, 86_400, now))) return fail(c, 429, 'slow', 'TCF already has your request. They will be in touch.');
+  // Max 5 requests a day, so a stuck button can't flood us.
+  if (!(await rateHit(c.env.DB, `ownerreq:${shop.id}`, 5, 86_400, now))) return fail(c, 429, 'slow', 'We already have your request. We\'ll be in touch.');
   await eventStmt(c.env.DB, shop.id, null, kind === 'pro' ? 'request_pro' : 'request_topup', { by: me.email }, now).run();
   const text = kind === 'pro' ? `${shop.name} (${shop.slug}) would like to move to Chairline Pro.` : `${shop.name} (${shop.slug}) would like to add 200 texts (£15).`;
   const contact = c.env.TCF_CONTACT_URL ? withText(c.env.TCF_CONTACT_URL, text) : null;
-  return c.json({ ok: true, toast: 'Request sent to TCF. They will be in touch.', contact });
+  return c.json({ ok: true, toast: 'Request sent. We\'ll be in touch.', contact });
 }));
 
 function withText(url: string, text: string): string {

@@ -59,15 +59,15 @@ export function kitHtml(kit: Kit): string {
   let n = 0;
   const step = (title: string, body: string) => `<section class="kit-step"><div class="kit-n">${++n}</div><div class="kit-body"><h2>${title}</h2>${body}</div></section>`;
   return `<main class="kit">
-  <div class="ad-kick">TCF Firm Ltd · Chairline</div>
-  <h1>${first ? 'Set up TCF admin' : 'Change your password'}</h1>
+  <div class="ad-kick">Chairline</div>
+  <h1>${first ? 'Set up Chairline admin' : 'Change your password'}</h1>
   <p class="note">${first
     ? `Chairline is running, but Cloudflare needs ${names.length === 2 ? 'two' : 'three'} secrets before you can sign in. This page makes them on this computer. Nothing you type here is sent anywhere.`
     : 'This page makes a new password code on this computer. Nothing you type here is sent anywhere. Your old password keeps working until you replace the code in Cloudflare.'}</p>
   ${kit.session ? step('Sign-in key', `<p class="note">A long random code that locks every sign-in. You never type it, and nobody needs to know it.</p>${val('SESSION_SECRET', kit.session, 'session')}`) : ''}
   ${step(first ? 'Your admin login' : 'Your new password', kit.hash
     ? `${first ? val('TCF_ADMIN_EMAIL', kit.email, 'email') : ''}${val('TCF_ADMIN_PASSWORD_HASH', kit.hash, 'hash')}
-       <p class="note">This code is made from your password but can't be turned back into it. Keep the password itself somewhere safe, like a password manager: there's no "forgot password" for TCF admin, only this page again.</p>
+       <p class="note">This code is made from your password but can't be turned back into it. Keep the password itself somewhere safe, like a password manager: there's no "forgot password" for Chairline admin, only this page again.</p>
        <button type="button" class="link quiet" data-act="kit-redo">Start again with a different password</button>`
     : `<form id="kit" class="kit-form" novalidate>
         ${first ? `<div class="field"><label class="lbl" for="k-em">Email you'll sign in with</label><input id="k-em" class="input" type="email" autocomplete="username" value="${esc(kit.email)}"></div>` : ''}
@@ -88,7 +88,7 @@ export function kitHtml(kit: Kit): string {
     </ol>
     <p class="note">Names must match exactly, capitals and underscores included. Don't paste these codes into chats or emails.</p>`)}
   <div class="kit-foot">
-    ${first ? '<button type="button" class="btn" data-act="kit-check">I\'ve clicked Deploy: check again</button>' : '<button type="button" class="btn line" data-act="kit-back">Back to TCF admin</button>'}
+    ${first ? '<button type="button" class="btn" data-act="kit-check">I\'ve clicked Deploy: check again</button>' : '<button type="button" class="btn line" data-act="kit-back">Back to Chairline admin</button>'}
   </div>
 </main>`;
 }
@@ -100,9 +100,22 @@ export interface Setup {
   appDomain: string; appDomainLive: boolean; sessionSecret: boolean; tcfLogin: boolean;
   smsProvider: 'twilio' | 'fake'; twilioSid: Shape; twilioToken: Shape; messagingService: Shape;
   testPhones: number; testPhonesIgnored: number; contactUrl: string | null; analytics: boolean; shops: number; conceptShops: number;
+  /** Who provides Chairline (privacy page): which of name, address and email are set, and the business name. */
+  operator: { name: boolean; address: boolean; email: Shape; tradingAs: string | null };
 }
 type State = 'done' | 'todo' | 'check' | 'optional';
 interface Item { label: string; name?: string; state: State; detail: string; who: string }
+
+/** Your name, postal address and email: the law asks the website to show who provides it. */
+function operatorItem(o: Setup['operator']): Item {
+  const missing = [!o.name && 'OPERATOR_NAME', !o.address && 'OPERATOR_ADDRESS', o.email === 'missing' && 'OPERATOR_EMAIL'].filter(Boolean) as string[];
+  const as = o.tradingAs ? `, trading as ${o.tradingAs}` : '';
+  if (o.email === 'check') return { label: 'Who provides Chairline', name: 'OPERATOR_EMAIL', state: 'check', who: 'You, in Cloudflare',
+    detail: "It's there, but it doesn't look like an email address. Replace the secret." };
+  if (!missing.length) return { label: 'Who provides Chairline', state: 'done', who: '', detail: `Shown on every salon's privacy page: your name${as}, address and email.` };
+  return { label: 'Who provides Chairline', name: missing.join(', '), state: 'todo', who: 'You, in Cloudflare',
+    detail: `The law asks the website to show who provides it. Add as secrets: OPERATOR_NAME (your full legal name), OPERATOR_ADDRESS (a UK postal address where letters reach you) and OPERATOR_EMAIL. They appear on each salon's privacy page${as ? ` as "your name${as}"` : ''}.` };
+}
 
 export function checklist(s: Setup): { items: Item[]; left: number; ready: boolean } {
   const twilio = (label: string, name: string, shape: Shape, where: string, what: string): Item => ({
@@ -136,6 +149,7 @@ export function checklist(s: Setup): { items: Item[]; left: number; ready: boole
       who: s.messagingService === 'check' ? 'You, in Cloudflare' : '',
       detail: s.messagingService === 'check' ? "It's there, but it doesn't look like a Messaging Service SID (starts with MG). Copy it again from Twilio."
         : `${s.messagingService === 'ok' ? 'Added.' : 'Optional.'} Used only when a phone network refuses a shop's name on texts.` },
+    operatorItem(s.operator),
     { label: 'Contact link', name: 'TCF_CONTACT_URL', state: s.contactUrl ? 'done' : 'optional', who: '',
       detail: s.contactUrl ? `${s.contactUrl}: owners use it to reach you.` : 'Optional. Where owners reach you (email or WhatsApp link). Ask Claude to set it.' },
     { label: 'Request counts', name: 'CF_ANALYTICS_TOKEN', state: s.analytics ? 'done' : 'optional', who: '',

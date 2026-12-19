@@ -2,7 +2,7 @@
   "name": "chairline",
   "version": "0.1.0",
   "private": true,
-  "description": "Chairline — one live line for barbershops: walk-ins and bookings together. By TCF Firm Ltd.",
+  "description": "Chairline — one live line for nail bars, hair salons and barbers: walk-ins and bookings together. By shdw.studios.",
   "type": "module",
   "scripts": {
     "setup": "node scripts/setup-local.mjs",

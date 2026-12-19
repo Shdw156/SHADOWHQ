@@ -57,7 +57,7 @@
 
 <section class="first cover">
   <div>
-    <div class="kick">TCF Firm Ltd · For Shadow · 8 December 2026</div>
+    <div class="kick">shdw.studios · For Shadow · updated 19 December 2026</div>
     <h1 style="margin-top:6mm">Chairline:<br>the full walkthrough</h1>
   </div>
   <p class="lead">What's built, what each screen does, your week, going live, switching texts on, and selling to the first shops. Plain English, no terminal.</p>
@@ -103,11 +103,11 @@
     <figure><img src="../preview/6-tv.png" alt=""><figcaption><b>Shop screen (optional)</b>Who's in the chair, who's up next, the current wait and a QR to join. First names only. Works on a TV, or a tablet or old phone stood upright. No screen? The poster does the job.</figcaption></figure>
     <figure><img src="../preview/7-owner-settings.png" alt=""><figcaption><b>Owner settings</b>Name and colour, hours, barbers and services, bookings, screens, and the poster and cards to print.</figcaption></figure>
   </div>
-  <h3>For you (TCF admin, at <span class="mono">/tcf</span>)</h3>
+  <h3>For you (Chairline admin, at <span class="mono">/tcf</span>)</h3>
   <div class="shots wide">
     <figure><img src="../preview/8-tcf-pilot-numbers.png" alt=""><figcaption><b>All shops + Numbers</b>Create shops, set plans and text allowances, add top-ups. <b style="display:inline">Numbers</b> gives the day-14 review figures, with Copy for WhatsApp.</figcaption></figure>
     <figure><img src="../preview/10-tcf-going-live.png" alt=""><figcaption><b>Going live checklist</b>What's connected (✓), what's left (•) and who does it. Flags anything pasted wrong (!).</figcaption></figure>
-    <figure><img src="../preview/9-tcf-setup-kit.png" alt=""><figcaption><b>Set up TCF admin</b>The first time you open <span class="mono">/tcf</span>, this page makes your login codes with Copy buttons. Nothing you type is sent anywhere.</figcaption></figure>
+    <figure><img src="../preview/9-tcf-setup-kit.png" alt=""><figcaption><b>Set up Chairline admin</b>The first time you open <span class="mono">/tcf</span>, this page makes your login codes with Copy buttons. Nothing you type is sent anywhere.</figcaption></figure>
     <figure><div class="box" style="height:56mm;font-size:9.5pt"><p><b>The texts</b>, service messages only and at most one per guest:</p>
       <ul><li>a walk-in gets <b>"nearly up"</b> when they're 1st or 2nd;</li><li>a booking gets a <b>reminder</b> an hour before.</li></ul>
       <p>Texts come from the shop's name. Each shop has a monthly allowance; when it's used up, texts stop but the live page keeps working. Phone numbers are deleted 30 days after the visit.</p></div></figure>
@@ -129,8 +129,8 @@
   <p>Send three things in the chat:</p>
   <ul>
     <li><b>"go live"</b>;</li>
-    <li>the address: the free <span class="mono">chairline.&lt;name&gt;.workers.dev</span> (best for now) or <span class="mono">chairline.tcfcore.com</span> (only if tcfcore.com is on Cloudflare);</li>
-    <li>your WhatsApp link for shop owners, like <span class="mono">https://wa.me/447…</span>. That isn't secret.</li>
+    <li>the address: the free <span class="mono">chairline.&lt;name&gt;.workers.dev</span> (best for now) or your own, like <span class="mono">chairline.shdw.studios</span> (only if you own that address and it's on Cloudflare). Decide before printing posters: the QR codes point at it;</li>
+    <li>your WhatsApp link or email for salon owners, like <span class="mono">https://wa.me/447…</span>. That isn't secret.</li>
   </ul>
   <p>Two pop-ups appear:</p>
   <ol>
@@ -148,16 +148,23 @@
   <p>Texts stay in <b>practice mode</b> (logged, not sent), which is free.</p>
   <h3>4. Your admin login <span class="who you">You</span> <span class="muted">· 5 minutes</span></h3>
   <ol>
-    <li>Open the <span class="mono">/tcf</span> link. You'll see <b>Set up TCF admin</b>.</li>
+    <li>Open the <span class="mono">/tcf</span> link. You'll see <b>Set up Chairline admin</b>.</li>
     <li>Type your email and a password of 12 or more characters (three or four random words). <b>Save the password in your password manager.</b> Click <b>Make my login</b>.</li>
     <li>In Cloudflare, go to <b>Workers &amp; Pages › chairline › Settings › Variables and Secrets › Add</b>.</li>
     <li>For each code: set <b>Type</b> to <b>Secret</b>, type the name exactly, and paste the value with the page's Copy button. Then click <b>Deploy</b>.</li>
     <li>Back on the page, click <b>I've clicked Deploy: check again</b>, then sign in.</li>
   </ol>
   <div class="box rule"><p><b>Always choose "Secret" in Cloudflare</b>, even for things like phone numbers. Anything saved as "Text" is wiped the next time Claude updates Chairline.</p></div>
+  <p><b>Then your business details</b> (2 minutes). As a sole trader, the law needs your name, an address and an email on the website. Add these three the same way, each as <b>Secret</b>, then click <b>Deploy</b>:</p>
+  <ul>
+    <li><span class="mono">OPERATOR_NAME</span>: your full legal name;</li>
+    <li><span class="mono">OPERATOR_ADDRESS</span>: an address where post reaches you, on one line (a business address service is fine);</li>
+    <li><span class="mono">OPERATOR_EMAIL</span>: the email salons and their clients can write to.</li>
+  </ul>
+  <p>"Trading as shdw.studios" is already set. They show on every salon's privacy page, and <b>Who provides Chairline</b> in the checklist turns ✓.</p>
   <h3>5. Your demo shop <span class="who you">You</span> <span class="muted">· 20 minutes</span></h3>
   <ol>
-    <li>In TCF admin, click <b>New shop</b> and tick <b>Concept (demo) shop</b>. Write down the owner password and board PIN: they're shown once.</li>
+    <li>In Chairline admin, click <b>New shop</b> and tick <b>Concept (demo) shop</b>. Write down the owner password and board PIN: they're shown once.</li>
     <li>Sign in at <span class="mono">/admin</span> as that owner. Set the name, colour, hours, barbers and services.</li>
     <li>Try it like a guest on your iPhone: join the line, then book a time.</li>
     <li>Open the board link on a tablet or a second phone. Call, seat and finish yourself.</li>
@@ -165,7 +172,7 @@
   </ol>
   <h3>6. Meanwhile <span class="who you">You</span></h3>
   <ul>
-    <li><b>Shortlist 40 barbers</b> from Google Maps and Instagram. Look for shops with walk-ins, 2+ chairs, busy Saturdays and a premium look. Rank your top 15.</li>
+    <li><b>Shortlist 40 nail bars and salons</b> from Google Maps and Instagram. Look for ones with walk-ins, 2+ techs or chairs, busy Saturdays and a premium look. Rank your top 15.</li>
     <li><b>Search the name "Chairline"</b> on the free GOV.UK trade mark search, classes 9 and 42, before printing anything.</li>
     <li><b>Practise the 2-minute demo</b>: your phone shows the board, and the owner joins the line on their own phone.</li>
   </ul>
@@ -186,14 +193,14 @@
     <tr><td class="mono">TWILIO_AUTH_TOKEN</td><td>32 letters and numbers</td><td>Next to the SID: click Show, then copy</td></tr>
     <tr><td class="mono">TEST_PHONE_ALLOWLIST</td><td>Your mobile, like +447700900123</td><td>Demo shops only ever text these numbers</td></tr>
   </table>
-  <p>Reload TCF admin: the Twilio rows in <b>Going live</b> turn ✓. If one shows <b>!</b>, copy it again from Twilio.</p>
+  <p>Reload Chairline admin: the Twilio rows in <b>Going live</b> turn ✓. If one shows <b>!</b>, copy it again from Twilio.</p>
   <h3>3. Tell Claude "switch texts on" <span class="who claude">Claude</span></h3>
   <h3>4. Test both texts <span class="who you">You</span> <span class="muted">· 15 minutes</span></h3>
   <ol>
     <li>On your iPhone, join the demo shop's line. When you're 1st or 2nd, the <b>"nearly up"</b> text arrives.</li>
     <li>Book a time less than an hour ahead. The <b>reminder</b> arrives straight away.</li>
-    <li>The board shows TEXTED and REMINDED, and TCF admin shows 2 texts used.</li>
-    <li>In Twilio, go to <b>Monitor › Logs › Messaging</b> and open a text. It should say <b>Delivered</b>. If you see a 403, or NOT DELIVERED in TCF admin, tell Claude.</li>
+    <li>The board shows TEXTED and REMINDED, and Chairline admin shows 2 texts used.</li>
+    <li>In Twilio, go to <b>Monitor › Logs › Messaging</b> and open a text. It should say <b>Delivered</b>. If you see a 403, or NOT DELIVERED in Chairline admin, tell Claude.</li>
   </ol>
 </section>
 
@@ -214,10 +221,10 @@
     <li><b>Moving from another booking app?</b> Staff copy upcoming bookings in with Add booking. Don't promise an automatic import.</li>
     <li><b>Aim:</b> 20 visits for 5 founding shops. That's a target, not a forecast.</li>
   </ul>
-  <div class="box rule"><p><b>Before a real shop's guests use it:</b> get the privacy notice (at <span class="mono">/s/&lt;shop&gt;/privacy</span>) and the one-page service agreement checked by a professional. The agreement needs a data-protection section, because TCF handles guests' phone numbers for the shop. Claude can draft it for the adviser to check.</p></div>
+  <div class="box rule"><p><b>Before a real shop's guests use it:</b> get the privacy notice (at <span class="mono">/s/&lt;shop&gt;/privacy</span>) and the one-page service agreement checked by a professional. The agreement needs a data-protection section, because you handle guests' phone numbers for the shop. Claude can draft it for the adviser to check.</p></div>
   <h3>Installing a shop</h3>
   <ol>
-    <li>In TCF admin, click <b>New shop</b> (not Concept). Send the owner their login and the board PIN privately.</li>
+    <li>In Chairline admin, click <b>New shop</b> (not Concept). Send the owner their login and the board PIN privately.</li>
     <li>With the owner, fill in the settings: name on texts, hours, barbers, services and bookings.</li>
     <li>Set up the board on the salon's phones or tablet, put up the poster and cards, and pair a screen if they have one.</li>
     <li>Print the QR posters from <b>owner settings › Board &amp; print</b>. Put up the counter card, window poster and mirror cards.</li>
@@ -225,7 +232,7 @@
   </ol>
   <h3>Day-14 review</h3>
   <ol>
-    <li>In TCF admin, click <b>Numbers</b> next to the shop, then <b>Copy for WhatsApp</b>, and send it to the owner.</li>
+    <li>In Chairline admin, click <b>Numbers</b> next to the shop, then <b>Copy for WhatsApp</b>, and send it to the owner.</li>
     <li>Send the Stripe subscription link: <b>Starter £29</b> or <b>Pro £49</b> a month.</li>
     <li>Ask for the quote and photo (with written consent) and 2 referrals.</li>
   </ol>
@@ -237,7 +244,7 @@
     <li>2+ shops have moved to paid.</li>
   </ul>
   <p>If not, find out why before visiting another shop.</p>
-  <p class="muted">Hosting stays free for about the first 4 live shops. Before the 5th, move to Workers Paid ($5 a month). The request chart in TCF admin shows when you're getting close.</p>
+  <p class="muted">Hosting stays free for about the first 4 live shops. Before the 5th, move to Workers Paid ($5 a month). The request chart in Chairline admin shows when you're getting close.</p>
 </section>
 
 <section class="flow">
@@ -245,12 +252,12 @@
   <table>
     <tr><th>Problem</th><th>Fix</th></tr>
     <tr><td>"Not set up yet" after you clicked Deploy</td><td>Wait a minute and check again. Check that the names are spelled exactly, capitals and underscores included.</td></tr>
-    <tr><td>You forgot your TCF password</td><td>In Cloudflare, delete <span class="mono">TCF_ADMIN_PASSWORD_HASH</span> and click Deploy. Open <span class="mono">/tcf</span>: the setup page is back, so make a new login.</td></tr>
-    <tr><td>You want a new TCF password</td><td>TCF admin › <b>Change my password</b>.</td></tr>
-    <tr><td>A shop owner forgot their password</td><td>TCF admin › <b>Reset owner</b> next to the shop.</td></tr>
+    <tr><td>You forgot your admin password</td><td>In Cloudflare, delete <span class="mono">TCF_ADMIN_PASSWORD_HASH</span> and click Deploy. Open <span class="mono">/tcf</span>: the setup page is back, so make a new login.</td></tr>
+    <tr><td>You want a new admin password</td><td>Chairline admin › <b>Change my password</b>.</td></tr>
+    <tr><td>A shop owner forgot their password</td><td>Chairline admin › <b>Reset owner</b> next to the shop.</td></tr>
     <tr><td>NOT DELIVERED or NAME REFUSED next to a shop</td><td>Some texts didn't arrive, or the network refused the shop's name. Send Claude a screenshot.</td></tr>
     <tr><td>An update broke something</td><td>Tell Claude <b>"roll back"</b>. The previous version comes back in seconds.</td></tr>
-    <tr><td>A shop runs out of texts</td><td>The owner sees a top-up prompt and the live page keeps working. Click <b>+200 texts</b> in TCF admin once they've paid.</td></tr>
+    <tr><td>A shop runs out of texts</td><td>The owner sees a top-up prompt and the live page keeps working. Click <b>+200 texts</b> in Chairline admin once they've paid.</td></tr>
   </table>
   <h2 style="margin-top:8mm"><span class="n">VII.</span>Where everything is</h2>
   <ul>

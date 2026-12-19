@@ -15,7 +15,7 @@ import { aWord, wordsOf } from '../lib/words.ts';
 import { addDays, fromIso, iso, isDateStr, weekdayOf, localDate } from '../lib/time.ts';
 import { ampm, dayLong, dayMid, dayShort, hm, hmLower, initial, weekdayName } from '../lib/format.ts';
 import {
-  cleanName, clientIp, fail, getCookie, nowOf, pollAllowed, readJson, setAppCookie, shopHeader, appUrl
+  cleanName, clientIp, fail, getCookie, nowOf, operatorOf, pollAllowed, readJson, setAppCookie, shopHeader, appUrl
 } from './util.ts';
 import type { AppEnv, C } from './util.ts';
 import { afterChange } from './hooks.ts';
@@ -91,7 +91,8 @@ guest.get('/api/s/:shop/public', async (c) => {
     lineWait,
     closesAt: ctx.day?.closesAt ?? null,
     mine,
-    contact: c.env.TCF_CONTACT_URL || null
+    contact: c.env.TCF_CONTACT_URL || null,
+    operator: operatorOf(c.env)
   });
 });
 
@@ -471,7 +472,7 @@ guest.get('/api/b/:token/ics', async (c) => {
   const end = fromIso(t.booked_end) ?? start + 30 * MIN;
   const manage = appUrl(c.env, `/s/${shop.slug}/b/${t.token}`);
   const body = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TCF Firm Ltd//Chairline//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//shdw.studios//Chairline//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${t.id}@chairline`,
     `DTSTAMP:${icsDate(Date.now())}`,

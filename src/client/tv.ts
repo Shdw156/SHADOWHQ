@@ -182,7 +182,7 @@ function pairHtml(err: string | null): string {
        <div class="pair-note">The code changes every 10 minutes. Once it's paired, this screen remembers the shop, even after it's switched off.</div>`
     : `<div class="k">Your code</div><div class="pair-err">${esc(err ?? 'Getting a code…')}</div>`;
   return `<div class="pair">
-    <div class="pair-top"><div class="pair-brand"><span class="w">Chairline</span><span class="by">BY TCF</span></div>
+    <div class="pair-top"><div class="pair-brand"><span class="w">Chairline</span></div>
       <div class="pair-chip"><i></i>SCREEN NOT PAIRED</div></div>
     <div class="pair-mid">
       <div class="pair-l"><div class="pair-h">Pair this<br><i>screen.</i></div>

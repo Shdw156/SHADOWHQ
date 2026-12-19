@@ -7,6 +7,7 @@ import type { Env } from '../src/env.ts';
 import { hashPassword, verifyPassword } from '../src/lib/crypto.ts';
 import { checklist, makeLogin, newKit } from '../src/client/_setup.ts';
 import type { Setup } from '../src/client/_setup.ts';
+import { operatorOf } from '../src/api/util.ts';
 
 const TCF = { email: 'shadow@tcf.test', password: 'tcf-admin-password-1' };
 const SECRETS = {
@@ -43,7 +44,8 @@ beforeAll(async () => {
   base = {
     DB: t.db, APP_DOMAIN: 'chairline.test', TEST_CLOCK: '1', SMS_PROVIDER: 'twilio', ...SECRETS,
     TEST_PHONE_ALLOWLIST: '+447700900111, 07700900222, not-a-phone',
-    TCF_CONTACT_URL: 'mailto:hello@tcfcore.com',
+    TCF_CONTACT_URL: 'mailto:hello@chairline.test',
+    OPERATOR_NAME: 'Jane Test', OPERATOR_TRADING_AS: 'shdw.studios', OPERATOR_ADDRESS: '1 Test Street, London', OPERATOR_EMAIL: 'hello@chairline.test',
     TCF_ADMIN_EMAIL: TCF.email, TCF_ADMIN_PASSWORD_HASH: await hashPassword(TCF.password, 1000)
   } as Env;
 });
@@ -129,20 +131,23 @@ describe('The go-live checklist in TCF admin', () => {
     expect(r.json).toEqual({
       appDomain: 'chairline.test', appDomainLive: true, sessionSecret: true, tcfLogin: true, smsProvider: 'twilio',
       twilioSid: 'ok', twilioToken: 'ok', messagingService: 'ok', testPhones: 2, testPhonesIgnored: 1,
-      contactUrl: 'mailto:hello@tcfcore.com', analytics: true, shops: 1, conceptShops: 1
+      contactUrl: 'mailto:hello@chairline.test', analytics: true, shops: 1, conceptShops: 1,
+      operator: { name: true, address: true, email: 'ok', tradingAs: 'shdw.studios' }
     });
-    for (const v of [...Object.values(SECRETS), base.TCF_ADMIN_PASSWORD_HASH!, TCF.email, '447700900111', '7700900222']) {
+    for (const v of [...Object.values(SECRETS), base.TCF_ADMIN_PASSWORD_HASH!, TCF.email, '447700900111', '7700900222', 'Jane Test', '1 Test Street']) {
       expect(r.text, v).not.toContain(v);
     }
   });
 
   test('a fresh deploy: practice texts, localhost, nothing from Twilio; badly pasted values say "check"', async () => {
     const fresh = { ...base, APP_DOMAIN: 'localhost:8787', SMS_PROVIDER: 'fake', TWILIO_ACCOUNT_SID: undefined, TWILIO_AUTH_TOKEN: ' ' + SECRETS.TWILIO_AUTH_TOKEN + ' ',
-      TWILIO_MESSAGING_SERVICE_SID: 'AC-not-a-messaging-service', TEST_PHONE_ALLOWLIST: undefined, TCF_CONTACT_URL: undefined, CF_ANALYTICS_TOKEN: undefined } as Env;
+      TWILIO_MESSAGING_SERVICE_SID: 'AC-not-a-messaging-service', TEST_PHONE_ALLOWLIST: undefined, TCF_CONTACT_URL: undefined, CF_ANALYTICS_TOKEN: undefined,
+      OPERATOR_NAME: undefined, OPERATOR_ADDRESS: ' ', OPERATOR_EMAIL: 'not an email' } as Env;
     const r = await call('GET', '/api/tcf/setup', fresh, { cookie: await signIn(fresh) });
     expect(r.json).toMatchObject({
       appDomainLive: false, smsProvider: 'fake', twilioSid: 'missing', twilioToken: 'ok', messagingService: 'check',
-      testPhones: 0, testPhonesIgnored: 0, contactUrl: null, analytics: false
+      testPhones: 0, testPhonesIgnored: 0, contactUrl: null, analytics: false,
+      operator: { name: false, address: false, email: 'check', tradingAs: 'shdw.studios' }
     });
     const pasted = await call('GET', '/api/tcf/setup', { ...fresh, TWILIO_ACCOUNT_SID: 'AC123', TWILIO_AUTH_TOKEN: 'my token' } as Env, { cookie: await signIn(fresh) });
     expect(pasted.json).toMatchObject({ twilioSid: 'check', twilioToken: 'check' });
@@ -153,7 +158,8 @@ describe('The checklist\'s to-do count (what the page shows)', () => {
   const ready: Setup = {
     appDomain: 'chairline.example', appDomainLive: true, sessionSecret: true, tcfLogin: true, smsProvider: 'twilio',
     twilioSid: 'ok', twilioToken: 'ok', messagingService: 'missing', testPhones: 0, testPhonesIgnored: 0,
-    contactUrl: null, analytics: false, shops: 1, conceptShops: 0
+    contactUrl: null, analytics: false, shops: 1, conceptShops: 0,
+    operator: { name: true, address: true, email: 'ok', tradingAs: 'shdw.studios' }
   };
   const states = (s: Setup) => Object.fromEntries(checklist(s).items.map((i) => [i.label, i.state]));
 
@@ -162,13 +168,22 @@ describe('The checklist\'s to-do count (what the page shows)', () => {
     expect(states(ready)).toMatchObject({ 'Backup sender': 'optional', 'Test phones': 'optional', 'Contact link': 'optional', 'Request counts': 'optional' });
   });
 
-  test('a fresh deploy has four things to do: the address, two Twilio secrets and switching texts on', () => {
-    const fresh = { ...ready, appDomainLive: false, smsProvider: 'fake', twilioSid: 'missing', twilioToken: 'missing' } as Setup;
-    expect(checklist(fresh).left).toBe(4);
+  test('a fresh deploy has five things to do: the address, two Twilio secrets, switching texts on, and who provides Chairline', () => {
+    const fresh = { ...ready, appDomainLive: false, smsProvider: 'fake', twilioSid: 'missing', twilioToken: 'missing',
+      operator: { name: false, address: false, email: 'missing', tradingAs: 'shdw.studios' } } as Setup;
+    expect(checklist(fresh).left).toBe(5);
     const items = checklist(fresh).items.filter((i) => i.state === 'todo');
     expect(items.map((i) => [i.label, i.who])).toEqual([
-      ['Web address', 'Claude'], ['Twilio account', 'You, in Cloudflare'], ['Twilio auth token', 'You, in Cloudflare'], ['Real texts', 'Claude']
+      ['Web address', 'Claude'], ['Twilio account', 'You, in Cloudflare'], ['Twilio auth token', 'You, in Cloudflare'], ['Real texts', 'Claude'],
+      ['Who provides Chairline', 'You, in Cloudflare']
     ]);
+    expect(items[4].name).toBe('OPERATOR_NAME, OPERATOR_ADDRESS, OPERATOR_EMAIL');
+  });
+
+  test('who provides Chairline: done with name, address and email; a bad email needs checking', () => {
+    expect(states(ready)['Who provides Chairline']).toBe('done');
+    expect(states({ ...ready, operator: { ...ready.operator, address: false } })['Who provides Chairline']).toBe('todo');
+    expect(states({ ...ready, operator: { ...ready.operator, email: 'check' } })['Who provides Chairline']).toBe('check');
   });
 
   test('texts switched on without Twilio, a concept shop with no test phones, or a bad number all need attention', () => {
@@ -177,5 +192,21 @@ describe('The checklist\'s to-do count (what the page shows)', () => {
     expect(states({ ...ready, conceptShops: 1, testPhones: 1 })['Test phones']).toBe('done');
     expect(states({ ...ready, testPhones: 1, testPhonesIgnored: 1 })['Test phones']).toBe('check');
     expect(states({ ...ready, messagingService: 'check' })['Backup sender']).toBe('check');
+  });
+});
+
+describe('Who provides Chairline (each salon\'s privacy page)', () => {
+  test('the public shop info carries the name, business name, address and email', async () => {
+    const r = await call('GET', '/api/s/northgate/public', base);
+    expect((r.json as { operator: unknown }).operator).toEqual({
+      name: 'Jane Test', tradingAs: 'shdw.studios', address: '1 Test Street, London', email: 'hello@chairline.test'
+    });
+  });
+
+  test('nothing is shown until both the name and the address are set; a bad email is left out', () => {
+    expect(operatorOf({ OPERATOR_NAME: 'Jane Test', OPERATOR_ADDRESS: '  ' })).toBeNull();
+    expect(operatorOf({ OPERATOR_ADDRESS: '1 Test Street' })).toBeNull();
+    expect(operatorOf({ OPERATOR_NAME: ' Example  Ltd (company 12345678) ', OPERATOR_TRADING_AS: ' ', OPERATOR_ADDRESS: '1 Test\nStreet', OPERATOR_EMAIL: 'nope' }))
+      .toEqual({ name: 'Example Ltd (company 12345678)', tradingAs: null, address: '1 Test Street', email: null });
   });
 });

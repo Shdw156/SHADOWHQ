@@ -209,3 +209,17 @@ Chairline now sells mainly to nail bars, with hair, lash, brow and beauty salons
   - It's public, like the QR and the join page, so it needs no login and shows nothing private.
 - **Several staff phones can run the board** (the board cookie is per device, with no limit). Each open board polls every 5 s, so on the free plan TCF suggests one main board. A locked phone pauses polling (iOS), and a hidden page slows to every 30 s.
 - **Not changed:** staff-added walk-ins still take no phone number (BUILD_SPEC §4), so they get no text. Letting staff type a client's number would change the spec and how phone numbers are collected, so it's a question for Shadow, not done here.
+
+## Sole trader, trading as shdw.studios (19 Dec 2026)
+
+- **Who sells Chairline.** TCF Firm Ltd is out. Shadow sells Chairline as a sole trader, **trading as shdw.studios**, until a company is running again. Customer-facing text now says "Chairline" (support, admin, the backup text sender) or "shdw.studios" (the "by" line on the home page). Nothing a salon or client sees mentions TCF.
+- **Internal names stay.** The `/tcf` address, `src/api/tcf.ts`, the `TCF_*` settings and the `tcf_*` columns keep their names. Renaming them would break the login secrets already described in GO_LIVE.md and gain nothing. In this repo, "TCF" now just means Chairline admin. Older entries above that say "TCF" mean Shadow / Chairline admin.
+- **The seller's details** are four settings:
+  - `OPERATOR_TRADING_AS` = `shdw.studios`, in `wrangler.jsonc`;
+  - `OPERATOR_NAME`, `OPERATOR_ADDRESS` and `OPERATOR_EMAIL`, added by Shadow as Secrets at go-live. They're personal, so they're never in the repo.
+
+  A sole trader's website must show their name, a postal address and an email (E-Commerce Regulations 2002, reg 6). So every salon's privacy page names "{name}, trading as shdw.studios" as the provider and shows the address and email in a "Who provides Chairline" section. Until name and address are both set, it says "the people who make Chairline" and leaves the section out. An email that doesn't look like one is ignored.
+- **The public API shows them.** `/api/s/{shop}/public` returns `operator` (name, trading as, address, email). This is what the law needs published, and it is shown only once Shadow sets it. The Going live checklist (`/api/tcf/setup`) says only whether each is set, never the value, like every other setting there.
+- **`TCF_CONTACT_URL` has no default now.** The old `mailto:hello@tcfcore.com` went with the company. Claude sets Shadow's WhatsApp link or email at go-live; until then the checklist shows **Contact link** as a to-do, as before.
+- **Backup text sender** is "Chairline" (was "TCF"), used only when a network refuses a salon's own name. It's still one text per ticket.
+- **Moving to a company later.** Change the three Secrets and the `OPERATOR_TRADING_AS` var, then redeploy. Every privacy page updates. The salon agreement has a clause allowing its transfer to Shadow's company with written notice.

@@ -18,7 +18,7 @@ import { getProvider } from './provider.ts';
 /** text_log statuses that count against the monthly allowance: accepted by the provider (or being sent). */
 export const COUNTED = `status IN ('sending','sent')`;
 /** When a shop's sender ID is refused (§15): send from this instead. */
-export const FALLBACK_SENDER = 'TCF';
+export const FALLBACK_SENDER = 'Chairline';
 const MAX_LEN = 160;
 
 export async function textsUsedThisMonth(db: D1Database, shopId: string, now: number, tz: string): Promise<number> {

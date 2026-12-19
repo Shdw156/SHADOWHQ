@@ -83,7 +83,7 @@ function showLogin(msg = '') {
     <div class="field"><label class="lbl" for="pw">Password</label><input id="pw" class="input" type="password" autocomplete="current-password" required></div>
     <p class="err" id="login-err" role="alert">${esc(msg)}</p>
     <button class="btn" type="submit">Sign in</button>
-    <p class="note">Your team use the board PIN instead. Forgotten your password? Ask TCF to reset it.</p>
+    <p class="note">Your team use the board PIN instead. Forgotten your password? Contact Chairline and we'll reset it.</p>
   </form></main>`;
   ($('#em') as HTMLInputElement).focus();
 }

@@ -1,6 +1,6 @@
 # Chairline — review before going live
 
-Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). Two additions for the pilots since then: **pilot numbers** in TCF admin and **text delivery reports** from Twilio (DECISIONS.md, "Pilot numbers and text delivery"). Going live no longer needs a terminal on Shadow's side (GO_LIVE.md, and DECISIONS.md "Going live without a terminal"). For selling to nail salons: each salon's own words (nail tech, desk), a type of business when creating a shop, deleting a salon in TCF admin, a fuller privacy notice and an EU database (DECISIONS.md, "Salon wording…"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
+Chairline is built through all eight phases (0–7), and a first Claude code review has been done: its 7 findings are fixed and tested (DECISIONS.md, "Pre-launch review"). Two additions for the pilots since then: **pilot numbers** in Chairline admin and **text delivery reports** from Twilio (DECISIONS.md, "Pilot numbers and text delivery"). Going live no longer needs a terminal on Shadow's side (GO_LIVE.md, and DECISIONS.md "Going live without a terminal"). For selling to nail salons: each salon's own words (nail tech, desk), a type of business when creating a shop, deleting a salon in Chairline admin, a fuller privacy notice and an EU database (DECISIONS.md, "Salon wording…"). **Nothing has been deployed.** This file is for Shadow, and for a Claude review, before anything goes live. It covers what's built, how it was checked, what isn't checked yet, the known risks, and the exact steps to deploy.
 
 ---
 
@@ -13,7 +13,7 @@ Chairline is built through all eight phases (0–7), and a first Claude code rev
 | 2 | Guest pages: Join, Ticket (every state), Book a time, Booking page (+ `.ics`), Privacy | `public/*.html`, `src/client/`, `src/api/guest.ts` |
 | 3 | Barber board with PIN: chairs, booked strip, the line, warnings, undo | `src/api/board.ts`, `src/client/board.ts` |
 | 4 | TV display, in-house QR code, pairing by code, backup link | `src/api/tv.ts`, `src/lib/qr.ts`, `src/client/tv.ts` |
-| 5 | Owner settings (`/admin`) and TCF admin (`/tcf`): create shops, plans, allowances, top-ups | `src/api/owner.ts`, `src/api/tcf.ts`, `src/client/admin.ts`, `src/client/tcf.ts` |
+| 5 | Owner settings (`/admin`) and Chairline admin (`/tcf`): create shops, plans, allowances, top-ups | `src/api/owner.ts`, `src/api/tcf.ts`, `src/client/admin.ts`, `src/client/tcf.ts` |
 | 6 | Texts: Twilio adapter, the near text and booking reminder (one per ticket), allowance and top-ups; cron for end of day, 30-day number deletion and clean-up | `src/sms/`, `src/cron.ts` |
 | 7 | Hardening: two-shop isolation, the shop-scope check, rate limits, double-booking race, headers, D1 read budget, Lighthouse | `test/hardening.test.ts`, `migrations/0004_bookings_index.sql` |
 
@@ -38,19 +38,19 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 | `test/api.test.ts` | 23 | Guest API: every ticket state, booking, `.ics`, rate limits, polling limit, cross-site POSTs refused, headers |
 | `test/board.test.ts` | 23 | Every board action, two devices at once, PIN lockout, warnings, undo |
 | `test/tv.test.ts` | 19 | QR maths (checked against an independent decoder), single-use pairing codes, nonce, lockout, revoke, first names only, isolation |
-| `test/owner.test.ts` | 20 | Owner settings, mark upload and SVG safety, QR downloads, TCF admin creating a second shop |
+| `test/owner.test.ts` | 20 | Owner settings, mark upload and SVG safety, QR downloads, Chairline admin creating a second shop |
 | `test/texts.test.ts` | 23 | Exact text words; one text per ticket under a race; reminder timing across BST; allowance, top-ups, failed sends; concept shops; the Twilio request and fallback; end of day; 30-day deletion |
-| `test/golive.test.ts` | 11 | The `/tcf` setup kit: its browser-made sign-in key and password code are accepted by the server; weak or mismatched passwords refused; a replaced code ends old sessions. The Going live checklist: TCF sign-in only, no secret's value ever in the response, badly pasted Twilio values flagged |
+| `test/golive.test.ts` | 11 | The `/tcf` setup kit: its browser-made sign-in key and password code are accepted by the server; weak or mismatched passwords refused; a replaced code ends old sessions. The Going live checklist: admin sign-in only, no secret's value ever in the response, badly pasted Twilio values flagged |
 | `test/salons.test.ts` | 9 | Each salon's words (nail tech and desk) on its pages, board, TV, server messages and settings; Northgate unchanged; unknown words refused; the type of business at creation; deleting a salon removes every row of it and nothing of another shop |
 | `test/hardening.test.ts` | 17 | Two-shop isolation on every surface, "every query has a shop scope" scan, rate limits, API double-booking races, headers, fail-closed without a secret, cookie tampering, D1 read budget |
 
 **Phase 7 "Done when":**
-- **Tenant isolation (two shops):** `test/hardening.test.ts`. A second shop made through TCF admin is used through its own pages. Then every board action, owner setting, guest route, TV link and text check is tried across the two shops; nothing leaks or changes. A source scan fails the build if any SQL on a shop table lacks `shop_id`. There are 7 listed exceptions, each with its reason: guest token lookup, owner-email uniqueness, the all-shop retention jobs.
+- **Tenant isolation (two shops):** `test/hardening.test.ts`. A second shop made through Chairline admin is used through its own pages. Then every board action, owner setting, guest route, TV link and text check is tried across the two shops; nothing leaks or changes. A source scan fails the build if any SQL on a shop table lacks `shop_id`. There are 7 listed exceptions, each with its reason: guest token lookup, owner-email uniqueness, the all-shop retention jobs.
 - **Rate limits and lockouts:**
   - joins: per connection, and 3 a day per phone;
   - bookings: per connection, and per phone;
   - free-time lookups, TV pairing codes, polling;
-  - lockouts: board PIN, owner login, TCF login, TV claim per shop.
+  - lockouts: board PIN, owner login, admin login, TV claim per shop.
 - **Double-booking race:**
   - the 12-way race in the data layer;
   - 10 phones at once through the API (exactly one wins);
@@ -75,7 +75,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 - board in two windows;
 - TV pairing, plus a simulated 12-hour run (memory flat);
 - owner settings at desktop and phone size;
-- TCF admin creating a shop;
+- Chairline admin creating a shop;
 - texts going through the fake provider in the local Worker;
 - the board showing NO TEXT – ALLOWANCE USED.
 
@@ -87,10 +87,10 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
    - Check: join in under 20 s; book in under 45 s; lock the phone, unlock, and the ticket updates at once; the `.ics` opens in Calendar.
 2. **Both texts on a real phone** (Phase 6 "Done when"). This needs a paid Twilio account and its keys. Steps are in §5. Tests cover the exact Twilio request, but no real text has been sent.
 3. **Twilio's delivery reports for real.** The signature check follows Twilio's published method (full URL, then the POST fields sorted by name, HMAC-SHA1 with the Auth Token, Base64). It's tested against an independent HMAC, but not yet against a real Twilio request. Twilio's docs pages couldn't be opened from the build session, so check this on the first real text (§5 step 7, item 4).
-4. **The deployed Worker.** Real D1 speed, the cron running on Cloudflare, and the TCF usage chart (Cloudflare GraphQL), which has never been called for real.
+4. **The deployed Worker.** Real D1 speed, the cron running on Cloudflare, and the admin usage chart (Cloudflare GraphQL), which has never been called for real.
 5. **Smart TVs, TV sticks and phones as screens.** The screen page targets old Chromium (Chrome 61 / Safari 12) and was checked at 1080p and 720p in current Chromium, and upright and sideways at phone and tablet size. Try a real TV browser or Fire TV stick for an evening. Try an old iPhone stood upright on a charger for a day, with Auto-Lock on Never, to check it stays on.
    - Print the poster and cards from a real printer at 100% and scan both QR codes with an iPhone and an Android phone.
-6. **Login speed on the Free plan.** PBKDF2 (210,000 rounds, as the spec says) takes about 25–30 ms of CPU, and Workers Free allows 10 ms. Cloudflare allows occasional overruns, so it should be fine. If board, owner or TCF logins ever fail with **error 1102**, move to Workers Paid ($5/month).
+6. **Login speed on the Free plan.** PBKDF2 (210,000 rounds, as the spec says) takes about 25–30 ms of CPU, and Workers Free allows 10 ms. Cloudflare allows occasional overruns, so it should be fine. If board, owner or admin logins ever fail with **error 1102**, move to Workers Paid ($5/month).
 7. **The privacy notice** is the §13 draft. It must be reviewed by a professional before a real shop uses it.
 8. **The Ofcom rule from July 2027.** Texts from a shop's own name will need checks that the name belongs to that business; Twilio will ask. See DECISIONS.md, Phase 6.
 
@@ -100,9 +100,9 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 
 | Risk | Why it matters | What to do |
 |---|---|---|
-| **Free plan request budget** | An open board polls every 5 s (~7,200 requests a day), a TV every 10 s. About 7 busy shops fit in the 100,000 a day free tier (§15). | Watch TCF admin → usage. Move to Workers Paid ($5/month) before the 5th live shop or past 60,000 requests a day. |
+| **Free plan request budget** | An open board polls every 5 s (~7,200 requests a day), a TV every 10 s. About 7 busy shops fit in the 100,000 a day free tier (§15). | Watch Chairline admin → usage. Move to Workers Paid ($5/month) before the 5th live shop or past 60,000 requests a day. |
 | **Join limit per connection** | 5 joins per 10 minutes per IP per shop (§11). Guests on the same shop Wi-Fi, or behind a mobile network's shared address, could hit it on a busy day. | Watch for "Too many tries" complaints. Staff can always add walk-ins on the board. Raise the limit in `src/api/guest.ts` if needed. |
-| **Alphanumeric sender blocked later** | Twilio rejects some names at once (handled: falls back to TCF's sender). Others are blocked later by the network (errors 30041/30042). That text doesn't arrive, and it isn't re-sent (one text per ticket). | Twilio's delivery report now flags it: TCF admin shows **NAME REFUSED** and **N NOT DELIVERED** for the shop. At onboarding, check the shop's "name on texts" isn't a famous brand, and have the owner confirm it's theirs. |
+| **Alphanumeric sender blocked later** | Twilio rejects some names at once (handled: falls back to the backup sender). Others are blocked later by the network (errors 30041/30042). That text doesn't arrive, and it isn't re-sent (one text per ticket). | Twilio's delivery report now flags it: Chairline admin shows **NAME REFUSED** and **N NOT DELIVERED** for the shop. At onboarding, check the shop's "name on texts" isn't a famous brand, and have the owner confirm it's theirs. |
 | **A failed text is never retried** | One text per ticket comes first. A timeout may still have been delivered. | The live page is the backup. Failed texts don't count against the allowance. |
 | **Fine-print contrast** | The design's fine-print grey (`#6E6B65` on `#0B0B0C`, 3.7:1) is below WCAG AA for 11px text. It was kept to match the approved design. | Decide whether to lighten it (one line in `public/css/app.css`, `--faint`). |
 | **Small labels** | The design's 10.5–11px mono labels make Lighthouse flag "legible font sizes" (still ≥ 94 everywhere). | Design choice, kept. |
@@ -115,7 +115,7 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 - **Cookies:** signed, HttpOnly, SameSite=Lax, and Secure on https.
   - Board: 90 days, signed out when the PIN changes.
   - Owner: 30 days, signed out when the password changes.
-  - TCF: 12 hours.
+  - Chairline admin: 12 hours.
   - TV: 400 days, revocable.
 - **Requests:**
   - Cross-site writes are refused, and bodies over 1 MB are refused.
@@ -132,8 +132,8 @@ Every decision the spec left open is written down in `DECISIONS.md`. `CHANGELOG.
 ## 5. Exact deploy steps (when Shadow says go)
 
 Shadow's plain-English version is [`GO_LIVE.md`](GO_LIVE.md): Shadow does the dashboard clicks, and Claude runs the commands below. Shadow never needs a terminal:
-- `/tcf` makes the TCF login secrets in the browser;
-- TCF admin's **Going live** checklist shows what's still missing.
+- `/tcf` makes the admin login secrets in the browser;
+- Chairline admin's **Going live** checklist shows what's still missing.
 
 Run them from a Claude Code session on the **Chairline** environment (or a computer with Node 22.6+), in the repo folder.
 
@@ -163,9 +163,10 @@ npx wrangler d1 create chairline-db --jurisdiction eu
 
 **3. Settings in `wrangler.jsonc` → `vars`.**
 - `APP_DOMAIN`: the live address without `https://`:
-  - `chairline.tcfcore.com` if tcfcore.com's DNS is on Cloudflare (then also add `"routes": [{ "pattern": "chairline.tcfcore.com", "custom_domain": true }]`);
+  - a `chairline.` subdomain of a domain Shadow keeps (for example `chairline.shdw.studios`) if its DNS is on Cloudflare (then also add `"routes": [{ "pattern": "<that address>", "custom_domain": true }]`);
   - otherwise the `chairline.<your-subdomain>.workers.dev` address for the demo.
-- `TCF_CONTACT_URL`: TCF's WhatsApp link (for example `https://wa.me/44…`) or `mailto:`.
+- `TCF_CONTACT_URL`: Shadow's WhatsApp link (for example `https://wa.me/44…`) or `mailto:`. It has no default any more.
+- `OPERATOR_TRADING_AS` is already `shdw.studios`.
 - Leave `SMS_PROVIDER` as `"fake"` for the first deploy.
 
 **4. First deploy (builds the page scripts too).**
@@ -178,10 +179,11 @@ npx wrangler deploy
   ```
   openssl rand -hex 32 | tr -d '\n' | npx wrangler secret put SESSION_SECRET
   ```
-- **The TCF login.** Shadow opens `https://<APP_DOMAIN>/tcf`, which shows **Set up TCF admin** until the login exists.
+- **The admin login.** Shadow opens `https://<APP_DOMAIN>/tcf`, which shows **Set up Chairline admin** until the login exists.
   - It makes `TCF_ADMIN_EMAIL` and `TCF_ADMIN_PASSWORD_HASH` in the browser (PBKDF2, the same as the server).
   - Shadow adds them in the dashboard: Workers & Pages › chairline › Settings › Variables and Secrets › Add › **Secret**, then Deploy.
   - Or, on a computer: `npx wrangler secret put TCF_ADMIN_EMAIL` and `npx wrangler secret put TCF_ADMIN_PASSWORD_HASH`. Make the hash with `npm run hash-password -- 'a long password'`.
+- **Business details (sole trader).** Shadow adds `OPERATOR_NAME`, `OPERATOR_ADDRESS` and `OPERATOR_EMAIL` as Secrets (GO_LIVE.md Step 3). They appear on every privacy page, as the E-Commerce Regulations need; until all are set, the privacy page says "the people who make Chairline" and the checklist shows **Who provides Chairline** as a to-do.
 - **Dashboard values must be type Secret, not Text.** `wrangler deploy` replaces every plain-text variable with the `vars` in `wrangler.jsonc`, so a Text value would vanish at the next deploy. Secrets are kept.
 - Check `https://<APP_DOMAIN>/api/health` says `{"ok":true,"configured":true}`.
 
@@ -195,21 +197,21 @@ npx wrangler deploy
   - Use a paid account (trial accounts can't send from a name).
   - Allow SMS to the United Kingdom (Messaging › Settings › Geo permissions).
   - Make sure alphanumeric sender IDs are on.
-  - Optionally, create a Messaging Service whose sender pool holds TCF's own sender ("TCF" or a UK number), for when a shop's name is refused.
+  - Optionally, create a Messaging Service whose sender pool holds a backup sender ("Chairline" or a UK number), for when a shop's name is refused.
 - Then add these secrets: Shadow in the dashboard (GO_LIVE.md Step 4), or `npx wrangler secret put NAME` on a computer.
   - `TWILIO_ACCOUNT_SID`
   - `TWILIO_AUTH_TOKEN`
   - `TWILIO_MESSAGING_SERVICE_SID` (optional)
   - `TEST_PHONE_ALLOWLIST`: Shadow's mobile, e.g. 07700900123 (comma-separate several)
-- TCF admin's **Going live** checklist then shows each one as ✓. It shows **!** if a value doesn't look like a Twilio SID or token.
+- Chairline admin's **Going live** checklist then shows each one as ✓. It shows **!** if a value doesn't look like a Twilio SID or token.
 - Set `"SMS_PROVIDER": "twilio"` in `wrangler.jsonc` and run `npx wrangler deploy` again.
 - **Test both texts (Phase 6 "Done when")** on the concept shop:
   1. Join the line from your phone. While you're 1st or 2nd, the "nearly up" text arrives.
   2. Book a time less than an hour ahead. The reminder arrives at once.
-  3. Check the board shows TEXTED / REMINDED, and TCF admin shows 2 texts used.
-  4. **Delivery reports:** in Twilio's console (Monitor › Logs › Messaging), open one of the two texts. Its status should reach *Delivered*, and its callback requests to `/api/sms/twilio/status` should show **204**. A **403** means the signature check doesn't match Twilio's: tell Claude before any shop goes live. (No 403s and no NOT DELIVERED in TCF admin is the normal case.)
+  3. Check the board shows TEXTED / REMINDED, and Chairline admin shows 2 texts used.
+  4. **Delivery reports:** in Twilio's console (Monitor › Logs › Messaging), open one of the two texts. Its status should reach *Delivered*, and its callback requests to `/api/sms/twilio/status` should show **204**. A **403** means the signature check doesn't match Twilio's: tell Claude before any shop goes live. (No 403s and no NOT DELIVERED in Chairline admin is the normal case.)
 
-**8. Optional: usage chart in TCF admin.**
+**8. Optional: usage chart in Chairline admin.**
 - Make a second token with Account Analytics: Read only.
 - Then:
   ```
@@ -220,15 +222,15 @@ npx wrangler deploy
 **9. Going live for a real shop.**
 - Have the privacy notice reviewed.
 - Confirm the shop's name on texts.
-- In TCF admin, click **Make live** for the shop. Only then do its guests get real texts.
+- In Chairline admin, click **Make live** for the shop. Only then do its guests get real texts.
 - Print the QR from `/admin` › Board & print, after `APP_DOMAIN` is final.
 
 **10. Watch the first days.**
 - Cloudflare dashboard › chairline › Logs and Cron events (every 15 min).
 - Error 1102: see §3, item 6.
-- TCF admin: **N NOT DELIVERED** next to a shop means the network didn't deliver some of its texts in the last 30 days. Twilio's message log shows each error (30041/30042: the shop's name was refused).
+- Chairline admin: **N NOT DELIVERED** next to a shop means the network didn't deliver some of its texts in the last 30 days. Twilio's message log shows each error (30041/30042: the shop's name was refused).
 
-**Undo a bad deploy:** `npx wrangler rollback`. Database changes after the first are new indexes (`migrations/0002`–`0005`) and two new columns with defaults (`0006`, the salon's words); no migration drops data. Only TCF admin's **Delete** removes a shop's data, and only for that shop.
+**Undo a bad deploy:** `npx wrangler rollback`. Database changes after the first are new indexes (`migrations/0002`–`0005`) and two new columns with defaults (`0006`, the salon's words); no migration drops data. Only Chairline admin's **Delete** removes a shop's data, and only for that shop.
 
 ---
 
@@ -244,7 +246,7 @@ npm test          # 224 tests
 Local logins:
 - board PIN `123456`;
 - owner `owner@northgate.test` / `northgate-demo`;
-- TCF `tcf@local.test` / `tcf-local-password`.
+- Chairline admin `tcf@local.test` / `tcf-local-password`.
 
 These exist only in the local database.
 

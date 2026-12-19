@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import { eventStmt, rateClear, rateCount, rateHit } from '../data/writes.ts';
 import { hashPassword, newId, randomCode, randomToken, timingSafeEqual, verifyPassword } from '../lib/crypto.ts';
 import { addDays, iso, localDate, localToEpoch, monthStart } from '../lib/time.ts';
-import { appUrl, cleanName, clientIp, fail, nowOf, readJson } from './util.ts';
+import { EMAIL_RE, appUrl, cleanName, clientIp, fail, nowOf, readJson } from './util.ts';
 import type { AppEnv, C } from './util.ts';
 import { clearTcfCookie, issueTcfCookie, tcfAllowed } from './auth.ts';
 import { allowlist, COUNTED } from '../sms/texts.ts';
@@ -338,6 +338,12 @@ tcf.get('/api/tcf/setup', admin(async (c) => {
     contactUrl: e.TCF_CONTACT_URL ?? null,
     analytics: !!e.CF_ACCOUNT_ID && !!e.CF_ANALYTICS_TOKEN,
     shops: row?.shops ?? 0,
-    conceptShops: row?.concept ?? 0
+    conceptShops: row?.concept ?? 0,
+    operator: {
+      name: !!(e.OPERATOR_NAME ?? '').trim(),
+      address: !!(e.OPERATOR_ADDRESS ?? '').trim(),
+      email: !(e.OPERATOR_EMAIL ?? '').trim() ? 'missing' : EMAIL_RE.test(e.OPERATOR_EMAIL!.trim()) ? 'ok' : 'check',
+      tradingAs: (e.OPERATOR_TRADING_AS ?? '').trim() || null
+    }
   });
 }));

@@ -6,7 +6,7 @@ import { twilioProvider } from './twilio.ts';
 
 export interface SmsMessage {
   to: string; from: string; body: string; shopId: string; ticketId: string;
-  /** The shop's own sender was refused: send from TCF's sender instead. */
+  /** The shop's own sender was refused: send from the backup sender ("Chairline") instead. */
   fallback?: boolean;
 }
 

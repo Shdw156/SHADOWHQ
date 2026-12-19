@@ -44,7 +44,7 @@ async function load(recheck = false) {
   }
   if (r.status === 401) return showLogin();
   if (!r.ok) { app.innerHTML = `<div class="loading">${esc((r.data as { message?: string }).message ?? 'Something went wrong.')}</div>`; return; }
-  if (kit?.mode === 'first') { kit = null; toast('TCF admin is set up.'); }
+  if (kit?.mode === 'first') { kit = null; toast('Chairline admin is set up.'); }
   list = r.data;
   render();
   const [u, s] = await Promise.all([api<Usage>('/api/tcf/usage'), api<Setup>('/api/tcf/setup')]);
@@ -57,8 +57,8 @@ function showLogin(msg = '') {
   list = null;
   kit = null;
   app.innerHTML = `<main class="login"><form id="login" novalidate>
-    <div class="ad-kick">TCF Firm Ltd · Chairline</div>
-    <h1>TCF admin</h1>
+    <div class="ad-kick">Chairline</div>
+    <h1>Chairline admin</h1>
     <div class="field"><label class="lbl" for="em">Email</label><input id="em" class="input" type="email" autocomplete="username"></div>
     <div class="field"><label class="lbl" for="pw">Password</label><input id="pw" class="input" type="password" autocomplete="current-password"></div>
     <p class="err" id="login-err" role="alert">${esc(msg)}</p>
@@ -110,7 +110,7 @@ function render() {
   const max = usage?.days.length ? Math.max(...usage.days.map((d) => d.requests), 1) : 1;
   app.innerHTML = `<main class="ad">
   <header class="ad-top">
-    <div><div class="ad-kick">TCF Firm Ltd · Chairline · ${l.shops.length} shop${l.shops.length === 1 ? '' : 's'}</div><h1 class="ad-title">All shops</h1></div>
+    <div><div class="ad-kick">Chairline admin · ${l.shops.length} shop${l.shops.length === 1 ? '' : 's'}</div><h1 class="ad-title">All shops</h1></div>
     <div class="ad-actions"><button type="button" class="signout" data-act="logout">Sign out</button><button type="button" class="btn" data-act="new">New shop</button></div>
   </header>
   ${err ? `<div class="banner" role="alert"><span>${esc(err)}</span><button type="button" class="link" data-act="dismiss">OK</button></div>` : ''}
@@ -136,7 +136,7 @@ function render() {
       ${l.shops.map((s) => {
         const full = s.used >= s.allowance + s.topup;
         return `<div class="tcf-row" data-id="${esc(s.id)}">
-          <span><a href="${esc(s.joinUrl)}" target="_blank" rel="noopener" class="serif" style="font-size:20px;text-decoration:none">${esc(s.name)}</a><br><span class="muted mono" style="font-size:11px">/s/${esc(s.slug)}${s.concept ? ' · CONCEPT' : ''}${s.paused ? ' · PAUSED' : ''}${s.senderRefused ? ' · <span style="color:var(--danger)" title="Twilio refused the name on texts in the last 30 days. Texts go from TCF. Change the name on texts or register it.">NAME REFUSED</span>' : ''}${s.undelivered ? ` · <span style="color:var(--danger)" title="Texts the phone network didn't deliver in the last 30 days. Check Twilio's message log for the error.">${s.undelivered} NOT DELIVERED</span>` : ''}</span></span>
+          <span><a href="${esc(s.joinUrl)}" target="_blank" rel="noopener" class="serif" style="font-size:20px;text-decoration:none">${esc(s.name)}</a><br><span class="muted mono" style="font-size:11px">/s/${esc(s.slug)}${s.concept ? ' · CONCEPT' : ''}${s.paused ? ' · PAUSED' : ''}${s.senderRefused ? ' · <span style="color:var(--danger)" title="Twilio refused the name on texts in the last 30 days. Texts go from Chairline. Change the name on texts or register it.">NAME REFUSED</span>' : ''}${s.undelivered ? ` · <span style="color:var(--danger)" title="Texts the phone network didn't deliver in the last 30 days. Check Twilio's message log for the error.">${s.undelivered} NOT DELIVERED</span>` : ''}</span></span>
           <span><select class="q" data-plan>${l.plans.map((p) => `<option value="${esc(p)}"${p === s.plan ? ' selected' : ''}>${esc(p.charAt(0).toUpperCase() + p.slice(1))}</option>`).join('')}</select></span>
           <span${full ? ' style="color:var(--danger)"' : ''}>${s.used} of <input class="q mono" data-allow type="number" min="0" value="${s.allowance}" style="width:64px;text-align:left" aria-label="Monthly allowance">${s.topup ? ` <span class="muted">+${s.topup}</span>` : ''}</span>
           <span class="muted">${s.today.walkins} in line · ${s.today.bookings} booked</span>

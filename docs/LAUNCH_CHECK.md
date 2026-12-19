@@ -8,7 +8,7 @@ Checked online on 19 December 2026. This is a careful plain-English check, **not
 |---|---|---|
 | Posting the ads | **Go.** | Post with the captions in `marketing/social/POSTING_GUIDE.md`. The QR codes only work after go-live, but "DM us FOUNDING" works today. |
 | Outreach | **Go, with care.** | Walk in, post letters, and reply to anyone who messages you. **No cold DMs, emails or texts to sole-trader salons.** |
-| The company | **Check first.** | Confirm TCF Firm Ltd is registered (I couldn't find it online). Verify your ID with Companies House, and do the ICO check. |
+| The business | **Fine as a sole trader.** | Trade as "[your name] trading as shdw.studios". Register for Self Assessment, do the ICO check, and never write "Ltd". |
 | The name | **Looks clear.** | Run the free official UK trade mark search. Filing the name costs £265 (optional, before you scale). |
 | The price | **£29 is right.** | Set Pro at £49 for 500 texts. Raise top-ups to £20 for 200. |
 | Delivery | **Ready once live.** | Go live (free). Fund Twilio before the first install. Sign the agreement on install day, not day 14. |
@@ -50,19 +50,24 @@ Your own posts are ads under the CAP Code, the ASA's rules.
   - The films show a made-up salon. Never caption them as a real client.
 - **Sound, fonts and art** were all made from scratch or use open-licence fonts, so they're safe for business accounts.
 
-## 3. The company and the paperwork
+## 3. Trading as a sole trader (shdw.studios)
+
+You're selling Chairline on your own for now: **[your full name] trading as shdw.studios**. That's allowed and simple, but you are the business. Any debt or claim is yours personally, so the insurance and the agreement's liability cap matter more.
 
 | Item | Why | Cost |
 |---|---|---|
-| **Confirm TCF Firm Ltd is registered** | I couldn't find "TCF Firm Ltd" in search results. If it isn't registered, register it ([£100 online](https://www.gov.uk/government/news/companies-house-fees-are-changing-from-1-february-2026)) or stop using "Ltd": calling yourself Ltd when you're not is an offence. The agreement needs the number and registered office. | £0–£100 |
-| **Verify your ID with Companies House** | Every director must. The deadline for existing directors passed on 17/18 November 2026, and people have been convicted. If you haven't done it, do it now with GOV.UK One Login ([GOV.UK](https://www.gov.uk/guidance/verify-your-identity-for-companies-house)). | Free |
-| **Company details on the website and emails** | Required: the company name, number, registered office and "Registered in England and Wales" ([GOV.UK](https://www.gov.uk/running-a-limited-company/signs-stationery-and-promotional-material)). Send me the number and I'll add a footer to every Chairline page. | Free |
-| **ICO data protection fee** | Do the five-minute [self-assessment](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee/). If a fee is due, it's tier 1: £52, or £47 by Direct Debit ([ICO fee guide](https://ico.org.uk/fee-guide)). Not paying when it's due means a £400 fixed penalty. | £0–£52/yr |
-| **Solicitor check** | Agreement and privacy notice. Ask for a fixed-fee review. | Varies |
-| **Insurance** | Not legally required. Get professional indemnity and cyber cover before about 5 salons; some salons will ask. | Varies |
+| **Register for Self Assessment** | Needed once you earn over £1,000 a year from it. It also covers Class 2 National Insurance. You need your National Insurance number. The deadline is 5 October after the tax year you start in, but register now ([GOV.UK](https://www.gov.uk/register-for-self-assessment/sole-trader)). | Free |
+| **Use your name and the business name together** | On invoices, the agreement and letters, show your full name and "trading as shdw.studios", plus an address where documents can reach you ([GOV.UK](https://www.gov.uk/set-up-sole-trader/choose-your-business-name), [invoices](https://www.gov.uk/invoicing-and-taking-payment-from-customers/invoices-what-they-must-include)). **Never write "Ltd" or "Limited"** next to shdw.studios: that's an offence while you're not a company. | Free |
+| **Details on the website** | Online sellers must show their name, a postal address and an email ([E-Commerce Regulations, reg 6](https://www.legislation.gov.uk/uksi/2002/2013/regulation/6)). Chairline does this for you: add your name, address and email as settings at go-live (GO_LIVE.md, Step 3) and they appear on every salon's privacy page. A virtual office or business address service is fine if you'd rather not show your home. | Free–£10/mo |
+| **TCF Firm Ltd** | If it is still on the [Companies House register](https://find-and-update.company-information.service.gov.uk/), it still has to file a confirmation statement and accounts (dormant accounts if it isn't trading), or you can apply to close it ([£13 online](https://www.gov.uk/government/news/companies-house-fees-are-changing-from-1-february-2026)). Don't let it lapse: late accounts bring fines. Directors also had to verify their ID by 17/18 November 2026 ([GOV.UK](https://www.gov.uk/guidance/verify-your-identity-for-companies-house)). Nothing in Chairline mentions it any more. | £0–£13 |
+| **ICO data protection fee** | Sole traders are included. Do the five-minute [self-assessment](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee/). If a fee is due, it's tier 1: £52, or £47 by Direct Debit ([ICO fee guide](https://ico.org.uk/fee-guide)). Not paying when it's due means a £400 fixed penalty. Register it in your own name, trading as shdw.studios. | £0–£52/yr |
+| **Solicitor check** | Agreement and privacy notice. Ask for a fixed-fee review, and mention you're a sole trader who plans to move the contracts to a company later. | Varies |
+| **Insurance** | Not legally required, but you're personally liable, so get it sooner: professional indemnity and cyber cover before your first paying salon. | Varies |
 | **VAT** | Not needed until sales pass £90,000 in 12 months. Keep prices "no VAT". | — |
-| **Corporation Tax** | Register with HMRC within 3 months of starting to trade. | Free |
-| **Business bank account** | Card payouts should go into the company's account, not a personal one. | Usually free |
+| **Making Tax Digital** | Only if your self-employed income is over £30,000 a year, from April 2027 (£20,000 from April 2028) ([GOV.UK](https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax)). Unlikely in year one. | — |
+| **Separate bank account** | Not required for a sole trader, but keep Chairline money apart from personal spending. Stripe lets you sign up as an individual or sole trader. | Usually free |
+
+**Moving to a company later.** When your company is running again, the agreement lets you move each salon's contract to it with written notice (see the "Moving the agreement" clause). Then change the name and address settings in Cloudflare and the privacy pages update themselves.
 
 **Sign the agreement on install day.** The salon agreement includes the data terms (you handle their clients' phone numbers for them), and the law needs that contract in place before any data is handled. Agree the plan at day 30, but sign on day one.
 
@@ -72,8 +77,8 @@ Your own posts are ads under the CAP Code, the ASA's rules.
   1. Search the name for free at [UK IPO](https://www.gov.uk/search-for-trademark) in **class 9** (software) and **class 42** (software as a service).
   2. If it's clear, filing costs **£205 online plus £60** for the second class, so **£265** ([GOV.UK fees](https://www.gov.uk/government/publications/application-to-register-a-trade-mark)). It isn't needed to start selling. It's worth doing before you spend on paid ads.
 - **Social handles.** Claim @chairline (or @chairline.uk) on Instagram and TikTok now. I couldn't check them from here.
-- **How to show it.** "Chairline by TCF Firm Ltd", with the company details in the footer.
-- **Web address.** chairline.tcfcore.com is fine. chairline.co.uk would be a nice extra if it's free.
+- **How to show it.** "Chairline by shdw.studios". Your full name and address go on invoices, the agreement and the privacy page (done for you once the settings are added).
+- **Web address.** Use a web address you own and will keep. If you own shdw.studios, chairline.shdw.studios fits the new name; chairline.tcfcore.com only works while you keep tcfcore.com. **Decide before printing posters:** the QR codes point at it. chairline.co.uk would be a nice extra if it's free.
 
 ## 5. The price
 
@@ -122,7 +127,7 @@ A salon happy on Fresha would have to enter bookings twice, so pitch Chairline t
 
 1. **Go live.** Follow the steps in `GO_LIVE.md`. It's free on Cloudflare and makes the QR codes and the demo salon work. Then create the Concept demo salon.
 2. **Fund Twilio.** About £20 of credit covers the first founding salons. Without it the live page still works but no texts go out, and the text is half the magic.
-3. **Fill in the agreement's blanks:** company number, address, WhatsApp, Pro texts, support hours. Then get it checked.
+3. **Fill in the agreement's blanks:** your full name, your address, WhatsApp, Pro texts, support hours. Then get it checked.
 4. **Print one demo counter card.** Set up a Stripe subscription link for £29.
 
 **Selling (10 minutes):**
@@ -133,8 +138,8 @@ A salon happy on Fresha would have to enter bookings twice, so pitch Chairline t
 
 **Setup (about 30 minutes, from home):**
 
-1. In `/tcf`, create the salon: services and times, staff, hours, who takes bookings, and the 11-letter sender name.
-2. Print the door poster and desk cards: TCF admin › **Print** next to the salon, A4 at 100%. A home printer is fine. A print shop does a nicer card for about £10–20.
+1. In Chairline admin (`/tcf`), create the salon: services and times, staff, hours, who takes bookings, and the 11-letter sender name.
+2. Print the door poster and desk cards: Chairline admin › **Print** next to the salon, A4 at 100%. A home printer is fine. A print shop does a nicer card for about £10–20.
 
 **Install day (about 45 minutes, in the salon):**
 
@@ -149,7 +154,7 @@ A salon happy on Fresha would have to enter bookings twice, so pitch Chairline t
 
 1. **First busy day:** be on WhatsApp all day and drop in once.
 2. **Day 14:** look at the pilot numbers together, ask for the quote and photo in writing, and agree the plan.
-3. **Day 30:** send the Stripe link and switch their plan on in `/tcf`.
+3. **Day 30:** send the Stripe link and switch their plan on in Chairline admin.
 4. **Every month:** check the text allowance and send top-ups. Phone numbers are deleted after 30 days automatically.
 
 **Capacity:** Cloudflare's free tier handles about 7 busy salons. Move to the $5-a-month Workers plan before the 5th live salon. You can install about 2–3 salons a week on your own.

@@ -341,9 +341,9 @@ describe('text bodies: one GSM-7 segment', () => {
   test('sender ID: the name on texts if it is a valid UK alphanumeric sender, otherwise TCF', () => {
     expect(senderFor({ short_name: 'Northgate' })).toBe('Northgate');
     expect(senderFor({ short_name: 'Kut 2 Klean' })).toBe('Kut 2 Klean');
-    expect(senderFor({ short_name: "Joe's" })).toBe('TCF');
-    expect(senderFor({ short_name: '12345' })).toBe('TCF');
-    expect(senderFor({ short_name: null })).toBe('TCF');
+    expect(senderFor({ short_name: "Joe's" })).toBe('Chairline');
+    expect(senderFor({ short_name: '12345' })).toBe('Chairline');
+    expect(senderFor({ short_name: null })).toBe('Chairline');
   });
 });
 

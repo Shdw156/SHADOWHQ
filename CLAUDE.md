@@ -1,6 +1,6 @@
-# CLAUDE.md — Chairline (by TCF Firm Ltd)
+# CLAUDE.md — Chairline (by shdw.studios)
 
-You are building **Chairline**: one live line for barbershops that takes walk-ins and bookings together, sold and installed by TCF Firm Ltd.
+You are building **Chairline**: one live line for barbershops that takes walk-ins and bookings together, sold and installed by Shadow, a sole trader trading as shdw.studios (TCF Firm Ltd until Dec 2026; "TCF" in internal names like `/tcf` now just means Chairline admin).
 Read these files before writing any code, in this order:
 
 1. `docs/BUILD_SPEC.md` — what to build, exactly. This is the source of truth.
@@ -9,7 +9,7 @@ Read these files before writing any code, in this order:
 
 ## This repo is Chairline only
 
-- Work only inside this repository. Never read, change or reference any other repo (Shadow also runs a separate SHDW build at the same time).
+- Work only inside this repository. Never read, change or reference any other repo (Shadow also runs a separate SHDW build at the same time). Using the trading name "shdw.studios" in Chairline's text is fine; the SHDW repo, build and Cloudflare resources stay off-limits.
 - Name every Cloudflare resource with `chairline`: Worker `chairline`, D1 database `chairline-db`, KV/other bindings prefixed `chairline-`. Before creating anything in Cloudflare, list existing Workers and databases and confirm nothing with that name exists; never modify or delete a resource that doesn't start with `chairline`.
 - Use a Cloudflare API token made just for Chairline (Workers + D1 permissions only), stored in the "Chairline" cloud environment or Wrangler secrets. Never ask for or use SHDW's tokens.
 

@@ -35,7 +35,9 @@
     "APP_DOMAIN": "localhost:8787",
     // "fake" logs texts instead of sending them. Set to "twilio" in production (keys go in Wrangler secrets).
     "SMS_PROVIDER": "fake",
-    "TCF_CONTACT_URL": "mailto:hello@tcfcore.com"
+    // The business name Chairline is sold under. The person's own name, postal address and email are secrets
+    // (OPERATOR_NAME, OPERATOR_ADDRESS, OPERATOR_EMAIL), added in Cloudflare, never in this repo.
+    "OPERATOR_TRADING_AS": "shdw.studios"
   },
   "observability": { "enabled": true }
 }
