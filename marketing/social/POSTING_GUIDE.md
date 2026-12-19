@@ -116,7 +116,7 @@ The film does the talking, so keep captions short: one line about the episode, o
 ### Nº 05 · Founding
 > Nº 05 · Founding. One message, and we set it up for you.
 >
-> Founding salons: free setup and your first month free. Then £29 a month, no commission. In return: honest feedback, and your OK to share a quote and a photo. DM us FOUNDING.
+> Founding salons: free setup and your first month free. Then £29 a month, no commission. Nothing is charged automatically: after the free month you choose a plan or stop. 5 places, UK only. In return: honest feedback, and your OK to share a quote and a photo. DM us FOUNDING.
 
 ### Nº 06 · Lunch hour
 > Nº 06 · Lunch hour. She joined from her desk and kept working.
@@ -165,13 +165,15 @@ Then share the results in a story a few days later.
 ## When someone comments or DMs
 
 - Someone who comments "FOUNDING" or messages you first has asked. Reply by DM the same day with a short hello and a time for a demo.
-- Don't send cold DMs to salons that haven't asked. UK rules usually need their consent first. That applies to sole traders, and many salons are sole traders.
+- Don't send cold DMs to salons that haven't asked. UK rules usually need their consent first. That applies to sole traders, and many salons are sole traders. See `docs/LAUNCH_CHECK.md` for what you can do instead.
 
 ## Keep it honest
 
 - The films show **"Your Salon"**, a made-up salon, and made-up clients. Never caption them as a real client.
 - The text messages in the films are the real wording Chairline sends.
-- When a founding salon agrees **in writing**, make new posts with their real quote and photo. Those will be your best ads.
+- When a founding salon agrees **in writing**, make new posts with their real quote and photo. Those will be your best ads. Because they got free setup and a free month, say so on the post, for example "Founding salon · free setup and first month". Keep their written OK.
+- If a salon posts about Chairline on its own account because of the deal, ask them to add **#ad**.
+- Whenever a post or story mentions the free offer, put the conditions in the caption: £29 a month after, nothing charged automatically, 5 places.
 - The QR codes in the ads open chairline.tcfcore.com. They work once we go live.
 - Only claim what Chairline does today. Ask before adding a new claim (for example "saves you X hours").
 

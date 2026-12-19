@@ -1,0 +1,154 @@
+# Chairline launch check: legal, names, price, delivery
+
+Checked online on 19 December 2026. This is a careful plain-English check, **not legal advice**. The solicitor check of the agreement and privacy notice is still on the list.
+
+## The short version
+
+| Area | Verdict | What to do |
+|---|---|---|
+| Posting the ads | **Go.** | Post with the captions in `marketing/social/POSTING_GUIDE.md`. The QR codes only work after go-live, but "DM us FOUNDING" works today. |
+| Outreach | **Go, with care.** | Walk in, post letters, and reply to anyone who messages you. **No cold DMs, emails or texts to sole-trader salons.** |
+| The company | **Check first.** | Confirm TCF Firm Ltd is registered (I couldn't find it online). Verify your ID with Companies House, and do the ICO check. |
+| The name | **Looks clear.** | Run the free official UK trade mark search. Filing the name costs £265 (optional, before you scale). |
+| The price | **£29 is right.** | Set Pro at £49 for 500 texts. Raise top-ups to £20 for 200. |
+| Delivery | **Ready once live.** | Go live (free). Fund Twilio before the first install. Sign the agreement on install day, not day 14. |
+
+---
+
+## 1. Outreach: what you can and can't do
+
+UK marketing rules (PECR) treat a private DM on Instagram or TikTok the same as an email or a text ([ICO](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guide-to-pecr/electronic-and-telephone-marketing/electronic-mail-marketing/)). What matters is the type of business ([ICO, business-to-business marketing](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/business-to-business-marketing/)):
+
+- **Sole traders and ordinary partnerships** count as individuals, so you need their consent first. Most nail bars and many small salons are sole traders.
+- **Limited companies and LLPs** can get one cold message, as long as it says who you are and gives an easy way to say no.
+
+| Method | Allowed? | How |
+|---|---|---|
+| Walking into the salon | **Yes** | Go on a quiet weekday morning. Leave a card. If they say no, note it and don't come back. |
+| A posted letter or flyer addressed to the salon | **Yes** | Say who you are and how to opt out ("Text STOP to …" or "reply no"). |
+| Replying to someone who comments or DMs first | **Yes** | They asked. Reply the same day. |
+| Cold DM, email or text to a **sole trader or partnership** | **No** | Only with their consent. Walk in or post a letter instead. |
+| Cold DM or email to a **limited company** salon | **Yes, once** | Check the salon's name on [Companies House](https://find-and-update.company-information.service.gov.uk/). It must be "… Ltd". Say who you are, give an opt-out, and stop if they say no. If you can't tell whether it's a company, treat it as a sole trader. |
+| Cold phone calls | **Only after screening** | Check the number against both TPS and CTPS. It's simpler to walk in. |
+| Commenting on a salon's public post | **Yes, if genuine** | That isn't a DM. Don't copy and paste the same comment everywhere: the apps treat that as spam. |
+| Feed posts and paid ads | **Yes** | DM rules don't apply ([ICO](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/guidance-on-direct-marketing-using-electronic-mail/key-concepts-for-direct-marketing-using-electronic-mail/)). The ad rules in section 2 do. |
+
+Keep a simple **"do not contact"** list: salon name, date and how they said no. Fines for breaking these rules can reach £17.5 million, so this matters even at small scale.
+
+## 2. The ads: the rules that apply
+
+Your own posts are ads under the CAP Code, the ASA's rules.
+
+- **The free offer has to show its conditions** ([ASA on free trials](https://www.asa.org.uk/news/how-to-ensure-your-free-trial-advertising-sticks-to-the-rules.html)). The artwork already says "Then £29 a month". I've added the rest to the Nº 05 caption and the guide: *nothing is charged automatically, you choose a plan or stop, 5 places, UK only*. Put those words in any caption that mentions the offer.
+- **Fixed: "Poster, cards and a TV screen."** That read as if you supply a TV. It now says **"Poster, cards and your TV set up"**. I re-rendered the founding post (`extras-text-led/posts/3-founding-salons.png`) and the founding video (`extras-text-led/videos/06-founding-salons-wanted.mp4`). If you decide to give founding salons a TV stick, we can say that instead.
+- **Testimonials:**
+  - Founding salons got something free, so their quotes are incentivised and must say so ([CAP rule 3.45](https://www.asa.org.uk/advice-online/fake-consumer-reviews.html)). Label them like this: *"Founding salon · free setup and first month"*.
+  - Keep their written OK and their real words.
+  - If a salon posts about Chairline on its own account because of the deal, it needs **#ad** ([ASA influencer guide](https://www.asa.org.uk/static/17cf70a4-f904-4684-a68c8310ba7700e1/Influencers-guide-to-making-clear-that-ads-are-ads.pdf)).
+- **Claims:**
+  - Only claim what Chairline does today. Numbers such as "saves 2 hours" need proof first.
+  - The films show a made-up salon. Never caption them as a real client.
+- **Sound, fonts and art** were all made from scratch or use open-licence fonts, so they're safe for business accounts.
+
+## 3. The company and the paperwork
+
+| Item | Why | Cost |
+|---|---|---|
+| **Confirm TCF Firm Ltd is registered** | I couldn't find "TCF Firm Ltd" in search results. If it isn't registered, register it ([£100 online](https://www.gov.uk/government/news/companies-house-fees-are-changing-from-1-february-2026)) or stop using "Ltd": calling yourself Ltd when you're not is an offence. The agreement needs the number and registered office. | £0–£100 |
+| **Verify your ID with Companies House** | Every director must. The deadline for existing directors passed on 17/18 November 2026, and people have been convicted. If you haven't done it, do it now with GOV.UK One Login ([GOV.UK](https://www.gov.uk/guidance/verify-your-identity-for-companies-house)). | Free |
+| **Company details on the website and emails** | Required: the company name, number, registered office and "Registered in England and Wales" ([GOV.UK](https://www.gov.uk/running-a-limited-company/signs-stationery-and-promotional-material)). Send me the number and I'll add a footer to every Chairline page. | Free |
+| **ICO data protection fee** | Do the five-minute [self-assessment](https://ico.org.uk/for-organisations/data-protection-fee/data-protection-fee/). If a fee is due, it's tier 1: £52, or £47 by Direct Debit ([ICO fee guide](https://ico.org.uk/fee-guide)). Not paying when it's due means a £400 fixed penalty. | £0–£52/yr |
+| **Solicitor check** | Agreement and privacy notice. Ask for a fixed-fee review. | Varies |
+| **Insurance** | Not legally required. Get professional indemnity and cyber cover before about 5 salons; some salons will ask. | Varies |
+| **VAT** | Not needed until sales pass £90,000 in 12 months. Keep prices "no VAT". | — |
+| **Corporation Tax** | Register with HMRC within 3 months of starting to trade. | Free |
+| **Business bank account** | Card payouts should go into the company's account, not a personal one. | Usually free |
+
+**Sign the agreement on install day.** The salon agreement includes the data terms (you handle their clients' phone numbers for them), and the law needs that contract in place before any data is handled. Agree the plan at day 30, but sign on day one.
+
+## 4. The names
+
+- **Chairline.** Searches found no UK trade mark, no UK company and no app called Chairline. The only exact match was an abandoned 2013 US application for leather goods and furniture. That isn't the official search, so do these two things:
+  1. Search the name for free at [UK IPO](https://www.gov.uk/search-for-trademark) in **class 9** (software) and **class 42** (software as a service).
+  2. If it's clear, filing costs **£205 online plus £60** for the second class, so **£265** ([GOV.UK fees](https://www.gov.uk/government/publications/application-to-register-a-trade-mark)). It isn't needed to start selling. It's worth doing before you spend on paid ads.
+- **Social handles.** Claim @chairline (or @chairline.uk) on Instagram and TikTok now. I couldn't check them from here.
+- **How to show it.** "Chairline by TCF Firm Ltd", with the company details in the footer.
+- **Web address.** chairline.tcfcore.com is fine. chairline.co.uk would be a nice extra if it's free.
+
+## 5. The price
+
+All prices are as of December 2026.
+
+**What salons pay elsewhere:**
+
+- **Booksy:** £40 + VAT a month, plus £5 for each extra staff member ([Booksy](https://biz.booksy.com/en-gb/pricing)).
+- **Fresha:** about £14.95 a month solo or £9.95 per team member, plus 20% of a new client's first visit when the client comes through its marketplace ([Fresha](https://www.fresha.com/help-center/knowledge-base/billing-and-fees/101357-marketplace-new-client-fees), [whito](https://whito.co.uk/beauty-salons/fresha-cost-salons-uk/)).
+
+Chairline is **not** a full salon system: it has no card payments, client history or marketing. It does one job the others do badly: walk-ins and bookings in one live line.
+
+**What you keep per salon each month**, if every text is used:
+
+| | Price | Texts at 4.4p each ([Twilio](https://www.twilio.com/en-us/sms/pricing/gb)) | Card fees ([Stripe](https://stripe.com/gb/pricing)) | Hosting | **You keep** |
+|---|---|---|---|---|---|
+| Starter: 200 texts | £29 | up to £8.80 | about £0.85 | under £0.50 | **about £19** |
+| Pro: 500 texts (suggested) | £49 | up to £22.00 | about £1.15 | under £0.50 | **about £25** |
+| Top-up today: 200 for £15 | £15 | £8.80 | about £0.50 | — | **about £5.70** |
+| Top-up suggested: 200 for £20 | £20 | £8.80 | about £0.60 | — | **about £10.60** |
+
+Notes:
+
+- Every Chairline text is built to fit one SMS segment, so each text costs one charge.
+- Twilio charges in US dollars, so the cost moves a little with the exchange rate.
+- Hosting is free up to about 4 salons, then $5 a month in total, shared across all of them.
+- Card fees include about 0.5–0.7% for Stripe's subscription tool.
+
+**My recommendation:**
+
+1. Keep **£29 Starter**. It's under Booksy, has no commission, and is easy to say yes to.
+2. Set **Pro at £49 for 500 texts**. That's about 20 texts a day for a busy salon. It fills the blank in the agreement.
+3. Raise the top-up to **£20 for 200**. At £15 you barely cover the texts. This is a small change in the owner page and the docs; tell me and I'll do it.
+4. Optional: promise founding salons **£29 locked for 12 months**. It's a real reason to join early, without fake urgency.
+
+**Who to target:**
+
+- Walk-in-heavy places: nail bars, brow and threading bars, barbers.
+- Salons with no booking app, or one they're unhappy with.
+
+A salon happy on Fresha would have to enter bookings twice, so pitch Chairline to them as "for your walk-ins", or move on.
+
+## 6. How you deliver it
+
+**Before the first install:**
+
+1. **Go live.** Follow the steps in `GO_LIVE.md`. It's free on Cloudflare and makes the QR codes and the demo salon work. Then create the Concept demo salon.
+2. **Fund Twilio.** About £20 of credit covers the first founding salons. Without it the live page still works but no texts go out, and the text is half the magic.
+3. **Fill in the agreement's blanks:** company number, address, WhatsApp, Pro texts, support hours. Then get it checked.
+4. **Print one demo counter card.** Set up a Stripe subscription link for £29.
+
+**Selling (10 minutes):**
+
+1. Walk in on a quiet morning.
+2. Your phone shows the board. The owner scans the card and joins the line on their own phone.
+3. Offer a founding place.
+
+**Setup (about 30 minutes, from home):**
+
+1. In `/tcf`, create the salon: services and times, staff, hours, who takes bookings, and the 11-letter sender name.
+2. Print the door poster and table cards. A local print shop charges about £10–20.
+
+**Install day (about 45 minutes, in the salon):**
+
+1. Sign the agreement.
+2. Open the board on their tablet or phone, and the screen on their TV. A TV with a browser works; if it hasn't got one, a TV stick.
+3. Put the poster by the door.
+4. Show staff the three taps (seat, done, late), about 2 minutes.
+5. Run one real ticket end to end, using your own phone for the text.
+
+**After install:**
+
+1. **First busy day:** be on WhatsApp all day and drop in once.
+2. **Day 14:** look at the pilot numbers together, ask for the quote and photo in writing, and agree the plan.
+3. **Day 30:** send the Stripe link and switch their plan on in `/tcf`.
+4. **Every month:** check the text allowance and send top-ups. Phone numbers are deleted after 30 days automatically.
+
+**Capacity:** Cloudflare's free tier handles about 7 busy salons. Move to the $5-a-month Workers plan before the 5th live salon. You can install about 2–3 salons a week on your own.
