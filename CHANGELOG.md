@@ -88,3 +88,6 @@ One line (or so) per phase: what you can try, and anything not done.
 - **Decided:** Chairline will live at chairline.shdw.studios. GO_LIVE, the walkthrough (and PDF), the launch check, the spec and REVIEW.md say how it's connected at go-live: one `chairline` record in shdw.studios, with Shadow's OK.
 - **The ads now use it.** Their QR code pointed at chairline.tcfcore.com, and so did the links in the mock texts. Re-rendered: films Nº 01, 04, 06, 07, 08 and 11 (with their sound), text-led reels 01, 02 and 05, carousel slides 2 and 5, and post Nº 08. Every QR in them was scanned to check.
 - **Pilot offer** (Claude Doc) rewritten for nail bars and hair salons, with no TV needed.
+
+## Prices settled (20 Dec 2026)
+- Extra texts are now £20 for 200 (was £15) on the owner page and in the owner's request message. Picking Pro or Starter in Chairline admin sets 500 or 200 texts a month. Launch check and decisions updated. 230 tests pass.

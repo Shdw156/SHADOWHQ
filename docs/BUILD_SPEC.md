@@ -145,7 +145,7 @@ What a salon puts up so clients can see the wait and join, with or without a scr
 Sections (design numbers them I–VIII):
 1. **Identity**: shop name, mark (upload PNG/SVG ≤ 500 KB, or use the first letter), house colour (4 presets + custom hex), Google review link (optional).
 2. **Hours**: per day open/close or closed; holiday closures (date list).
-3. **Texts**: plan name, allowance, used this month (resets on the 1st, UK time), bar; buttons **Add 200 · £15** and **Move to Pro** (v1: these send Chairline a request / open WhatsApp link — no in-app payment).
+3. **Texts**: plan name, allowance, used this month (resets on the 1st, UK time), bar; buttons **Add 200 · £20** and **Move to Pro** (v1: these send Chairline a request / open WhatsApp link — no in-app payment).
 4. **Chairs & services**: barbers (name, chair number, working days, active, **takes bookings** on/off, **services they do** — tick list, all ticked by default); services (name, default minutes); per-barber per-service learned averages (read-only, with "reset to default").
 5. **Bookings**: bookings on/off (default on); **First free** on the join page on/off (default on); how far ahead guests can book (7 / 14 / 28 days, default 14); minimum notice (none / 15 / 30 / 60 / 120 min, default 30); last booking time (default: the latest start that finishes by closing). Time steps are fixed at 15 min in v1.
 6. **Guest data**: retention (fixed 30 days in v1, shown read-only), privacy notice on (always), promotional texts: Never (read-only statement), texts per guest: One.

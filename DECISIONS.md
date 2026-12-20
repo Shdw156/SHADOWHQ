@@ -224,3 +224,10 @@ Chairline now sells mainly to nail bars, with hair, lash, brow and beauty salons
 - **Backup text sender** is "Chairline" (was "TCF"), used only when a network refuses a salon's own name. It's still one text per ticket.
 - **Moving to a company later.** Change the three Secrets and the `OPERATOR_TRADING_AS` var, then redeploy. Every privacy page updates. The salon agreement has a clause allowing its transfer to Shadow's company with written notice.
 - **The address is `chairline.shdw.studios`** (decided 19 Dec 2026; Shadow owns shdw.studios). It's a Worker custom domain set in `wrangler.jsonc` `routes` at go-live, so deploys keep it. It adds one DNS record, `chairline`, to Shadow's shdw.studios zone, with Shadow's OK at the time; no other record there is touched. The ads' QR code (`marketing/social/src/qr.svg`) and the links in their mock texts now use it, and the affected films were re-rendered. `APP_DOMAIN` stays `localhost:8787` in the repo until go-live.
+
+## Prices settled (20 Dec 2026)
+
+- **Starter £29 a month, 200 texts. Pro £49 a month, 500 texts. Extra texts £20 for 200.** The top-up was £15, which barely covered the texts (200 × 4.4p ≈ £8.80 plus card fees). The owner page buttons, the owner's request message, BUILD_SPEC §5, the pilot offer and the salon agreement now say £20.
+- **Picking a plan sets its texts.** In Chairline admin, choosing Pro sets the shop's allowance to 500 and Starter to 200 (on the new-shop form too). The number can still be edited by hand afterwards.
+- **Founding salons** (the first 5): free setup, first month free, then £29 locked for 12 months (agreement clause 2.6). After them: free setup, 14 days free, then the normal price.
+- The full offer, scripts and approach live in the Chairline sales playbook (a Claude Doc), not in the repo.

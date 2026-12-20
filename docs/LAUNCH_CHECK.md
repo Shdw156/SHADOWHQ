@@ -96,9 +96,8 @@ Chairline is **not** a full salon system: it has no card payments, client histor
 | | Price | Texts at 4.4p each ([Twilio](https://www.twilio.com/en-us/sms/pricing/gb)) | Card fees ([Stripe](https://stripe.com/gb/pricing)) | Hosting | **You keep** |
 |---|---|---|---|---|---|
 | Starter: 200 texts | £29 | up to £8.80 | about £0.85 | under £0.50 | **about £19** |
-| Pro: 500 texts (suggested) | £49 | up to £22.00 | about £1.15 | under £0.50 | **about £25** |
-| Top-up today: 200 for £15 | £15 | £8.80 | about £0.50 | — | **about £5.70** |
-| Top-up suggested: 200 for £20 | £20 | £8.80 | about £0.60 | — | **about £10.60** |
+| Pro: 500 texts | £49 | up to £22.00 | about £1.15 | under £0.50 | **about £25** |
+| Extra texts: 200 for £20 | £20 | £8.80 | about £0.60 | — | **about £10.60** |
 
 Notes:
 
@@ -107,12 +106,15 @@ Notes:
 - Hosting is free up to about 4 salons, then $5 a month in total, shared across all of them.
 - Card fees include about 0.5–0.7% for Stripe's subscription tool.
 
-**My recommendation:**
+**Decided (20 December 2026):**
 
-1. Keep **£29 Starter**. It's under Booksy, has no commission, and is easy to say yes to.
-2. Set **Pro at £49 for 500 texts**. That's about 20 texts a day for a busy salon. It fills the blank in the agreement.
-3. Raise the top-up to **£20 for 200**. At £15 you barely cover the texts. This is a small change in the owner page and the docs; tell me and I'll do it.
-4. Optional: promise founding salons **£29 locked for 12 months**. It's a real reason to join early, without fake urgency.
+1. **Starter £29 a month, 200 texts.** It's under Booksy, has no commission, and is easy to say yes to.
+2. **Pro £49 a month, 500 texts.** That's about 20 texts a day for a busy salon. Picking Pro in Chairline admin sets 500 texts.
+3. **Extra texts £20 for 200.** At £15 you barely covered the texts. The owner page, the agreement and the pilot offer now say £20.
+4. **Founding salons keep £29 for 12 months.** It's a real reason to join early, without fake urgency. It's in the agreement (clause 2.6).
+5. **After the 5 founding places:** free setup, 14 days free, then the normal price.
+
+The full offer, scripts and approach are in the Chairline sales playbook (a Claude Doc).
 
 **Who to target:**
 

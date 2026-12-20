@@ -268,12 +268,20 @@ app.addEventListener('click', async (e) => {
   }
 });
 
+/** Texts a month that come with each plan (docs/LAUNCH_CHECK.md §5). Picking a plan sets them; the number can still be edited. */
+const PLAN_TEXTS: Record<string, number> = { starter: 200, pro: 500 };
+
 app.addEventListener('change', (e) => {
   const t = e.target as HTMLInputElement | HTMLSelectElement;
+  if (t.id === 'c-plan') {
+    const allow = document.getElementById('c-allow') as HTMLInputElement | null;
+    if (allow && PLAN_TEXTS[t.value]) allow.value = String(PLAN_TEXTS[t.value]);
+    return;
+  }
   const row = t.closest('[data-id]') as HTMLElement | null;
   if (!row) return;
   const id = row.dataset.id as string;
-  if (t.hasAttribute('data-plan')) update(`/api/tcf/shops/${id}`, { plan: t.value });
+  if (t.hasAttribute('data-plan')) update(`/api/tcf/shops/${id}`, { plan: t.value, ...(PLAN_TEXTS[t.value] ? { allowance: PLAN_TEXTS[t.value] } : {}) });
   if (t.hasAttribute('data-allow')) update(`/api/tcf/shops/${id}`, { allowance: Number(t.value) });
 });
 

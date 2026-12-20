@@ -146,7 +146,7 @@ function render() {
     </div>
   </header>
   ${error ? `<div class="banner" role="alert"><span>${esc(error)}</span><button type="button" class="link" data-act="dismiss">OK</button></div>` : ''}
-  ${out ? `<div class="banner"><span>Your texts have run out for this month. The live page carries on; texts start again on the 1st, or as soon as you add more.</span><button type="button" class="btn sm" data-req="topup">Add 200 · £15</button></div>` : ''}
+  ${out ? `<div class="banner"><span>Your texts have run out for this month. The live page carries on; texts start again on the 1st, or as soon as you add more.</span><button type="button" class="btn sm" data-req="topup">Add 200 · £20</button></div>` : ''}
   <div class="grid">
     <section class="sec">
       <div class="sec-h"><span class="n">I.</span><span class="t">Identity</span></div>
@@ -180,7 +180,7 @@ function render() {
       <div class="bar${out ? ' full' : ''}"><div style="width:${pct.toFixed(1)}%"></div></div>
       ${v.texts.topup ? `<div class="row"><span class="k">Extra texts (don't reset)</span><span>${v.texts.topup}</span></div>` : ''}
       <p class="note">One text per guest. If they run out, the live page carries on.</p>
-      <div class="btns"><button type="button" class="btn sm flex" data-req="topup">Add 200 · £15</button>${v.shop.plan === 'pro' ? '' : '<button type="button" class="btn line sm flex" data-req="pro">Move to Pro</button>'}</div>
+      <div class="btns"><button type="button" class="btn sm flex" data-req="topup">Add 200 · £20</button>${v.shop.plan === 'pro' ? '' : '<button type="button" class="btn line sm flex" data-req="pro">Move to Pro</button>'}</div>
     </section>
 
     <section class="sec span2">
