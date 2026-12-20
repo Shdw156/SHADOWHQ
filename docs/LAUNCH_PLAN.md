@@ -19,7 +19,7 @@ Steps 2 and 3 run side by side. Never start selling to a real shop until the dem
 ## 1. Decide and set up
 
 - [x] Name: **Chairline** (by shdw.studios). Web checks on 25 Nov 2026 found no barber or queue software using it. Still do the free GOV.UK trade mark search (classes 9 and 42) before printing anything.
-- [ ] Address: use a `chairline.` subdomain of a domain you keep (like chairline.shdw.studios) if its DNS is on Cloudflare (free, nothing to buy). Otherwise use the free workers.dev address for the demo. Decide before printing posters.
+- [x] Address: **chairline.shdw.studios** (Shadow owns shdw.studios; free if its DNS is on Cloudflare). Print posters only once it works.
 - [ ] New GitHub repo for Chairline. Keep it separate from the HQ repo.
 - [ ] Cloudflare: use your existing account. Add the domain when ready.
 - [ ] Twilio (or the cheaper UK provider Claude Code recommends): create the account at Phase 6, not before.

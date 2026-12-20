@@ -83,3 +83,8 @@ One line (or so) per phase: what you can try, and anything not done.
 - **Tests:** 3 new (230 in total).
 - **Try:** `/s/northgate/privacy`, then `/tcf` › Going live.
 - **Not done:** the web address (chairline.tcfcore.com, or one on a domain you keep) and your contact link wait for go-live.
+
+## Address: chairline.shdw.studios
+- **Decided:** Chairline will live at chairline.shdw.studios. GO_LIVE, the walkthrough (and PDF), the launch check, the spec and REVIEW.md say how it's connected at go-live: one `chairline` record in shdw.studios, with Shadow's OK.
+- **The ads now use it.** Their QR code pointed at chairline.tcfcore.com, and so did the links in the mock texts. Re-rendered: films Nº 01, 04, 06, 07, 08 and 11 (with their sound), text-led reels 01, 02 and 05, carousel slides 2 and 5, and post Nº 08. Every QR in them was scanned to check.
+- **Pilot offer** (Claude Doc) rewritten for nail bars and hair salons, with no TV needed.

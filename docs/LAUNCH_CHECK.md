@@ -78,7 +78,7 @@ You're selling Chairline on your own for now: **[your full name] trading as shdw
   2. If it's clear, filing costs **£205 online plus £60** for the second class, so **£265** ([GOV.UK fees](https://www.gov.uk/government/publications/application-to-register-a-trade-mark)). It isn't needed to start selling. It's worth doing before you spend on paid ads.
 - **Social handles.** Claim @chairline (or @chairline.uk) on Instagram and TikTok now. I couldn't check them from here.
 - **How to show it.** "Chairline by shdw.studios". Your full name and address go on invoices, the agreement and the privacy page (done for you once the settings are added).
-- **Web address.** Use a web address you own and will keep. If you own shdw.studios, chairline.shdw.studios fits the new name; chairline.tcfcore.com only works while you keep tcfcore.com. **Decide before printing posters:** the QR codes point at it. chairline.co.uk would be a nice extra if it's free.
+- **Web address.** **chairline.shdw.studios**, on the domain you own. It costs nothing extra if shdw.studios is on Cloudflare. The ads' QR codes and links already use it. Print posters only once it works. chairline.co.uk would be a nice extra if it's free.
 
 ## 5. The price
 

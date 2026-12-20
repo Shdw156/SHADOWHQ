@@ -163,8 +163,8 @@ npx wrangler d1 create chairline-db --jurisdiction eu
 
 **3. Settings in `wrangler.jsonc` → `vars`.**
 - `APP_DOMAIN`: the live address without `https://`:
-  - a `chairline.` subdomain of a domain Shadow keeps (for example `chairline.shdw.studios`) if its DNS is on Cloudflare (then also add `"routes": [{ "pattern": "<that address>", "custom_domain": true }]`);
-  - otherwise the `chairline.<your-subdomain>.workers.dev` address for the demo.
+  - `chairline.shdw.studios`, the decided address. Add `"routes": [{ "pattern": "chairline.shdw.studios", "custom_domain": true }]` so Wrangler keeps it (routes made only in the dashboard are replaced by the file's on deploy). Needs shdw.studios **active on Cloudflare in the same account** and no existing `chairline` record. The custom domain adds one DNS record, `chairline`, in Shadow's shdw.studios zone: confirm with Shadow before the first deploy, and touch no other record there. If the Chairline token can't create it, Shadow adds it in the dashboard (Worker › Settings › Domains & Routes › Add › Custom domain) and the `routes` entry stays in the file.
+  - Only if shdw.studios isn't on Cloudflare yet: the `chairline.<your-subdomain>.workers.dev` address, for testing only. No posters on it.
 - `TCF_CONTACT_URL`: Shadow's WhatsApp link (for example `https://wa.me/44…`) or `mailto:`. It has no default any more.
 - `OPERATOR_TRADING_AS` is already `shdw.studios`.
 - Leave `SMS_PROVIDER` as `"fake"` for the first deploy.

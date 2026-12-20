@@ -126,10 +126,10 @@
     <li>Click <b>Continue to summary</b>, then <b>Create Token</b>. Leave the page open: the token is shown once. If you close it, make another.</li>
   </ol>
   <h3>2. Tell Claude "go live" <span class="who you">You</span></h3>
-  <p>Send three things in the chat:</p>
+  <p>Chairline will live at <span class="mono">chairline.shdw.studios</span>. First check that shdw.studios shows as <b>Active</b> on your Cloudflare home page. If it doesn't, tell Claude before changing anything, so your SHDW site and email keep working.</p>
+  <p>Then send two things in the chat:</p>
   <ul>
     <li><b>"go live"</b>;</li>
-    <li>the address: the free <span class="mono">chairline.&lt;name&gt;.workers.dev</span> (best for now) or your own, like <span class="mono">chairline.shdw.studios</span> (only if you own that address and it's on Cloudflare). Decide before printing posters: the QR codes point at it;</li>
     <li>your WhatsApp link or email for salon owners, like <span class="mono">https://wa.me/447…</span>. That isn't secret.</li>
   </ul>
   <p>Two pop-ups appear:</p>
@@ -141,7 +141,7 @@
   <p>Claude:</p>
   <ol>
     <li>checks that nothing named <span class="mono">chairline</span> already exists;</li>
-    <li>creates the database, sets the address and your contact link, and deploys;</li>
+    <li>creates the database, sets the address (it adds one record, <span class="mono">chairline</span>, to shdw.studios, and asks you first) and your contact link, and deploys;</li>
     <li>adds the sign-in key without anyone seeing it;</li>
     <li>sends you the link to <span class="mono">/tcf</span>.</li>
   </ol>

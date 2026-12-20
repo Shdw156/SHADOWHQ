@@ -355,6 +355,6 @@ Payments, deposits or card-on-file for no-shows, repeat/recurring bookings, chan
 
 **iPhone behaviour.** Safari pauses pages when the phone is locked or the tab is in the background. On `visibilitychange` back to visible, fetch immediately. The text message is the real alert; the live page is the backup.
 
-**Address.** Chairline runs under shdw.studios. If a domain the owner keeps (for example shdw.studios, or tcfcore.com while it is kept) has its DNS on Cloudflare, use a `chairline.` subdomain of it (free on the Worker, no new domain to buy). If not, use the free `*.workers.dev` address for the demo and decide on the domain before the first live shop. The TV pairing address (`{domain}/tv`) must be short enough to type with a TV remote.
+**Address.** `chairline.shdw.studios` (decided 19 Dec 2026), a Worker custom domain on the owner's shdw.studios zone, free, no new domain to buy. Until shdw.studios is active on Cloudflare, the free `*.workers.dev` address is for testing only; no posters are printed on it. The TV pairing address (`{domain}/tv`) must be short enough to type with a TV remote.
 
 **Phase 1 is already done.** `src/queue/engine.ts` + `src/queue/engine.test.ts` (43 tests, all passing, bookings included; run with `node --experimental-strip-types --test src/queue/engine.test.ts` on Node 22+). Keep its behaviour. You may move the tests to Vitest, but every existing test must still pass, and the API and pages must call these functions rather than re-implementing the maths.

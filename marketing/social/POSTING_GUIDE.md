@@ -174,7 +174,7 @@ Then share the results in a story a few days later.
 - When a founding salon agrees **in writing**, make new posts with their real quote and photo. Those will be your best ads. Because they got free setup and a free month, say so on the post, for example "Founding salon · free setup and first month". Keep their written OK.
 - If a salon posts about Chairline on its own account because of the deal, ask them to add **#ad**.
 - Whenever a post or story mentions the free offer, put the conditions in the caption: £29 a month after, nothing charged automatically, 5 places.
-- The QR codes in the ads open chairline.tcfcore.com. They work once we go live.
+- The QR codes and links in the ads point to chairline.shdw.studios. They work once we go live.
 - Only claim what Chairline does today. Ask before adding a new claim (for example "saves you X hours").
 
 ## Changing the films

@@ -29,9 +29,10 @@ Allow about an hour in total. Twilio can take a day to check a new account, so d
 4. Under **Permissions**, click **+ Add more**. Choose **Account**, then **D1**, then **Edit**.
 5. Set **Account Resources** to *Include › your account*. Set **Zone Resources** to *All zones*.
 6. Click **Continue to summary**, then **Create Token**. Leave that page open: the token is shown only once.
-7. Tell Claude: **"go live"**. Also say which web address you want:
-   - **The free address** (`chairline.<your-name>.workers.dev`): works straight away. Best for the pilot.
-   - **Your own address**, like `chairline.shdw.studios`: only if you own that web address and it's on Cloudflare. Decide before you print posters: the QR codes point at it.
+7. **Check shdw.studios is in this Cloudflare account.** On the Cloudflare home page it should be listed under your websites (domains), marked **Active**.
+   - If it's there: good. Chairline will live at **`chairline.shdw.studios`**.
+   - If it isn't: **tell Claude before you change anything.** Moving a domain's settings to Cloudflare can break your SHDW site or email if a record is missed. Until it's sorted, Claude can use the free `chairline.<your-name>.workers.dev` address for testing, but don't print posters until the real address works.
+8. Tell Claude: **"go live"**, plus the email or WhatsApp link salon owners should use to reach you.
 
 ## Step 2: Claude sets it up (Claude, about 10 minutes)
 
@@ -40,7 +41,7 @@ When you say "go live", Claude:
 1. **Asks to make a "Chairline" environment.** Click **Allow**. This keeps the Cloudflare key away from your other projects, SHDW included.
 2. **Shows a secure box for the Cloudflare key.** Paste the token from Step 1 there, not in the chat.
 3. Checks that nothing called `chairline` already exists in Cloudflare.
-4. Creates the database (`chairline-db`) in the EU, sets it up, sets the web address and your contact link (the email or WhatsApp salons use to reach you), and puts Chairline online.
+4. Creates the database (`chairline-db`) in the EU, sets it up, sets the web address (`chairline.shdw.studios`: this adds one record named `chairline` to shdw.studios, and Claude asks you first) and your contact link (the email or WhatsApp salons use to reach you), and puts Chairline online.
 5. Adds the **sign-in key** (`SESSION_SECRET`) straight into Cloudflare. Nobody sees it, Claude included.
 6. Sends you your link: `https://<your address>/tcf`.
 
@@ -138,7 +139,7 @@ The salon agreement promises this within 30 days of the agreement ending.
 ## Optional extras (any time)
 
 - **Request chart in Chairline admin.** It shows how close you are to Cloudflare's free daily limit. Ask Claude: it needs a second, read-only Cloudflare key, entered in the secure box.
-- **Your own address.** To use one like `chairline.shdw.studios` later, tell Claude. Reprint the QR posters afterwards.
+- **The address.** Chairline lives at `chairline.shdw.studios`. Claude adds it as a Worker "custom domain": that creates one record named `chairline` in shdw.studios and changes nothing else there. If you ever change the address, reprint the posters.
 - **Contact link.** This is where owners reach you, like your WhatsApp link (`https://wa.me/44…`). Tell Claude the link; it isn't secret.
 
 *For Claude: the exact commands are in `REVIEW.md` §5.*

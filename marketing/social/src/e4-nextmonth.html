@@ -101,7 +101,7 @@
   visits.push({ p: [300, 440], a: 0.4, d: 99 }, { p: [780, 440], a: 0.55, d: 3.9 });
   K.$('#dots').innerHTML = '<circle id="ella" class="staff" r="0"/><circle id="st0" class="staff" r="0"/><circle id="st2" class="staff" r="0"/>'
     + visits.map((_, i) => `<circle id="v${i}" class="guest" r="0"/>`).join('');
-  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Hannah, see you at Your Salon at 2:00pm with Ella. Running late or can't make it? <u>chairline.tcfcore.com/b/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
+  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Hannah, see you at Your Salon at 2:00pm with Ella. Running late or can't make it? <u>chairline.shdw.studios/b/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
   K.$('#finWrap').innerHTML = S.fin() + S.cover('04', 'Same time<br>next month.');
   const full = me.all();
   const DAYS = ['THU', 'FRI', 'SAT', 'SUN', 'MON', 'TUE', 'WED'];
