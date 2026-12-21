@@ -69,7 +69,7 @@ You're selling Chairline on your own for now: **[your full name] trading as shdw
 
 **Moving to a company later.** When your company is running again, the agreement lets you move each salon's contract to it with written notice (see the "Moving the agreement" clause). Then change the name and address settings in Cloudflare and the privacy pages update themselves.
 
-**Sign the agreement on install day.** The salon agreement includes the data terms (you handle their clients' phone numbers for them), and the law needs that contract in place before any data is handled. Agree the plan at day 30, but sign on day one.
+**Sign the agreement on install day.** The salon agreement includes the data terms (you handle their clients' phone numbers for them), and the law needs that contract in place before any data is handled. They choose whether to carry on before day 30, but sign on day one.
 
 ## 4. The names
 
@@ -155,8 +155,9 @@ A salon happy on Fresha would have to enter bookings twice, so pitch Chairline t
 **After install:**
 
 1. **First busy day:** be on WhatsApp all day and drop in once.
-2. **Day 14:** look at the pilot numbers together, ask for the quote and photo in writing, and agree the plan.
-3. **Day 30:** send the Stripe link and switch their plan on in Chairline admin.
-4. **Every month:** check the text allowance and send top-ups. Phone numbers are deleted after 30 days automatically.
+2. **Day 14:** look at the pilot numbers together. If it's working, ask for the quote and photo in writing, labelled as a founding salon.
+3. **Day 21:** send the plan message and the Stripe link, so they decide before the free month ends.
+4. **Day 30:** if they've paid, switch their plan on in Chairline admin. If not, the agreement ends with nothing owed: send them their upcoming bookings, then switch them off.
+5. **Every month:** check the text allowance and send top-ups. Phone numbers are deleted after 30 days automatically.
 
 **Capacity:** Cloudflare's free tier handles about 7 busy salons. Move to the $5-a-month Workers plan before the 5th live salon. You can install about 2–3 salons a week on your own.
