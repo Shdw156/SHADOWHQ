@@ -27,7 +27,7 @@ Allow about an hour in total. Twilio can take a day to check a new account, so d
 2. Next to **Edit Cloudflare Workers**, click **Use template**.
 3. Click the pencil next to the name and call it **Chairline**.
 4. Under **Permissions**, click **+ Add more**. Choose **Account**, then **D1**, then **Edit**.
-5. Set **Account Resources** to *Include › your account*. Set **Zone Resources** to *All zones*.
+5. Set **Account Resources** to *Include › your account*. Set **Zone Resources** to *Include › Specific zone › shdw.studios*, so the key can't reach any of your other websites.
 6. Click **Continue to summary**, then **Create Token**. Leave that page open: the token is shown only once.
 7. **Check shdw.studios is in this Cloudflare account.** On the Cloudflare home page it should be listed under your websites (domains), marked **Active**.
    - If it's there: good. Chairline will live at **`chairline.shdw.studios`**.
