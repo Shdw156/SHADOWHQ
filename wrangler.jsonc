@@ -21,8 +21,8 @@
     {
       "binding": "DB",
       "database_name": "chairline-db",
-      // Replace with the id printed by `npx wrangler d1 create chairline-db` before deploying (see REVIEW.md).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // chairline-db, created 25 Dec 2026 with --jurisdiction eu (data stays in EU data centres).
+      "database_id": "9cbe2cf5-f01e-477d-9d4e-a54c4aff8287",
       "migrations_dir": "migrations"
     }
   ],
@@ -31,8 +31,9 @@
     "crons": ["*/15 * * * *"]
   },
   "vars": {
-    // Public address used in texts and on the TV pairing screen. Change when the domain is decided.
-    "APP_DOMAIN": "localhost:8787",
+    // Public address used in texts and on the TV pairing screen. The free workers.dev test address until
+    // chairline.shdw.studios is on Cloudflare (REVIEW.md §5 step 3). Print nothing until the real address works.
+    "APP_DOMAIN": "chairline.shdw14hmo.workers.dev",
     // "fake" logs texts instead of sending them. Set to "twilio" in production (keys go in Wrangler secrets).
     "SMS_PROVIDER": "fake",
     // The business name Chairline is sold under. The person's own name, postal address and email are secrets
