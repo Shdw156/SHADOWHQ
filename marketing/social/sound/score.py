@@ -990,6 +990,132 @@ def film_08():
     return M
 
 
+
+# ---------------------------------------------------------------- films 12-14
+
+def dryer(dur):
+    """A hairdryer across the room: pink noise in a band, with a slow wobble as it moves."""
+    n = N(dur)
+    tt = ts(n)
+    y = bp(pink(n), 260, 3200) * (1 + 0.18 * np.sin(2 * np.pi * 0.7 * tt))
+    return y * ramp(n, 0.15, 0.04)
+
+
+def ripple(M, t, g=0.07, notes=('E5', 'G5', 'B5')):
+    """Someone lets go of their place: a quick run down the line, left to right."""
+    for i, note in enumerate(notes):
+        M.put(pluck(m(note), 1.4, 0.5, 0.5), t + i * 0.08, g, pan=-0.5 + i * 0.5, rev=0.4)
+
+
+def film_12():
+    """Same second: two people, one last 3:00, both press Book at 9:14:07. Only one gets it."""
+    D = 17.5
+    M = Mix(D)
+    M.put(night(8.8) * ramp(N(8.8), 0.3, 1.5)[:, None], 0, 0.016, bus='amb', rev=0)
+    M.put(street(D - 8.4) * ramp(N(D - 8.4), 1.2, 0.5)[:, None], 8.4, 0.022, bus='amb', rev=0)
+    opening(M, 4.45, fc=1000)
+    for x in (1.0, 2.0, 3.0):                                      # the seconds tick by
+        M.put(tick(True), x, 0.05 + 0.025 * x, pan=-0.2, rev=0.12)
+    phone_in(M, 1.0)
+    taps(M, 1.9, pan=-0.4)                                         # Chloe picks 3:00
+    taps(M, 2.15, pan=0.4)                                         # so does Amy
+    M.put(riser(1.0, 300, 4500), 3.0, 0.10, rev=0.1)               # the push-in
+    M.put(sub(m('E1'), 1.0, 0.6, 0.05), 3.0, 0.16, bus='low', rev=0)
+    taps(M, 3.98, pan=-0.45, g=0.26)                               # both press Book, same second
+    taps(M, 3.98, pan=0.45, g=0.26)
+    M.put(tick(True), 4.0, 0.16, pan=-0.2, rev=0.15)               # :07
+    for pan in (-0.5, 0.5):                                        # two threads race for one slot
+        M.put(riser(0.47, 900, 7000), 3.98, 0.07, pan=pan, rev=0.15)
+    M.put(impact(1.6), 4.45, 0.45, rev=0.3, bus='low')             # one wins
+    M.put(pad(CMAJ9, 2.1, fc=1400, a=0.04, r=0.5, air=0.5), 4.45, 0.45, bus='music', rev=0.4)
+    booked_chime(M, 4.6)                                           # "You're booked."
+    M.put(pluck(m('D5'), 1.6, 0.7, 0.4), 4.55, 0.07, pan=0.45, rev=0.35)   # Amy's thread falls back
+    M.put(pluck(m('A4'), 1.8, 0.8, 0.4), 4.7, 0.06, pan=0.45, rev=0.35)
+    taps(M, 4.95, pan=0.4)                                         # she takes 3:30 instead
+    taps(M, 5.25, pan=0.4)
+    M.put(riser(0.35, 900, 5000), 5.3, 0.05, pan=0.4, rev=0.15)
+    booked_chime(M, 5.65, 0.13)
+    phone_out(M, 6.3)
+    time_flies(M, 6.5, 2.1)                                        # Thursday night to Saturday
+    ff_ticks(M, 6.5, 8.55)
+    pulse(M, 6.5, 8.55, [(6.5, m('C2'))])
+    M.put(riser(0.85, 400, 6000), 7.7, 0.10, rev=0.1)
+    the_text(M, 8.6)                                               # her reminder
+    heading_back(M, 9.95, 11.2)
+    seated(M, 11.2)                                                # 3:00, Mia's desk
+    ping(M, 12.4, 'D5', 0.06, pan=0.35)                            # 3:30, Amy sits down too
+    ending(M, 12.6, 13.4, 14.25, D)
+    return M
+
+
+def film_13():
+    """Moved up: Jade gives up her place from the café, and everyone behind her moves up at once."""
+    D = 17.5
+    M = Mix(D)
+    M.put(street(D), 0, 0.022, bus='amb', rev=0)
+    for x in (0.9, 1.6, 2.4, 9.3):                                 # the park
+        M.put(chirp(), x, 0.03, pan=float(RNG.uniform(0.1, 0.7)), rev=0.35)
+    opening(M, 5.3)
+    walking(M, 1.5, 5.2, 0.05)
+    phone_in(M, 1.75)                                              # her ticket: 6th
+    phone_in(M, 2.75)                                              # Jade's phone, in the café
+    taps(M, 3.55, pan=-0.2)                                        # "Give it up"
+    ping(M, 3.9, 'D5', 0.07, pan=-0.2)                             # "Place released."
+    phone_out(M, 4.65)
+    flips = [4.75, 6.1, 6.85, 7.85, 9.1]                           # 6th > 5th > 4th > 3rd > 2nd > 1st
+    for w in (4.45, 5.8, 6.55, 7.55, 8.8):
+        ripple(M, w)
+    place_moves(M, flips, ('E5', 'G5', 'A5', 'B5', 'D6'))
+    time_flies(M, 5.3, 2.9)
+    ff_ticks(M, 5.3, 8.2)
+    pulse(M, 5.6, 8.2, [(5.6, m('C2'))])
+    M.put(riser(0.85, 400, 6000), 7.35, 0.10, rev=0.1)
+    the_text(M, 8.2)                                               # nearly up
+    heading_back(M, 9.05, 10.95)
+    ping(M, 9.95, 'B5', 0.09)                                      # it's her turn
+    seated(M, 10.95)                                               # 3:10, not 3:40
+    phone_out(M, 11.3)
+    ending(M, 12.4, 13.3, 14.15, D)
+    return M
+
+
+def film_14():
+    """One phone: no screen on the wall. Ella runs the whole line from the phone on her station."""
+    D = 17.5
+    M = Mix(D)
+    M.put(street(D), 0, 0.022, bus='amb', rev=0)
+    M.put(dryer(3.8), 0, 0.022, pan=0.1, rev=0.1, bus='amb')      # Lou's blow-dry, until Finished
+    opening(M, 5.0)
+    walking(M, 1.6, 3.9, 0.05)
+    phone_in(M, 1.2)                                               # Ella's phone: the board
+    M.put(scan(), 2.6, 0.10, pan=0.2, rev=0.2)                     # Nia scans the poster
+    booked_chime(M, 2.7, 0.17)                                     # and she's on Ella's phone
+    M.put(clink(), 3.95, 0.06, pan=0.35, rev=0.25)                 # coffee
+    # Ella's three taps, every client: Finished, Call, Seat
+    for a, b, c in ((3.8, 4.35, 4.85), (5.95, 6.35, 6.85)):
+        taps(M, a, b, c, pan=-0.3)
+        ping(M, a + 0.05, 'E5', 0.06, pan=-0.3)
+        ping(M, b + 0.05, 'G5', 0.06, pan=-0.3)
+        ping(M, c + 0.05, 'A5', 0.06, pan=-0.3)
+    for x in (5.05, 5.3, 5.55, 5.8):                               # Sofia's fringe
+        M.put(snip(), x, 0.04, pan=0.05, rev=0.2)
+    for x in (7.1, 7.45, 7.8, 8.9, 9.15):                          # Ama's cut
+        M.put(snip(), x, 0.04, pan=0.05, rev=0.2)
+    time_flies(M, 5.0, 3.15)
+    ff_ticks(M, 5.0, 8.15)
+    pulse(M, 5.0, 8.15, [(5.0, m('C2'))])
+    M.put(riser(0.85, 400, 6000), 7.35, 0.10, rev=0.1)
+    the_text(M, 8.2)                                               # Nia's one text
+    heading_back(M, 9.3, 10.75)
+    taps(M, 9.35, 9.75, 10.55, pan=-0.3)                           # Finished, Call Nia, Seat
+    ping(M, 9.4, 'E5', 0.06, pan=-0.3)
+    ping(M, 9.8, 'G5', 0.07, pan=-0.3)
+    seated(M, 10.75)
+    phone_out(M, 11.3)
+    ending(M, 12.4, 13.3, 14.15, D)
+    return M
+
+
 FILMS = {
     '01': (film_01, '01-saturday.mp4'),
     '02': (film_02, '02-the-u-turn.mp4'),
@@ -1002,6 +1128,9 @@ FILMS = {
     '09': (film_09, '09-after-hours.mp4'),
     '10': (film_10, '10-running-late.mp4'),
     '11': (film_11, '11-first-free.mp4'),
+    '12': (film_12, '12-same-second.mp4'),
+    '13': (film_13, '13-moved-up.mp4'),
+    '14': (film_14, '14-one-phone.mp4'),
 }
 
 

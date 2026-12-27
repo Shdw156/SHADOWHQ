@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 12 · Same second</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  .booked { fill: var(--bone); }
+  .slot rect { stroke-width: 2.5; }
+  .slot text { font-family: var(--mono); font-size: 21px; letter-spacing: .03em; text-anchor: middle; }
+  .thr { fill: none; stroke-width: 3; stroke-linecap: round; }
+  /* Two phones, side by side: the same booking page, the same last times */
+  .inset.duo { top: 980px; width: 380px; height: 610px; -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent); mask-image: linear-gradient(to bottom, #000 90%, transparent); }
+  #insL { left: 80px; } #insR { left: 620px; }
+  .inset .bh { position: relative; height: 92px; margin-top: 22px; }
+  .inset .bh > div { position: absolute; left: 0; right: 0; top: 0; }
+  .inset .bt { font-family: var(--serif); font-size: 52px; line-height: 1; letter-spacing: -.01em; }
+  .inset .gone { font-size: 21px; line-height: 1.35; color: var(--warn); border: 1px solid #5A4B2E; border-radius: 12px; padding: 10px 14px; }
+  .inset .sel { height: 50px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; }
+  .inset .sel span:last-child { font-family: var(--mono); font-size: 13px; color: var(--t2); }
+  .inset .bl { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--muted); margin-top: 18px; }
+  .inset .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .inset .chips div { height: 50px; border-radius: 10px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 21px; color: var(--text); }
+  .inset .chips div.x { border-color: var(--line-soft); color: #5E5B55; text-decoration: line-through; }
+  .inset .bb { margin-top: 16px; height: 60px; border-radius: 14px; background: var(--text); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; }
+  .inset .ok { position: absolute; left: 22px; right: 22px; top: 62px; opacity: 0; }
+  .inset .ok .yb { font-family: var(--serif); font-size: 52px; line-height: 1; margin-top: 22px; }
+  .inset .ok .yp { font-size: 17px; color: var(--t2); margin-top: 10px; }
+  .inset .ok .tk .big { font-family: var(--serif); font-size: 86px; line-height: 1; letter-spacing: -.02em; margin-top: 14px; }
+  .inset .ok .tk .dy { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--accent-b); margin-top: 4px; }
+  .inset .ok .tk .stub { display: flex; gap: 40px; margin-top: 16px; border-top: 1px dashed var(--bline); padding-top: 14px; }
+  .inset .ok .tk .stub span { display: flex; flex-direction: column; gap: 4px; font-size: 19px; font-weight: 500; }
+  .inset .ok .tk .stub i { font-style: normal; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; color: var(--bmuted); font-weight: 400; }
+  #insR .ok .tk .dy { color: var(--bmuted); }
+  .clock .sec { transition: none; }
+  .tap { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 3px solid rgba(237,235,230,.9); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".55"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient>
+      <radialGradient id="glowB"><stop offset="0" stop-color="#F1EEE7" stop-opacity=".35"/><stop offset="1" stop-color="#F1EEE7" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="cam">
+      <g id="world">
+        <!-- The nail bar. Door gap in the front wall, x 495–610. -->
+        <path class="wl" pathLength="1" data-a="0" data-d="1.1" d="M495 790 H140 V330 H940 V790 H610"/>
+        <path class="fx" pathLength="1" data-a=".3" data-d=".6" d="M170 778 H460 M645 778 H910"/>
+        <rect class="fx" pathLength="1" data-a=".2" data-d=".7" x="220" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".28" data-d=".7" x="460" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".36" data-d=".7" x="700" y="425" width="160" height="60" rx="8"/>
+        <circle class="fx" pathLength="1" data-a=".45" data-d=".6" cx="300" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".5" data-d=".6" cx="540" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".55" data-d=".6" cx="780" cy="545" r="27"/>
+        <rect class="fx" pathLength="1" data-a=".5" data-d=".6" x="173" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".55" data-d=".6" x="173" y="693" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".6" data-d=".6" x="853" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".65" data-d=".6" x="853" y="693" width="54" height="54" rx="10"/>
+        <circle class="fx" pathLength="1" data-a=".6" data-d=".6" cx="902" cy="372" r="22"/>
+        <path class="fx" pathLength="1" data-a=".75" data-d=".5" d="M902 354 V390 M884 372 H920 M889 359 L915 385 M915 359 L889 385"/>
+        <text class="sign" x="182" y="822" data-a=".7" data-d=".5" data-f>NAILS</text>
+        <!-- The street -->
+        <path class="rd" pathLength="1" data-a=".3" data-d=".9" d="M-20 900 H1100"/>
+        <path class="rd" pathLength="1" data-a=".4" data-d=".9" d="M-20 1060 H1100"/>
+        <path d="M0 980 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30" data-a=".8" data-d=".6" data-f/>
+        <!-- Chloe's flat, left. Door gap in the top wall, x 200–280. -->
+        <path class="wl" pathLength="1" data-a=".5" data-d="1" d="M200 1120 H60 V1360 H440 V1120 H280"/>
+        <text class="sign" x="78" y="1102" data-a="1" data-d=".5" data-f>FLATS</text>
+        <rect class="fx" pathLength="1" data-a=".8" data-d=".6" x="100" y="1292" width="190" height="40" rx="12"/>
+        <circle class="fx" pathLength="1" data-a=".85" data-d=".5" cx="380" cy="1215" r="28"/>
+        <!-- Amy's flat, right, across town. Door gap x 800–880. -->
+        <path class="wl" pathLength="1" data-a=".6" data-d="1" d="M800 1120 H640 V1360 H1020 V1120 H880"/>
+        <text class="sign" x="890" y="1102" data-a="1.05" data-d=".5" data-f>FLATS</text>
+        <rect class="fx" pathLength="1" data-a=".9" data-d=".6" x="790" y="1292" width="190" height="40" rx="12"/>
+        <circle class="fx" pathLength="1" data-a=".95" data-d=".5" cx="700" cy="1215" r="28"/>
+      </g>
+      <!-- Mia's Saturday: the 3:00 and the 3:30 on her desk -->
+      <g class="slot" id="slotA" transform="translate(226 433)"><rect id="slotAR" x="0" y="0" width="70" height="44" rx="6"/><text id="slotAT" x="35" y="30">3:00</text></g>
+      <g class="slot" id="slotB" transform="translate(304 433)"><rect id="slotBR" x="0" y="0" width="70" height="44" rx="6"/><text id="slotBT" x="35" y="30">3:30</text></g>
+      <circle id="burst" class="ring" r="0"/>
+      <circle id="sring" class="ring" r="0"/>
+      <path id="trail" class="trail"/>
+      <g id="people"></g>
+      <g id="amyG"><circle id="amyGlow" r="40" fill="url(#glowB)"/><circle id="amy" class="booked" r="14"/></g>
+      <g id="meG">
+        <circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/>
+        <circle id="meGlow" r="46" fill="url(#glow)"/>
+        <circle id="me" class="me" r="15"/>
+      </g>
+    </g>
+    <!-- The two threads, drawn in screen space: from each phone (later each person) to a time on Mia's desk -->
+    <path id="thL" class="thr"/><path id="thR" class="thr"/>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+
+  <div class="clock" id="clock"><span id="clk">THU 9:14</span><span id="sec" class="sec"></span><span class="ff" id="ff">▶▶</span></div>
+
+  <div class="inset duo" id="insL"><div class="ph"><div class="isl"></div>
+    <div class="pg" id="pgL"></div>
+    <div class="ok" id="okL"></div>
+  </div></div>
+  <div class="inset duo" id="insR"><div class="ph"><div class="isl"></div>
+    <div class="pg" id="pgR"></div>
+    <div class="ok" id="okR"></div>
+  </div></div>
+  <div class="tap" id="tapL1"></div><div class="tap" id="tapR1"></div>
+  <div class="tap" id="tapL2"></div><div class="tap" id="tapR2"></div>
+  <div class="tap" id="tapR3"></div><div class="tap" id="tapR4"></div>
+
+  <div id="smsWrap"></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  // Two people, two flats, one 3:00 left on Mia's Saturday. Both tap Book at the same second.
+  // The time can only be booked once: one gets the 3:00, the other is shown the nearest free time and takes 3:30.
+  const DESK1 = [300, 545], CHLOE = [195, 1250], AMY = [840, 1250];
+  const A = [261, 477], B = [339, 477];   // bottom middle of the 3:00 and 3:30 slots (world)
+
+  const page = (side) => `
+    <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>LIVE</span></div>
+    <div class="bh"><div class="bt" id="bt${side}">Book a time.</div>
+      <div class="gone" id="gone${side}" style="opacity:0">That time's just gone. Here are the nearest free times.</div></div>
+    <div class="sel"><span>Mia · Gel polish</span><span>30 MIN</span></div>
+    <div class="bl">SAT 21 · AFTERNOON</div>
+    <div class="chips">${['1:00', '1:30', '2:00', '2:30', '3:00', '3:30', '4:00', '4:30', '5:00']
+      .map((x) => `<div id="c${side}${x.replace(':', '')}" class="${x === '3:00' || x === '3:30' ? '' : 'x'}">${x}</div>`).join('')}</div>
+    <div class="bb" id="bb${side}">Book 3:00</div>`;
+  const okPage = (time, name) => `
+    <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>BOOKED</span></div>
+    <div class="yb">You're booked.</div>
+    <div class="yp">We'll text you an hour before. Nothing else.</div>
+    <div class="tk" style="margin-top:18px">
+      <div class="r"><span class="s">Your Salon</span><span class="m">BOOKING</span></div>
+      <div class="big">${time}</div><div class="dy">Saturday the 21st</div>
+      <div class="stub"><span><i>NAIL TECH</i>Mia</span><span><i>NAME</i>${name}</span></div>
+    </div>`;
+  K.$('#pgL').innerHTML = page('L'); K.$('#pgR').innerHTML = page('R');
+  K.$('#okL').innerHTML = okPage('3:00 PM', 'Chloe'); K.$('#okR').innerHTML = okPage('3:30 PM', 'Amy');
+
+  // Chloe, the rose dot: in the chair at three, out at half past, just as Amy sits down
+  const me = S.walk([
+    { t0: 9.95, t1: 11.2, pts: [CHLOE, [240, 1180], [240, 1090], [270, 960], [330, 880], [552, 880], [552, 800], [430, 690], [330, 625], DESK1] },
+    { t0: 11.75, t1: 12.45, pts: [DESK1, [330, 640], [552, 700], [552, 800], [530, 870], [380, 880], [-80, 880]] },
+  ]);
+  const amy = S.walk([
+    { t0: 11.15, t1: 12.4, pts: [AMY, [840, 1180], [840, 1090], [800, 960], [700, 900], [600, 880], [570, 800], [470, 700], [340, 630], DESK1] },
+  ]);
+  const P = (id, cls, at, legs = [], show = 1.0) => ({ id, cls, show, at, w: legs.length ? S.walk(legs, { r: 22 }) : null });
+  const out = (from) => [from, [(from[0] + 552) / 2, 690], [552, 795], [552, 848], [1160, 848]];
+  const people = [
+    P('t0', 'staff', [300, 378], [], 1.0), P('t1', 'staff', [540, 378], [], 1.05), P('t2', 'staff', [780, 378], [], 1.1),
+    // Saturday afternoon: the other desks are busy while the clock flies
+    P('d1', 'guest', [540, 545], [{ t0: 7.0, t1: 7.6, pts: out([540, 545]) }], 7.0),
+    P('d2', 'guest', [780, 545], [{ t0: 8.2, t1: 8.8, pts: out([780, 545]) }], 7.1),
+    P('w0', 'guest', [200, 640], [{ t0: 7.65, t1: 8.05, pts: [[200, 640], [360, 600], [540, 545]] }], 7.2),
+    P('w1', 'guest', [880, 640], [{ t0: 8.85, t1: 9.25, pts: [[880, 640], [780, 545]] }], 7.3),
+    P('n0', 'guest', [-60, 848], [{ t0: 7.9, t1: 8.8, pts: [[-60, 848], [520, 848], [530, 795], [350, 700], [880, 640]] }], 7.0),
+    P('s0', 'guest', [1160, 940], [{ t0: 6.9, t1: 8.4, pts: [[1160, 940], [-60, 940]] }], 6.9),
+    P('s1', 'guest', [-60, 1020], [{ t0: 9.0, t1: 10.6, pts: [[-60, 1020], [1160, 1020]] }], 9.0),
+  ];
+  const pg = K.$('#people');
+  pg.innerHTML = people.map((p) => `<circle id="${p.id}" class="${p.cls}" r="13"/>`).join('');
+  K.$('#finWrap').innerHTML = S.fin() + S.cover('12', 'Same second.');
+  K.$('#smsWrap').innerHTML =
+    K.sms('Your Salon', "Chloe, see you at Your Salon at 3:00pm with Mia. Running late or can't make it? <u>chairline.shdw.studios/b/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
+
+  const camKeys = [[0, 540, 960, 1], [3.0, 540, 960, 1], [4.3, 470, 860, 1.14], [5.9, 470, 860, 1.14], [6.6, 540, 960, 1]];
+  // Minutes since Thursday 00:00. 9:14pm Thursday, then the clock flies to Saturday afternoon.
+  const T0 = 21 * 60 + 14;
+  const clockKeys = [[0, T0], [6.5, T0], [8.55, 2 * 1440 + 14 * 60], [9.95, 2 * 1440 + 14 * 60 + 40], [11.2, 2 * 1440 + 15 * 60], [11.75, 2 * 1440 + 15 * 60 + 5], [12.4, 2 * 1440 + 15 * 60 + 30]];
+  const DAYS = ['THU', 'FRI', 'SAT'];
+  const fmt = (mins) => { const m = Math.floor(mins), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return `${DAYS[Math.min(2, d)]} ${((h + 11) % 12) + 1}:${String(mm).padStart(2, '0')}`; };
+  const full = me.all();
+  const mix = (a, b, p) => a.map((v, i) => Math.round(v + (b[i] - v) * p));
+  const BONE = [241, 238, 231], ROSE = [217, 163, 160], GREY = [142, 139, 133];
+  const LTOP = [270, 1000], RTOP = [810, 1000];
+
+  function quad(p0, c, p1) { return `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`; }
+  function slotStyle(r, tx, state, p) {
+    // state: free (dashed grey), mine (rose), theirs (bone)
+    if (state === 'free') { r.style.fill = 'none'; r.style.stroke = '#8E8B85'; r.style.strokeDasharray = '6 6'; tx.style.fill = '#8E8B85'; }
+    else if (state === 'mine') { r.style.fill = `rgba(217,163,160,${(0.18 * p).toFixed(3)})`; r.style.stroke = `rgb(${mix(GREY, ROSE, p)})`; r.style.strokeDasharray = p < 1 ? '6 6' : ''; tx.style.fill = `rgb(${mix(GREY, ROSE, p)})`; }
+    else { r.style.fill = `rgba(241,238,231,${p.toFixed(3)})`; r.style.stroke = '#F1EEE7'; r.style.strokeDasharray = p < 1 ? '6 6' : ''; tx.style.fill = p > 0.5 ? '#121210' : '#8E8B85'; }
+  }
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    const cam = S.cam(camKeys, t);
+    K.$('#cam').setAttribute('transform', cam.tf);
+
+    for (const p of people) {
+      const el = K.$('#' + p.id);
+      const [x, y] = p.w ? p.w.pos(t) : p.at;
+      S.dot(el, [x, y], 13 * S.pop(t, p.show));
+      el.style.opacity = (x < -20 || x > 1100) ? 0 : 1;
+    }
+
+    // Chloe and Amy
+    const [x, y] = me.pos(t);
+    let px = x;
+    if (t > 8.6 && t < 9.1) px += Math.sin((t - 8.6) * 70) * 6 * (1 - (t - 8.6) / 0.5);
+    S.dot(K.$('#me'), [px, y], 15 * S.pop(t, 0.9)); S.dot(K.$('#meGlow'), [px, y]);
+    const [r1, o1] = S.ring(t, 8.6, 0.7, 16, 70), [r2, o2] = t < 10 ? S.ring(t, 8.85, 0.7, 16, 70) : S.ring(t, 11.2, 0.8, 16, 80);
+    S.dot(K.$('#ring1'), [px, y], r1); K.$('#ring1').style.opacity = o1;
+    S.dot(K.$('#ring2'), [px, y], r2); K.$('#ring2').style.opacity = o2;
+    const am = amy.pos(t);
+    S.dot(K.$('#amy'), am, 14 * S.pop(t, 0.95)); S.dot(K.$('#amyGlow'), am);
+    // Chloe is out of the chair before Amy reaches it
+    K.$('#meG').style.opacity = t < 13.3 ? (x < -20 ? 0 : 1) : 1 - K.p(t, 13.3, 0.4);
+
+    // The two times on Mia's desk
+    const pop = Math.min(1, S.pop(t, 0.8));
+    for (const id of ['slotA', 'slotB']) {
+      const g = K.$('#' + id), [tx0] = id === 'slotA' ? [226] : [304];
+      g.setAttribute('transform', `translate(${tx0} 433) translate(35 22) scale(${pop.toFixed(3)}) translate(-35 -22)`);
+    }
+    slotStyle(K.$('#slotAR'), K.$('#slotAT'), t < 4.45 ? 'free' : 'mine', K.p(t, 4.45, 0.3));
+    slotStyle(K.$('#slotBR'), K.$('#slotBT'), t < 5.65 ? 'free' : 'theirs', K.p(t, 5.65, 0.3));
+    // Each slot is used and goes when its client sits down
+    K.$('#slotA').style.opacity = 1 - K.p(t, 11.2, 0.35);
+    K.$('#slotB').style.opacity = 1 - K.p(t, 12.4, 0.35);
+    // The clash: both threads arrive at the 3:00 in the same instant; only one is let in
+    const [br, bo] = S.ring(t, 4.45, 0.6, 20, 92);
+    S.dot(K.$('#burst'), [261, 455], br); K.$('#burst').style.opacity = bo;
+    const [sr, so] = S.ring(t, 12.4, 0.8, 18, 80);
+    S.dot(K.$('#sring'), DESK1, sr); K.$('#sring').style.opacity = so; K.$('#sring').style.stroke = '#F1EEE7';
+
+    // Threads (screen space). Start at each phone; once the phones go, at each person.
+    const sA = cam.map(A), sB = cam.map(B);
+    const handoff = K.p(t, 6.3, 0.45, 'io3');
+    const meS = cam.map([px, y]), amS = cam.map(am);
+    const lStart = [K.lerp(LTOP[0], meS[0], handoff), K.lerp(LTOP[1], meS[1], handoff)];
+    const rStart = [K.lerp(RTOP[0], amS[0], handoff), K.lerp(RTOP[1], amS[1], handoff)];
+    const fire = K.p(t, 4.0, 0.45, 'in3');
+    const thL = K.$('#thL'), thR = K.$('#thR');
+    // Chloe's thread
+    thL.setAttribute('d', quad(lStart, [K.lerp(250, 200, handoff), K.lerp(760, 820, handoff)], sA));
+    thL.setAttribute('pathLength', '1');
+    thL.style.strokeDasharray = '1 1';
+    thL.style.strokeDashoffset = (1 - fire).toFixed(4);
+    thL.style.stroke = `rgb(${ROSE})`;
+    const lGone = K.p(t, 9.95, 1.1);
+    thL.style.opacity = (t < 4.0 ? 0 : 0.85) * (1 - lGone) * (t > 8.6 && t < 9.3 ? 1 : (t > 6.5 ? 0.6 : 1));
+    // Amy's thread: bounces off the 3:00, then finds the 3:30
+    const toB = K.p(t, 5.3, 0.35, 'out3');
+    const tgt = toB > 0 ? [K.lerp(sA[0], sB[0], toB), K.lerp(sA[1], sB[1], toB)] : sA;
+    thR.setAttribute('d', quad(rStart, [K.lerp(720, 760, handoff), K.lerp(640, 700, handoff)], tgt));
+    thR.setAttribute('pathLength', '1');
+    thR.style.strokeDasharray = '1 1';
+    let reach = fire;
+    if (t >= 4.45) reach = 1 - 0.14 * K.p(t, 4.45, 0.18, 'out3') * (1 - K.p(t, 4.75, 0.5));   // recoil
+    if (t >= 4.45 && t < 5.3) reach = Math.min(reach, 0.86 + 0.0 * t);
+    if (t >= 5.3) reach = 0.86 + 0.14 * toB;
+    thR.style.strokeDashoffset = (1 - reach).toFixed(4);
+    const rc = t < 4.45 ? BONE : t < 5.3 ? mix(BONE, GREY, K.p(t, 4.45, 0.3)) : mix(GREY, BONE, toB);
+    thR.style.stroke = `rgb(${rc})`;
+    const rGone = K.p(t, 11.2, 1.1);
+    thR.style.opacity = (t < 4.0 ? 0 : t < 5.3 && t >= 4.45 ? 0.55 : 0.75) * (1 - rGone) * (t > 6.5 ? 0.75 : 1);
+
+    // The phones
+    for (const [s, a0] of [['L', 1.0], ['R', 1.08]]) {
+      const ins = K.$('#ins' + s);
+      const ii = K.p(t, a0, 0.5, 'out5'), io = K.p(t, 6.3, 0.4, 'io3');
+      ins.style.opacity = (K.p(t, a0, 0.25) * (1 - io)).toFixed(3);
+      ins.style.transform = `translateY(${((1 - ii) * 90 + io * 70).toFixed(1)}px)`;
+    }
+    // Both pick the 3:00 (a beat apart), then both press Book at 9:14:07
+    const pickL = t >= 1.9, pickR = t >= 2.15;
+    K.pick(K.$('#cL300'), pickL); K.pick(K.$('#cR300'), pickR && t < 4.55);
+    const pressL = K.p(t, 3.98, 0.08) * (1 - K.p(t, 4.08, 0.15)), pressR = pressL;
+    K.$('#bbL').style.transform = `scale(${(1 - pressL * 0.05).toFixed(3)})`;
+    K.$('#bbR').style.transform = `scale(${(1 - pressR * 0.05).toFixed(3)})`;
+    // Chloe's phone: booked
+    const okL = K.p(t, 4.6, 0.3);
+    K.$('#pgL').style.opacity = 1 - okL; K.$('#okL').style.opacity = okL;
+    // Amy's phone: that time's just gone; the list refreshes; 3:30; booked
+    const gone = K.p(t, 4.6, 0.3);
+    K.$('#btR').style.opacity = 1 - gone; K.$('#goneR').style.opacity = gone;
+    const c300 = K.$('#cR300');
+    if (t >= 4.55) { c300.className = 'x'; c300.style.background = 'transparent'; c300.style.borderColor = ''; c300.style.color = ''; } else c300.className = '';
+    K.pick(K.$('#cR330'), t >= 4.95);
+    K.$('#bbR').textContent = t >= 4.95 ? 'Book 3:30' : 'Book 3:00';
+    const press2 = K.p(t, 5.25, 0.08) * (1 - K.p(t, 5.35, 0.15));
+    if (t > 5.1) K.$('#bbR').style.transform = `scale(${(1 - press2 * 0.05).toFixed(3)})`;
+    const okR = K.p(t, 5.65, 0.3);
+    K.$('#pgR').style.opacity = 1 - okR; K.$('#okR').style.opacity = okR;
+    tapAt(K.$('#tapL1'), t, 1.9, [K.$('#insL').offsetLeft + 22 + 190, 990 + 62 + 22 + 92 + 50 + 18 + 18 + 10 + 60 + 25]);
+    tapAt(K.$('#tapR1'), t, 2.15, [K.$('#insR').offsetLeft + 22 + 190, 990 + 62 + 22 + 92 + 50 + 18 + 18 + 10 + 60 + 25]);
+    const bbY = 990 + 62 + 22 + 92 + 50 + 18 + 18 + 10 + 170 + 16 + 30;
+    tapAt(K.$('#tapL2'), t, 3.98, [270, bbY]);
+    tapAt(K.$('#tapR2'), t, 3.98, [810, bbY]);
+    tapAt(K.$('#tapR3'), t, 4.95, [K.$('#insR').offsetLeft + 22 + 290, 990 + 62 + 22 + 92 + 50 + 18 + 18 + 10 + 60 + 25]);
+    tapAt(K.$('#tapR4'), t, 5.25, [810, bbY]);
+
+    // The world fades, Chloe's line is left, then it straightens into the underline
+    const fade = 1 - K.p(t, 12.6, 0.8, 'io3');
+    world.style.opacity = fade; pg.style.opacity = fade; K.$('#amyG').style.opacity = fade;
+    K.$('#slotB').style.opacity *= fade;
+    const tr = K.$('#trail'), line = K.$('#line');
+    const ms = K.p(t, 13.4, 1.1, 'io3');
+    if (t < 13.4) { tr.style.opacity = 1; line.style.opacity = 0; tr.setAttribute('d', S.d(me.trail(t))); }
+    else {
+      tr.style.opacity = 0; line.style.opacity = 1;
+      line.setAttribute('d', S.d(S.straighten(S.thin(full.map(cam.map), 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
+    }
+
+    // Clock: seconds while they decide, then days fly by
+    const mins = S.num(clockKeys, t, 'lin');
+    K.$('#clk').textContent = fmt(mins);
+    const showSec = t < 6.3;
+    const ss = Math.min(9, 3 + Math.floor(t));
+    K.$('#sec').textContent = showSec ? `:${String(ss).padStart(2, '0')}` : '';
+    K.$('#sec').style.marginLeft = '-18px';
+    K.$('#sec').style.color = t >= 4.0 && t < 4.9 ? 'var(--accent)' : '';
+    K.$('#ff').style.opacity = (t > 6.55 && t < 8.5) ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+    K.$('#clk').style.color = t > 11.2 && t < 11.9 ? 'var(--accent)' : '';
+    K.$('#clock').style.opacity = K.p(t, 0.3, 0.5) * fade * (1 - +K.$('#sms').style.opacity);
+
+    // Her one text: the reminder, an hour before
+    K.show(K.$('#sms'), t, 8.6, 0.45, { y: -60, out: 9.8, outY: -60 });
+
+    S.finAnim(t, 14.25);
+  }
+  function tapAt(el, t, a, p) {
+    const q = K.clamp((t - a) / 0.45);
+    el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px';
+    el.style.opacity = q > 0 && q < 1 ? (1 - q) : 0;
+    el.style.transform = `scale(${(0.6 + q * 0.7).toFixed(3)})`;
+  }
+  S.mount(17.5, render, 13.3);
+</script>
+</body>
+</html>

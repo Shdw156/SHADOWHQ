@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 13 · Moved up</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  #queue { fill: none; stroke: var(--bone); stroke-width: 2.5; stroke-linecap: round; }
+  #wave { fill: none; stroke: var(--bone); stroke-width: 7; stroke-linecap: round; }
+  .inset.mine { left: 80px; top: 1325px; height: 530px; }
+  .inset .segs { grid-template-columns: repeat(5, 1fr); }
+  /* The ticket page's "Give up your place?" sheet, as it pops up on Jade's phone */
+  .sheet { position: absolute; left: 90px; top: 250px; width: 900px; border-radius: 44px; background: rgba(38,38,42,.96); padding: 34px 40px 36px; color: var(--text); }
+  .sheet .top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 22px; letter-spacing: .08em; color: var(--t2); }
+  .sheet .sw { position: relative; height: 330px; margin-top: 16px; }
+  .sheet .sw > div { position: absolute; left: 0; right: 0; top: 0; }
+  .sheet h2 { font-family: var(--serif); font-weight: 400; font-size: 64px; line-height: 1.02; margin: 0; }
+  .sheet p { margin: 14px 0 0; font-size: 31px; line-height: 1.4; color: var(--t2); }
+  .sheet .bt { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; }
+  .sheet .bt div { height: 86px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 31px; font-weight: 600; }
+  .sheet .keep { background: var(--text); color: var(--ink); }
+  .sheet .cx { border: 2px solid #4A3533; color: #E9A99E; }
+  .tap { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 3px solid rgba(237,235,230,.9); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".55"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="cam">
+      <g id="world">
+        <!-- The nail bar. Door gap in the front wall, x 495–610. -->
+        <path class="wl" pathLength="1" data-a="0" data-d="1.1" d="M495 790 H140 V330 H940 V790 H610"/>
+        <path class="fx" pathLength="1" data-a=".3" data-d=".6" d="M170 778 H460 M645 778 H910"/>
+        <rect class="fx" pathLength="1" data-a=".2" data-d=".7" x="220" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".28" data-d=".7" x="460" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".36" data-d=".7" x="700" y="425" width="160" height="60" rx="8"/>
+        <circle class="fx" pathLength="1" data-a=".45" data-d=".6" cx="300" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".5" data-d=".6" cx="540" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".55" data-d=".6" cx="780" cy="545" r="27"/>
+        <rect class="fx" pathLength="1" data-a=".5" data-d=".6" x="173" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".55" data-d=".6" x="173" y="693" width="54" height="54" rx="10"/>
+        <circle class="fx" pathLength="1" data-a=".6" data-d=".6" cx="902" cy="372" r="22"/>
+        <path class="fx" pathLength="1" data-a=".75" data-d=".5" d="M902 354 V390 M884 372 H920 M889 359 L915 385 M915 359 L889 385"/>
+        <text class="sign" x="182" y="822" data-a=".7" data-d=".5" data-f>NAILS</text>
+        <!-- A bench on the pavement outside -->
+        <rect class="fx" pathLength="1" data-a=".7" data-d=".5" x="740" y="836" width="130" height="26" rx="6"/>
+        <!-- The street -->
+        <path class="rd" pathLength="1" data-a=".3" data-d=".9" d="M-20 900 H1100"/>
+        <path class="rd" pathLength="1" data-a=".4" data-d=".9" d="M-20 1060 H1100"/>
+        <path d="M0 980 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30" data-a=".8" data-d=".6" data-f/>
+        <!-- Café, left. Door gap x 300–400 in the top wall. -->
+        <path class="wl" pathLength="1" data-a=".45" data-d="1" d="M300 1120 H60 V1290 H460 V1120 H400"/>
+        <text class="sign" x="78" y="1102" data-a=".9" data-d=".5" data-f>CAFÉ</text>
+        <rect class="fx" pathLength="1" data-a=".75" data-d=".6" x="90" y="1250" width="230" height="22" rx="6"/>
+        <circle class="fx" pathLength="1" data-a=".8" data-d=".5" cx="150" cy="1185" r="22"/>
+        <circle class="fx" pathLength="1" data-a=".85" data-d=".5" cx="270" cy="1190" r="22"/>
+        <!-- Bookshop, right. Door gap x 680–780. -->
+        <path class="wl" pathLength="1" data-a=".55" data-d="1" d="M680 1120 H620 V1380 H1020 V1120 H780"/>
+        <text class="sign" x="840" y="1102" data-a=".95" data-d=".5" data-f>BOOKS</text>
+        <path class="fx" pathLength="1" data-a=".85" data-d=".6" d="M650 1180 V1350 M990 1180 V1350 M760 1250 H900 M760 1300 H900"/>
+        <!-- The park, bottom right: paths and trees -->
+        <path class="rd" pathLength="1" data-a=".7" data-d=".9" d="M600 1440 H1060 M600 1440 V1780"/>
+        <circle class="fx" pathLength="1" data-a=".9" data-d=".6" cx="700" cy="1540" r="44"/>
+        <circle class="fx" pathLength="1" data-a=".95" data-d=".6" cx="960" cy="1520" r="52"/>
+        <circle class="fx" pathLength="1" data-a="1.0" data-d=".6" cx="980" cy="1700" r="40"/>
+        <rect class="fx" pathLength="1" data-a="1.0" data-d=".5" x="770" y="1676" width="140" height="26" rx="6"/>
+        <text class="sign" x="626" y="1474" data-a="1.05" data-d=".5" data-f>PARK</text>
+      </g>
+      <path id="queue"/>
+      <path id="wave"/>
+      <path id="trail" class="trail"/>
+      <g id="people"></g>
+      <g id="rings"></g>
+      <g id="meG">
+        <circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/>
+        <circle id="meGlow" r="46" fill="url(#glow)"/>
+        <circle id="me" class="me" r="15"/>
+      </g>
+    </g>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+
+  <div class="clock" id="clock"><span id="clk">SAT 2:20</span><span class="ff" id="ff">▶▶</span></div>
+
+  <!-- Chloe's ticket, in her hand in the park -->
+  <div class="inset mine" id="inset"><div class="ph" id="ph"><div class="isl"></div>
+    <div class="pg" id="pg">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv"><i></i>LIVE</span></div>
+      <div class="tk">
+        <div class="r"><span class="s">Your Salon</span><span class="m">NO. 0031</span></div>
+        <div class="st">
+          <div id="far" style="display:flex;align-items:baseline"><span class="ord" id="ord" style="display:inline-block">6th</span><span class="il">in line</span></div>
+          <div id="near" style="opacity:0"><div class="nh">Head back now.</div><div class="ns" id="nsub">You're 2nd in line.</div></div>
+        </div>
+        <div class="r" style="margin-top:8px"><span class="m">AT THE DESK</span><span class="eta" id="eta">≈ 3:40 PM</span></div>
+      </div>
+      <div class="segs"><i data-k="g0"></i><i data-k="g1"></i><i data-k="g2"></i><i data-k="g3"></i><i data-k="g4"></i></div>
+      <div class="ah" id="ahead">5 PEOPLE AHEAD</div>
+    </div>
+    <div class="turn" id="turn">
+      <div class="hd"><span class="nm">Your Salon</span><span class="lv" style="color:var(--bmuted)"><i></i>LIVE</span></div>
+      <div class="who">NO. 0031 · CHLOE</div>
+      <h1>It's your<br><em>turn.</em></h1>
+      <div class="wh">Desk 1 with <b style="font-weight:600">Mia</b></div>
+      <div class="hl"><span>PLACE HELD FOR</span><b id="held">10:00</b></div>
+    </div>
+  </div></div>
+
+  <div class="sheet" id="sheet" style="opacity:0">
+    <div class="top"><span>YOUR SALON · 3RD IN LINE</span><span>JADE</span></div>
+    <div class="sw">
+      <div id="ask"><h2>Give up your place?</h2><p>Everyone behind you moves up. If you rejoin, you'll go to the back.</p>
+        <div class="bt"><div class="keep">Keep my place</div><div class="cx" id="cxb">Give it up</div></div></div>
+      <div id="done" style="opacity:0"><h2>Place released.</h2><p>Thanks for letting us know. The next person has moved up.</p></div>
+    </div>
+  </div>
+  <div class="tap" id="tap1"></div>
+  <div id="smsWrap"></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  // Chloe is 6th, in the park. Jade, 3rd, gives up her place from the café: everyone behind her moves up at once.
+  // Later the reader in the bookshop does the same. Chloe was told ≈ 3:40; she sits down at 3:10.
+  const DESK = [[300, 545], [540, 545], [780, 545]], WAIT = [[200, 640], [200, 720]];
+  const DOOR = [552, 790], PARKME = [840, 1640], CAFE = [318, 1196], BENCH = [805, 849], BOOKS = [830, 1220];
+  const outL = (from) => [from, [(from[0] + 552) / 2, 690], [552, 795], [552, 848], [-80, 848]];
+  const outR = (from) => [from, [(from[0] + 552) / 2, 690], [552, 795], [552, 848], [1160, 848]];
+  const W = (legs) => S.walk(legs, { r: 22 });
+  // Everyone in the line, in order. leave: when they drop out of the line (seated or gave up).
+  const Q = [
+    { id: 'q1', at: WAIT[0], w: W([{ t0: 5.75, t1: 6.05, pts: [WAIT[0], [260, 600], DESK[0]] }, { t0: 10.0, t1: 10.5, pts: outL(DESK[0]) }]), leave: 5.75, show: 1.0 },
+    { id: 'q2', at: WAIT[1], w: W([{ t0: 6.5, t1: 6.95, pts: [WAIT[1], [400, 660], [700, 620], DESK[2]] }]), leave: 6.5, show: 1.05 },
+    { id: 'jade', at: CAFE, w: W([{ t0: 4.35, t1: 5.4, pts: [CAFE, [350, 1160], [350, 1090], [200, 1080], [-80, 1080]] }]), leave: 4.25, show: 1.1, gave: 4.25 },
+    { id: 'q4', at: BENCH, w: W([{ t0: 7.0, t1: 7.5, pts: [BENCH, [600, 860], [552, 800], [400, 690], WAIT[0]] }, { t0: 8.75, t1: 9.0, pts: [WAIT[0], [380, 600], DESK[1]] }]), leave: 8.75, show: 1.15 },
+    { id: 'q5', at: BOOKS, w: W([{ t0: 7.55, t1: 8.4, pts: [BOOKS, [730, 1170], [730, 1090], [900, 1080], [1160, 1080]] }]), leave: 7.45, show: 1.2, gave: 7.45 },
+  ];
+  const me = S.walk([
+    { t0: 9.05, t1: 10.55, pts: [PARKME, [760, 1600], [640, 1500], [600, 1440], [560, 1100], [552, 1000], [552, 870], [552, 800], [430, 690], [330, 640], [300, 620]] },
+    { t0: 10.7, t1: 10.95, pts: [[300, 620], DESK[0]] },
+  ]);
+  const P = (id, cls, at, legs = [], show = 1.0) => ({ id, cls, show, at, w: legs.length ? W(legs) : null });
+  const others = [
+    P('t0', 'staff', [300, 378], [], 0.9), P('t1', 'staff', [540, 378], [], 0.95), P('t2', 'staff', [780, 378], [], 1.0),
+    P('d0', 'guest', DESK[0], [{ t0: 5.35, t1: 5.95, pts: outL(DESK[0]) }], 1.0),
+    P('d1', 'guest', DESK[1], [{ t0: 8.35, t1: 8.95, pts: outR(DESK[1]) }], 1.05),
+    P('d2', 'guest', DESK[2], [{ t0: 6.1, t1: 6.7, pts: outR(DESK[2]) }], 1.1),
+    P('c1', 'guest', [196, 1186], [], 1.2),
+  ];
+  const pg = K.$('#people');
+  pg.innerHTML = [...others, ...Q].map((p) => `<circle id="${p.id}" class="${p.cls || 'guest'}" r="13"/>`).join('');
+  K.$('#rings').innerHTML = Q.map((q) => `<circle id="rg_${q.id}" class="ring" r="0" style="stroke:#F1EEE7"/>`).join('');
+  K.$('#finWrap').innerHTML = S.fin() + S.cover('13', 'Moved up.');
+  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Chloe, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.shdw.studios/t/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
+
+  // Waves: someone leaves the line at `t`; a pulse runs from them to the back of the line.
+  const WAVES = [[4.45, 'jade'], [5.8, 'q1'], [6.55, 'q2'], [7.55, 'q5'], [8.8, 'q4']];
+  // Chloe's place, ETA and segments over time
+  const PLACES = [[0, 6, '≈ 3:40 PM'], [4.75, 5, '≈ 3:25 PM'], [6.1, 4, '≈ 3:20 PM'], [6.85, 3, '≈ 3:15 PM'], [7.85, 2, '≈ 3:10 PM'], [9.1, 1, '≈ 3:10 PM']];
+  const camKeys = [[0, 540, 1040, 0.94], [8.4, 540, 1040, 0.94], [9.4, 540, 900, 1.0], [11.8, 470, 760, 1.12], [12.6, 540, 1040, 0.94]];
+  const clockKeys = [[0, 200], [5.3, 203], [8.2, 238], [10.5, 245], [10.95, 250]];
+  const full = me.all();
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    const cam = S.cam(camKeys, t);
+    K.$('#cam').setAttribute('transform', cam.tf);
+
+    for (const p of [...others, ...Q]) {
+      const el = K.$('#' + p.id);
+      const [x, y] = p.w ? p.w.pos(t) : p.at;
+      S.dot(el, [x, y], 13 * S.pop(t, p.show));
+      el.style.opacity = (x < -20 || x > 1100) ? 0 : (p.gave && t > p.gave ? 0.55 : 1);
+    }
+
+    // Chloe
+    const [x, y] = me.pos(t);
+    let px = x;
+    if (t > 8.2 && t < 8.7) px += Math.sin((t - 8.2) * 70) * 6 * (1 - (t - 8.2) / 0.5);
+    S.dot(K.$('#me'), [px, y], 15 * S.pop(t, 1.25)); S.dot(K.$('#meGlow'), [px, y]); K.$('#meGlow').style.opacity = K.clamp(S.pop(t, 1.25));
+    const [r1, o1] = S.ring(t, 8.2, 0.7, 16, 70), [r2, o2] = t < 10 ? S.ring(t, 8.45, 0.7, 16, 70) : S.ring(t, 10.95, 0.8, 16, 80);
+    S.dot(K.$('#ring1'), [px, y], r1); K.$('#ring1').style.opacity = o1;
+    S.dot(K.$('#ring2'), [px, y], r2); K.$('#ring2').style.opacity = o2;
+
+    // The line itself: an invisible queue made visible, through everyone still in it, ending at Chloe.
+    const live = Q.filter((q) => t < q.leave + 0.45);
+    const pts = [];
+    for (const q of live) {
+      let p = q.w.pos(t);
+      if (t > q.leave) {   // they let go: their point slides on to the next in line
+        const nxt = Q[Q.indexOf(q) + 1] ? Q.slice(Q.indexOf(q) + 1).find((n) => t < n.leave + 0.45) : null;
+        const to = nxt ? nxt.w.pos(t) : [px, y];
+        const k = K.p(t, q.leave, 0.45, 'io3');
+        p = [K.lerp(p[0], to[0], k), K.lerp(p[1], to[1], k)];
+      }
+      pts.push(p);
+    }
+    pts.push([px, y]);
+    // the line leaves the salon through its door
+    const lastIn = pts.reduce((k, p, i) => (p[1] < 800 ? i : k), -1);
+    if (lastIn >= 0 && lastIn < pts.length - 1 && pts[lastIn + 1][1] > 800) pts.splice(lastIn + 1, 0, DOOR);
+    const qd = pts.length > 1 ? S.smooth(pts, 70, 4) : [];
+    const qe = K.$('#queue');
+    qe.setAttribute('d', S.d(qd));
+    const drawQ = K.p(t, 1.35, 0.9, 'io3');
+    const qLen = qd.length ? S.cum(qd).pop() : 0;
+    const flow = t < 5.3 ? t * 26 : 5.3 * 26 + (Math.min(t, 8.2) - 5.3) * 90 + Math.max(0, t - 8.2) * 26;
+    if (drawQ < 1) { qe.style.strokeDasharray = `${(qLen * drawQ).toFixed(1)} ${qLen.toFixed(1)}`; qe.style.strokeDashoffset = '0'; }
+    else { qe.style.strokeDasharray = '10 12'; qe.style.strokeDashoffset = flow.toFixed(1); }
+    qe.style.opacity = (0.55 * (1 - K.p(t, 10.5, 0.5))).toFixed(3);
+
+    // The pulse: from the gap to the back of the line
+    const wv = K.$('#wave');
+    let wOn = 0;
+    for (const [w0, who] of WAVES) {
+      const u = (t - w0) / 0.7;
+      if (u <= 0 || u >= 1 || !qd.length) continue;
+      const c = S.cum(qd), L = c[c.length - 1];
+      // start the pulse where the one who left was standing in the line
+      const wp = Q.find((q) => q.id === who).w.pos(w0);
+      let gapIdx = 0, bd = 1e9;
+      qd.forEach((p, i) => { const d = Math.hypot(p[0] - wp[0], p[1] - wp[1]); if (d < bd) { bd = d; gapIdx = i; } });
+      const s0 = c[gapIdx], s = s0 + (L - s0) * K.ease.io3(u);
+      const a = S.atLen(qd, c, s - 70)[0], b = S.atLen(qd, c, s)[0];
+      wv.setAttribute('d', S.d(qd.slice(a, b + 1)));
+      wOn = Math.sin(Math.PI * u);
+    }
+    wv.style.opacity = (wOn * 0.9).toFixed(3);
+    // Each person behind the gap feels it: a ring as the pulse reaches them
+    for (const q of Q) {
+      const rg = K.$('#rg_' + q.id), pos = q.w.pos(t);
+      let best = [0, 0];
+      WAVES.forEach(([w0, who]) => {
+        const g = Q.findIndex((n) => n.id === who), k = Q.indexOf(q);
+        if (k <= g) return;
+        const r = S.ring(t, w0 + 0.1 + 0.1 * (k - g), 0.6, 14, 52);
+        if (r[1] > best[1] && t < q.leave) best = r;
+      });
+      S.dot(rg, pos, best[0]); rg.style.opacity = best[1];
+    }
+
+    // Chloe's phone
+    const inset = K.$('#inset');
+    const ii = K.p(t, 1.75, 0.5, 'out5'), io = K.p(t, 9.0, 0.4, 'io3') * (1 - K.p(t, 9.95, 0.3));
+    inset.style.opacity = (K.p(t, 1.75, 0.25) * (1 - io) * (1 - K.p(t, 11.3, 0.4))).toFixed(3);
+    inset.style.transform = `translateY(${((1 - ii) * 80 + io * 60).toFixed(1)}px)`;
+    let cur = PLACES[0];
+    for (const pl of PLACES) if (t >= pl[0]) cur = pl;
+    const flip = K.p(t, cur[0], 0.3, 'out3');
+    const ord = K.$('#ord');
+    ord.textContent = K.ordinal(cur[1]);
+    ord.style.transform = cur[0] > 0 ? `translateY(${((1 - flip) * 40).toFixed(1)}px)` : '';
+    ord.style.opacity = cur[0] > 0 ? flip.toFixed(3) : 1;
+    K.$('#eta').textContent = cur[2];
+    const ahead = cur[1] - 1;
+    K.$('#ahead').textContent = ahead === 0 ? "YOU'RE NEXT" : ahead === 1 ? '1 PERSON AHEAD' : `${ahead} PEOPLE AHEAD`;
+    for (let i = 0; i < 5; i++) K.k('g' + i).style.background = i < 6 - cur[1] ? 'var(--accent)' : 'var(--line)';
+    const nr = K.p(t, 8.2, 0.35);
+    K.$('#far').style.opacity = 1 - nr; K.$('#near').style.opacity = nr;
+    K.$('#nsub').textContent = `You're ${K.ordinal(cur[1])} in line.`;
+    const turn = K.p(t, 9.95, 0.35);
+    K.$('#pg').style.opacity = 1 - turn; K.$('#turn').style.opacity = turn;
+    K.$('#ph').classList.toggle('bone', turn > 0.5);
+    const held = Math.max(0, 600 - Math.floor((t - 9.95) * 40));
+    K.$('#held').textContent = `${Math.floor(held / 60)}:${String(held % 60).padStart(2, '0')}`;
+
+    // Jade's sheet
+    const sheet = K.$('#sheet');
+    K.show(sheet, t, 2.75, 0.45, { y: 60, out: 4.65, outY: -60 });
+    const pr = K.p(t, 3.55, 0.12) * (1 - K.p(t, 3.7, 0.15));
+    K.$('#cxb').style.transform = `scale(${(1 - pr * 0.05).toFixed(3)})`;
+    K.$('#cxb').style.background = pr > 0 ? `rgba(233,169,158,${(pr * 0.18).toFixed(3)})` : '';
+    const dn = K.p(t, 3.85, 0.3);
+    K.$('#ask').style.opacity = 1 - dn; K.$('#done').style.opacity = dn;
+    tapAt(K.$('#tap1'), t, 3.55, [748, 578]);
+
+    // The end: the world fades, Chloe's line is left, then it straightens into the underline
+    const fade = 1 - K.p(t, 12.4, 0.8, 'io3');
+    world.style.opacity = fade; pg.style.opacity = fade; K.$('#rings').style.opacity = fade;
+    const tr = K.$('#trail'), line = K.$('#line');
+    const ms = K.p(t, 13.3, 1.1, 'io3');
+    if (t < 13.3) { tr.style.opacity = 1; line.style.opacity = 0; tr.setAttribute('d', S.d(me.trail(t))); }
+    else {
+      tr.style.opacity = 0; line.style.opacity = 1;
+      line.setAttribute('d', S.d(S.straighten(S.thin(full.map(cam.map), 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
+    }
+    K.$('#meG').style.opacity = t < 13.3 ? 1 : 1 - K.p(t, 13.3, 0.4);
+
+    // Clock (minutes past 11)
+    const mins = S.num(clockKeys, t, 'lin');
+    K.$('#clk').textContent = S.clock(mins, 'SAT', 11);
+    K.$('#ff').style.opacity = (t > 5.35 && t < 8.15) ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+    K.$('#clk').style.color = t > 10.95 && t < 11.8 ? 'var(--accent)' : '';
+
+    // Her one text
+    K.show(K.$('#sms'), t, 8.2, 0.45, { y: -60, out: 9.55, outY: -60 });
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * fade * (1 - Math.max(+K.$('#sms').style.opacity, +sheet.style.opacity));
+
+    S.finAnim(t, 14.15);
+  }
+  function tapAt(el, t, a, p) {
+    const q = K.clamp((t - a) / 0.45);
+    el.style.left = p[0] + 'px'; el.style.top = p[1] + 'px';
+    el.style.opacity = q > 0 && q < 1 ? (1 - q) : 0;
+    el.style.transform = `scale(${(0.6 + q * 0.7).toFixed(3)})`;
+  }
+  S.mount(17.5, render, 13.2);
+</script>
+</body>
+</html>
