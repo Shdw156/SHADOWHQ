@@ -1116,6 +1116,46 @@ def film_14():
     return M
 
 
+
+# ---------------------------------------------------------------- the 45-second demo (marketing/sales)
+
+def film_demo():
+    """The live demo: her phone, the nail tech's phone and the screen, all moving together. Timings come
+    from the recording (marketing/sales/demo/sound.json), so the sound lands on every real tap."""
+    import json
+    cue = json.load(open(os.path.join(HERE, '..', '..', 'sales', 'demo', 'sound.json')))
+    D = 45.0
+    M = Mix(D)
+    M.put(street(D), 0, 0.010, bus='amb', rev=0)
+    st = {s: t for t, s, _ in reversed(cue['states'])}     # first time each state appears
+    pos = {p: t for t, _, p in reversed(cue['states'])}
+    near, first, called, seated_at, end = st['near'], pos[1], st['called'], st['seated'], cue['end']
+    # The scan: the code is found, she taps the link
+    M.put(pad(EM9, 8.6, fc=1000, a=0.6, r=0.4), 0, 0.5, bus='music', rev=0.35)
+    M.put(scan(), 0.85, 0.10, pan=-0.3, rev=0.2)
+    ping(M, 1.0, 'G5', 0.07, pan=-0.3)
+    taps(M, 1.95, pan=-0.3)
+    typing(M, 4.0, 5.3, 0.04)
+    typing(M, 5.65, 7.55, 0.04)
+    for dev, t in cue['taps']:
+        taps(M, t, pan=-0.3 if dev == 'g' else 0.3, g=0.18)
+    booked_chime(M, st['waiting'] + 0.02, 0.18)                    # 3rd in line
+    # The board and the screen update by themselves
+    M.put(pad(CMAJ9, near - 8.5 + 0.3, fc=1300, a=0.5, r=0.4, air=0.4), 8.5, 0.42, bus='music', rev=0.35)
+    for t in cue['tv']:
+        M.put(bell(m('D6'), 1.4, 0.5), t, 0.035, pan=0.0, rev=0.4)  # the screen refreshes
+    pulse(M, 15.0, called, [(15.0, m('C2')), (near, m('D2')), (first, m('E2'))], kick_g=0.32, bass_g=0.12, eighths=False)
+    the_text(M, near)                                              # her one text
+    M.put(pad(D69, called - near, fc=1400, a=0.3, r=0.4, air=0.5), near + 0.6, 0.40, bus='music', rev=0.35)
+    place_moves(M, (first,), ('A5',))                              # 1st: you're next
+    M.put(riser(0.8, 400, 5000), called - 0.8, 0.08, rev=0.1)
+    ping(M, called, 'B5', 0.10, pan=-0.3)                          # it's her turn
+    M.put(pad(GADD9, seated_at - called + 0.2, fc=1500, a=0.2, r=0.3, air=0.5), called, 0.40, bus='music', rev=0.35)
+    seated(M, seated_at)
+    ending(M, end - 0.4, end + 0.1, end + 0.6, D)
+    return M
+
+
 FILMS = {
     '01': (film_01, '01-saturday.mp4'),
     '02': (film_02, '02-the-u-turn.mp4'),
@@ -1131,6 +1171,7 @@ FILMS = {
     '12': (film_12, '12-same-second.mp4'),
     '13': (film_13, '13-moved-up.mp4'),
     '14': (film_14, '14-one-phone.mp4'),
+    'demo': (film_demo, os.path.join('..', '..', '..', 'sales', 'chairline-demo-45s.mp4')),
 }
 
 
@@ -1161,4 +1202,4 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or list(FILMS))
+    main(sys.argv[1:] or [k for k in FILMS if k != 'demo'])

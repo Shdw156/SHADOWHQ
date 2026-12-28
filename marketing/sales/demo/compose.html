@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Chairline · live demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg: #0A0A0B; --t: #EDEBE6; --t2: #A9A6A0; --mute: #6F6C67; --rose: #D9A3A0; --line: #26262A; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); font-family: 'Geist', sans-serif; color: var(--t); }
+  .top { position: absolute; left: 60px; right: 60px; top: 44px; display: flex; justify-content: space-between; font: 500 19px 'Geist Mono', monospace; letter-spacing: .16em; color: var(--mute); }
+  .top i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #7FB08A; margin-right: 10px; vertical-align: 1px; }
+  .cap { position: absolute; left: 60px; right: 40px; top: 84px; height: 80px; }
+  .cap div { position: absolute; left: 0; top: 0; white-space: nowrap; font: 400 54px/1.1 'Instrument Serif', serif; letter-spacing: -.005em; }
+  .cap em { color: var(--rose); }
+  .lbl { position: absolute; font: 500 17px 'Geist Mono', monospace; letter-spacing: .15em; color: var(--mute); }
+  .lbl b { font-weight: 500; color: var(--t2); }
+  .dev { position: absolute; }
+  .tv { left: 30px; top: 218px; width: 1020px; height: 582px; border-radius: 16px; background: #141416; border: 2px solid #2A2A2E; }
+  .tv .scr { position: absolute; left: 10px; top: 10px; width: 996px; height: 558px; border-radius: 5px; overflow: hidden; background: #000; }
+  .tv img { width: 996px; height: 558px; display: block; }
+  .ph { top: 846px; width: 474px; height: 1050px; border-radius: 74px; background: #151517; border: 2px solid #2C2C30; }
+  .ph .scr { position: absolute; left: 10px; top: 10px; width: 450px; height: 1026px; border-radius: 62px; overflow: hidden; background: #0C0C0D; }
+  .ph .bar { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 6px 38px 0 46px; font: 600 19px 'Geist', sans-serif; color: #F2F0EB; }
+  .ph .isl { position: absolute; left: 50%; top: 12px; width: 132px; height: 38px; margin-left: -66px; border-radius: 20px; background: #000; z-index: 9; }
+  .ph .page { position: absolute; left: 0; top: 52px; width: 450px; height: 974px; display: block; }
+  .ph .bar.light { color: #121210; }
+  #g { left: 52px; } #b { left: 554px; }
+  .tap { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid rgba(255,255,255,.95); background: rgba(255,255,255,.18); opacity: 0; z-index: 8; pointer-events: none; }
+  /* The scan at the start: her camera on the door poster */
+  #cam { position: absolute; inset: 0; z-index: 7; background: radial-gradient(120% 80% at 50% 40%, #3A3835 0%, #1C1B1A 70%, #121211 100%); overflow: hidden; }
+  #poster { position: absolute; left: 30px; top: 150px; width: 390px; transform-origin: 50% 45%; box-shadow: 0 30px 60px rgba(0,0,0,.55); }
+  #qrbox { position: absolute; width: 170px; height: 170px; }
+  #qrbox i { position: absolute; width: 34px; height: 34px; border: 5px solid #FFD60A; }
+  #qrbox i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+  #qrbox i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
+  #qrbox i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
+  #qrbox i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+  #pill { position: absolute; left: 50%; top: 760px; transform: translateX(-50%); height: 50px; padding: 0 22px 0 14px; border-radius: 25px; background: #FFD60A; color: #1A1600; font: 600 19px 'Geist', sans-serif; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  #pill svg { width: 26px; height: 26px; }
+  #shutter { position: absolute; left: 50%; top: 880px; width: 78px; height: 78px; margin-left: -39px; border-radius: 50%; border: 5px solid rgba(255,255,255,.9); }
+  #camlbl { position: absolute; left: 0; right: 0; top: 836px; text-align: center; font: 600 15px 'Geist', sans-serif; letter-spacing: .12em; color: #FFD60A; }
+  /* Her one text, as it lands on her lock screen */
+  #note { position: absolute; left: 12px; right: 12px; top: 58px; z-index: 8; border-radius: 30px; padding: 16px 18px 18px; background: rgba(44,44,47,.97); box-shadow: 0 18px 40px rgba(0,0,0,.5); opacity: 0; }
+  #note .h { display: flex; align-items: center; gap: 12px; }
+  #note .ic { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(#5BE37A, #2DBE52); display: flex; align-items: center; justify-content: center; }
+  #note .who { flex: 1; font: 600 19px 'Geist', sans-serif; color: #F4F2EE; }
+  #note .when { font: 400 16px 'Geist', sans-serif; color: #A9A6A0; }
+  #note .tx { margin-top: 8px; font: 400 18px/1.36 'Geist', sans-serif; color: #EDEBE6; }
+  #note .tx u { text-decoration: none; color: #8AB4F8; }
+  /* End card */
+  #end { position: absolute; inset: 0; z-index: 20; background: var(--bg); opacity: 0; text-align: center; }
+  #end .k { position: absolute; left: 0; right: 0; top: 640px; font: 500 20px 'Geist Mono', monospace; letter-spacing: .18em; color: var(--mute); }
+  #end .wm { position: absolute; left: 0; right: 0; top: 690px; font: 400 150px/1 'Instrument Serif', serif; letter-spacing: -.02em; }
+  #end .ul { position: absolute; left: 272px; width: 536px; top: 868px; height: 3px; background: var(--rose); transform-origin: 0 50%; }
+  #end .tg { position: absolute; left: 0; right: 0; top: 906px; font: 400 52px/1.15 'Instrument Serif', serif; }
+  #end .tg em { color: var(--rose); }
+  #end .of { position: absolute; left: 140px; right: 140px; top: 1110px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 30px 0 32px; }
+  #end .of .a { font: 500 19px 'Geist Mono', monospace; letter-spacing: .16em; color: var(--rose); }
+  #end .of .b { margin-top: 14px; font: 400 40px/1.2 'Instrument Serif', serif; }
+  #end .of .c { margin-top: 12px; font: 400 22px/1.4 'Geist', sans-serif; color: var(--t2); }
+  #end .by { position: absolute; left: 0; right: 0; top: 1420px; font: 500 20px 'Geist Mono', monospace; letter-spacing: .18em; color: var(--mute); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top"><span><i></i>CHAIRLINE · LIVE DEMO</span><span>REAL APP · REAL SCREENS</span></div>
+  <div class="cap"><div id="capA"></div><div id="capB"></div></div>
+
+  <div class="lbl" style="left:32px;top:190px"><b>THE SCREEN</b> · OPTIONAL: ANY TV, TABLET OR OLD PHONE</div>
+  <div class="dev tv" id="tv"><div class="scr"><img id="tvImg" alt=""><div class="tap" id="tapTv"></div></div></div>
+
+  <div class="lbl" style="left:56px;top:818px"><b>YOUR CLIENT'S PHONE</b></div>
+  <div class="lbl" style="left:558px;top:818px"><b>YOUR NAIL TECH'S PHONE</b></div>
+  <div class="dev ph" id="g"><div class="scr">
+    <div class="bar" id="gBar"><span id="gClock">4:41</span><span class="ic3"><svg width="66" height="16" viewBox="0 0 66 16"><g fill="currentColor"><rect x="0" y="10" width="3.6" height="5" rx="1"/><rect x="5.4" y="7" width="3.6" height="8" rx="1"/><rect x="10.8" y="4" width="3.6" height="11" rx="1"/><rect x="16.2" y="1" width="3.6" height="14" rx="1"/><path d="M31 4.2c2.6 0 5 1 6.8 2.7l1.3-1.4C36.9 3.4 34.1 2.2 31 2.2s-5.9 1.2-8.1 3.3l1.3 1.4C26 5.2 28.4 4.2 31 4.2zm0 3.6c1.6 0 3.1.6 4.2 1.7l1.3-1.4C35 6.7 33.1 5.9 31 5.9s-4 .8-5.5 2.2l1.3 1.4c1.1-1.1 2.6-1.7 4.2-1.7zm0 3.4c-.7 0-1.4.3-1.9.8L31 14l1.9-2c-.5-.5-1.2-.8-1.9-.8z"/><rect x="42.5" y="2.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="44.5" y="4.5" width="15" height="7" rx="1.8"/><rect x="64.6" y="6" width="1.4" height="4" rx=".7" opacity=".5"/></g></svg></span></div><div class="isl"></div>
+    <img class="page" id="gImg" alt="">
+    <div id="cam">
+      <img id="poster" src="cap/poster.png" alt="">
+      <div id="qrbox"><i></i><i></i><i></i><i></i></div>
+      <div id="camlbl">QR CODE</div>
+      <div id="pill"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#1A1600" stroke-width="2"/><path d="M17.5 8.5 L11 11 L8.5 17.5 L15 15 Z" fill="#1A1600"/></svg>chairline.shdw.studios</div>
+      <div id="shutter"></div>
+    </div>
+    <div id="note"><div class="h"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4C6.9 4 3 7.2 3 11.2c0 2.3 1.3 4.3 3.4 5.6L5.6 20l3.7-2.1c.9.2 1.8.3 2.7.3 5.1 0 9-3.2 9-7.1S17.1 4 12 4z" fill="#fff"/></svg></div><div class="who">Your Salon</div><div class="when">now</div></div>
+      <div class="tx" id="noteTx"></div></div>
+    <div class="tap" id="tapG"></div>
+  </div></div>
+  <div class="dev ph" id="b"><div class="scr">
+    <div class="bar"><span id="bClock">4:41</span><span class="ic3"><svg width="66" height="16" viewBox="0 0 66 16"><g fill="currentColor"><rect x="0" y="10" width="3.6" height="5" rx="1"/><rect x="5.4" y="7" width="3.6" height="8" rx="1"/><rect x="10.8" y="4" width="3.6" height="11" rx="1"/><rect x="16.2" y="1" width="3.6" height="14" rx="1"/><path d="M31 4.2c2.6 0 5 1 6.8 2.7l1.3-1.4C36.9 3.4 34.1 2.2 31 2.2s-5.9 1.2-8.1 3.3l1.3 1.4C26 5.2 28.4 4.2 31 4.2zm0 3.6c1.6 0 3.1.6 4.2 1.7l1.3-1.4C35 6.7 33.1 5.9 31 5.9s-4 .8-5.5 2.2l1.3 1.4c1.1-1.1 2.6-1.7 4.2-1.7zm0 3.4c-.7 0-1.4.3-1.9.8L31 14l1.9-2c-.5-.5-1.2-.8-1.9-.8z"/><rect x="42.5" y="2.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="44.5" y="4.5" width="15" height="7" rx="1.8"/><rect x="64.6" y="6" width="1.4" height="4" rx=".7" opacity=".5"/></g></svg></span></div><div class="isl"></div>
+    <img class="page" id="bImg" alt="">
+    <div class="tap" id="tapB"></div>
+  </div></div>
+
+  <div id="end">
+    <div class="k">FOR NAIL BARS AND HAIR SALONS</div>
+    <div class="wm">Chairline</div>
+    <div class="ul" id="ul"></div>
+    <div class="tg">Walk-ins and bookings,<br><em>one live line.</em></div>
+    <div class="of">
+      <div class="a">5 FOUNDING SALONS · GREATER MANCHESTER</div>
+      <div class="b">Free setup. First month free.</div>
+      <div class="c">Then £29 a month, no commission.<br>Nothing is charged automatically.</div>
+    </div>
+    <div class="by">BY SHDW.STUDIOS</div>
+  </div>
+</div>
+<script src="cap/timeline.js"></script>
+<script>
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const out3 = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const P = (t, a, d, f = (x) => x) => f(clamp((t - a) / d));
+const $ = (s) => document.querySelector(s);
+
+let TL = null;
+// Capture time → video time. Each segment plays a stretch of the recording at a speed.
+const SEGS = [[0, 14.5, 1], [14.5, 16.0, 2], [16.0, 20.0, 1], [20.0, 23.5, 2.5], [23.5, 31.8, 1], [31.8, 33.2, 3], [33.2, 43.9, 1]];
+const segV = []; { let v = 0; for (const [a, b, s] of SEGS) { segV.push(v); v += (b - a) / s; } var APP_END = v; }
+const END_AT = APP_END, DUR = 45;
+function capAt(t) {   // video seconds → capture seconds
+  for (let i = SEGS.length - 1; i >= 0; i--) if (t >= segV[i]) { const [a, b, s] = SEGS[i]; return Math.min(b, a + (t - segV[i]) * s); }
+  return 0;
+}
+function vidAt(c) {   // capture seconds → video seconds
+  for (let i = 0; i < SEGS.length; i++) { const [a, b, s] = SEGS[i]; if (c <= b) return segV[i] + Math.max(0, c - a) / s; }
+  return APP_END;
+}
+const CAPS = [
+  [0, "She scans the poster on your door."],
+  [2.6, "She joins on her phone. <em>No app, no account.</em>"],
+  [8.5, "3rd in line. <em>Free to go for a coffee.</em>"],
+  [10.7, "Your board and screen <em>update by themselves.</em>"],
+  [15.9, "Your nail tech taps <em>Finished, Call, Seat.</em>"],
+  [23.7, "Nearly up? <em>She gets one text.</em>"],
+  [27.2, "Everyone moves up, <em>on every screen.</em>"],
+  [34.6, "A desk frees up. <em>Tap Call.</em>"],
+  [37.0, "Her phone says <em>it's her turn.</em>"],
+  [40.2, "Seated. <em>No crowd in your doorway.</em>"],
+];
+// Which screens to look at (1 = bright, others dim a little)
+const FOCUS = [[0, 'g'], [10.7, 'b tv'], [15.9, 'b'], [23.7, 'g'], [27.2, 'g b tv'], [34.6, 'b'], [37.0, 'g tv'], [40.2, 'g b tv']];
+const NEAR_TEXT = "Priya, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.shdw.studios/t/8FkNPYvgjU</u>";
+
+function frameAt(dev, c) {
+  const fr = TL.frames[dev]; let lo = 0, hi = fr.length - 1;
+  if (c * 1000 <= fr[0][0]) return fr[0][1];
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fr[mid][0] <= c * 1000) lo = mid; else hi = mid - 1; }
+  return fr[lo][1];
+}
+const cur = {};
+async function setImg(el, src) {
+  if (cur[el.id] === src) return;
+  cur[el.id] = src; el.src = 'cap/' + src;
+  try { await el.decode(); } catch (e) {}
+}
+function focusOf(dev, t) {
+  let w = 1;
+  for (let i = 0; i < FOCUS.length; i++) {
+    const a = vidAt(FOCUS[i][0]), on = FOCUS[i][1].split(' ').includes(dev) ? 1 : 0.5;
+    const prev = i ? (FOCUS[i - 1][1].split(' ').includes(dev) ? 1 : 0.5) : on;
+    if (t >= a) w = prev + (on - prev) * P(t, a, 0.35, ease);
+  }
+  return w;
+}
+function tapFx(el, t, list, sx, sy, oy) {
+  let best = null;
+  for (const [dev, ms, x, y] of list) { const a = vidAt(ms / 1000) - 0.05; if (t >= a && t < a + 0.5) best = [a, x, y]; }
+  if (!best) { el.style.opacity = 0; return; }
+  const q = (t - best[0]) / 0.5;
+  el.style.left = (best[1] * sx) + 'px'; el.style.top = (best[2] * sy + oy) + 'px';
+  el.style.opacity = (q < 0.25 ? 1 : 1 - (q - 0.25) / 0.75).toFixed(3);
+  el.style.transform = `scale(${(0.7 + q * 0.6).toFixed(3)})`;
+}
+
+async function renderAt(t) {
+  const c = capAt(t);
+  await Promise.all([setImg($('#gImg'), frameAt('g', c)), setImg($('#bImg'), frameAt('b', c)), setImg($('#tvImg'), frameAt('tv', c))]);
+
+  // Captions: crossfade between two layers
+  let k = 0; for (let i = 0; i < CAPS.length; i++) if (c >= CAPS[i][0]) k = i;
+  const a = vidAt(CAPS[k][0]), q = k ? P(t, a, 0.35, ease) : P(t, 0.15, 0.5, ease);
+  const A = $('#capA'), B = $('#capB');
+  const curHtml = CAPS[k][1], prevHtml = k ? CAPS[k - 1][1] : '';
+  if (A.innerHTML !== curHtml) A.innerHTML = curHtml;
+  if (B.innerHTML !== prevHtml) B.innerHTML = prevHtml;
+  A.style.opacity = q; A.style.transform = `translateY(${((1 - q) * 14).toFixed(1)}px)`;
+  B.style.opacity = 1 - q; B.style.transform = `translateY(${(-q * 14).toFixed(1)}px)`;
+
+  for (const d of ['g', 'b', 'tv']) $('#' + d).style.opacity = (0.35 + 0.65 * focusOf(d, t)).toFixed(3);
+
+  // Taps (CSS px of the recorded pages → our screens)
+  const s = 450 / 390;
+  tapFx($('#tapG'), t, TL.taps.filter((x) => x[0] === 'g'), s, s, 52);
+  tapFx($('#tapB'), t, TL.taps.filter((x) => x[0] === 'b'), s, s, 52);
+
+  // The scan: camera on the poster, the code is found, she taps the link
+  const cam = $('#cam');
+  const camOut = P(t, 2.25, 0.35, ease);
+  cam.style.opacity = 1 - camOut;
+  cam.style.display = camOut >= 1 ? 'none' : '';
+  const z = 1.06 - 0.06 * P(t, 0, 1.4, out3);
+  const wob = Math.sin(t * 2.1) * 3, wob2 = Math.cos(t * 1.7) * 2;
+  $('#poster').style.transform = `translate(${wob.toFixed(1)}px, ${wob2.toFixed(1)}px) scale(${z.toFixed(4)}) rotate(${(-1.2 + Math.sin(t) * 0.4).toFixed(2)}deg)`;
+  const lock = P(t, 0.55, 0.45, ease);
+  const box = $('#qrbox');
+  const qx = 30 + 390 * 0.501 + wob, qy = 150 + 552 * 0.501 + wob2;   // poster centre of the code
+  const size = 260 - 100 * lock;
+  box.style.left = (qx - size / 2).toFixed(1) + 'px'; box.style.top = (qy - size / 2 + 10).toFixed(1) + 'px';
+  box.style.width = box.style.height = size.toFixed(1) + 'px';
+  box.style.opacity = P(t, 0.35, 0.25);
+  $('#camlbl').style.opacity = P(t, 0.9, 0.2);
+  const pill = $('#pill');
+  const pi = P(t, 0.95, 0.3, out3);
+  pill.style.opacity = pi; pill.style.transform = `translateX(-50%) translateY(${((1 - pi) * 16).toFixed(1)}px)`;
+  // her tap on the link
+  const tg = $('#tapG');
+  if (t > 1.75 && t < 2.25) { const qq = (t - 1.75) / 0.5; tg.style.left = '225px'; tg.style.top = '785px'; tg.style.opacity = (1 - qq).toFixed(3); tg.style.transform = `scale(${(0.7 + qq * 0.6).toFixed(3)})`; }
+
+  // Her one text, the moment the ticket says "Head back now"
+  const nt = vidAt(23.85), note = $('#note');
+  const ni = P(t, nt, 0.4, out3) * (1 - P(t, nt + 3.4, 0.35, ease));
+  if (!$('#noteTx').innerHTML) $('#noteTx').innerHTML = NEAR_TEXT;
+  note.style.opacity = clamp(ni * 1.4);
+  note.style.transform = `translateY(${((1 - ni) * -70).toFixed(1)}px)`;
+
+  // The "It's your turn" page is light: dark status bar text
+  const lightPage = c >= 37.06 && c < 42.25;
+  $('#gBar').classList.toggle('light', lightPage);
+  $('#g .scr').style.background = lightPage ? '#F1EEE7' : '#0B0B0B';
+
+  // End card
+  const e = P(t, END_AT, 0.7, ease);
+  $('#end').style.opacity = e;
+  $('#ul').style.transform = `scaleX(${P(t, END_AT + 0.5, 0.9, ease).toFixed(3)})`;
+  $('#end .of').style.opacity = P(t, END_AT + 1.1, 0.6);
+  $('#end .by').style.opacity = P(t, END_AT + 1.5, 0.6);
+}
+
+window.DUR = DUR;
+window.renderAt = renderAt;
+(async () => {
+  TL = window.TLDATA;
+  const q = new URLSearchParams(location.search);
+  if (q.has('t')) await renderAt(+q.get('t'));
+  else if (!q.has('render')) { const t0 = performance.now(); (function loop() { renderAt(((performance.now() - t0) / 1000) % DUR).then(() => requestAnimationFrame(loop)); })(); }
+  window.READY = true;
+})();
+</script>
+</body>
+</html>
