@@ -2,250 +2,535 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<title>Chairline · live demo</title>
+<title>Chairline · the live demo</title>
+<!-- The 45-second sales film. The app footage is a real recording (capture.cjs → cap/); everything else is drawn
+     here as a pure function of t, so render.cjs can step it frame by frame. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../social/src/kit.css">
+<link rel="stylesheet" href="../../social/src/story.css">
+<script src="../../social/src/kit.js"></script>
+<script src="../../social/src/story.js"></script>
+<script src="cap/timeline.js"></script>
 <style>
-  :root { --bg: #0A0A0B; --t: #EDEBE6; --t2: #A9A6A0; --mute: #6F6C67; --rose: #D9A3A0; --line: #26262A; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); }
-  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); font-family: 'Geist', sans-serif; color: var(--t); }
-  .top { position: absolute; left: 60px; right: 60px; top: 44px; display: flex; justify-content: space-between; font: 500 19px 'Geist Mono', monospace; letter-spacing: .16em; color: var(--mute); }
-  .top i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #7FB08A; margin-right: 10px; vertical-align: 1px; }
-  .cap { position: absolute; left: 60px; right: 40px; top: 84px; height: 80px; }
-  .cap div { position: absolute; left: 0; top: 0; white-space: nowrap; font: 400 54px/1.1 'Instrument Serif', serif; letter-spacing: -.005em; }
-  .cap em { color: var(--rose); }
-  .lbl { position: absolute; font: 500 17px 'Geist Mono', monospace; letter-spacing: .15em; color: var(--mute); }
-  .lbl b { font-weight: 500; color: var(--t2); }
-  .dev { position: absolute; }
-  .tv { left: 30px; top: 218px; width: 1020px; height: 582px; border-radius: 16px; background: #141416; border: 2px solid #2A2A2E; }
-  .tv .scr { position: absolute; left: 10px; top: 10px; width: 996px; height: 558px; border-radius: 5px; overflow: hidden; background: #000; }
-  .tv img { width: 996px; height: 558px; display: block; }
-  .ph { top: 846px; width: 474px; height: 1050px; border-radius: 74px; background: #151517; border: 2px solid #2C2C30; }
-  .ph .scr { position: absolute; left: 10px; top: 10px; width: 450px; height: 1026px; border-radius: 62px; overflow: hidden; background: #0C0C0D; }
-  .ph .bar { position: absolute; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 6px 38px 0 46px; font: 600 19px 'Geist', sans-serif; color: #F2F0EB; }
-  .ph .isl { position: absolute; left: 50%; top: 12px; width: 132px; height: 38px; margin-left: -66px; border-radius: 20px; background: #000; z-index: 9; }
-  .ph .page { position: absolute; left: 0; top: 52px; width: 450px; height: 974px; display: block; }
-  .ph .bar.light { color: #121210; }
-  #g { left: 52px; } #b { left: 554px; }
-  .tap { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 3px solid rgba(255,255,255,.95); background: rgba(255,255,255,.18); opacity: 0; z-index: 8; pointer-events: none; }
-  /* The scan at the start: her camera on the door poster */
-  #cam { position: absolute; inset: 0; z-index: 7; background: radial-gradient(120% 80% at 50% 40%, #3A3835 0%, #1C1B1A 70%, #121211 100%); overflow: hidden; }
-  #poster { position: absolute; left: 30px; top: 150px; width: 390px; transform-origin: 50% 45%; box-shadow: 0 30px 60px rgba(0,0,0,.55); }
-  #qrbox { position: absolute; width: 170px; height: 170px; }
-  #qrbox i { position: absolute; width: 34px; height: 34px; border: 5px solid #FFD60A; }
-  #qrbox i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
-  #qrbox i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
-  #qrbox i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
-  #qrbox i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
-  #pill { position: absolute; left: 50%; top: 760px; transform: translateX(-50%); height: 50px; padding: 0 22px 0 14px; border-radius: 25px; background: #FFD60A; color: #1A1600; font: 600 19px 'Geist', sans-serif; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-  #pill svg { width: 26px; height: 26px; }
-  #shutter { position: absolute; left: 50%; top: 880px; width: 78px; height: 78px; margin-left: -39px; border-radius: 50%; border: 5px solid rgba(255,255,255,.9); }
-  #camlbl { position: absolute; left: 0; right: 0; top: 836px; text-align: center; font: 600 15px 'Geist', sans-serif; letter-spacing: .12em; color: #FFD60A; }
-  /* Her one text, as it lands on her lock screen */
-  #note { position: absolute; left: 12px; right: 12px; top: 58px; z-index: 8; border-radius: 30px; padding: 16px 18px 18px; background: rgba(44,44,47,.97); box-shadow: 0 18px 40px rgba(0,0,0,.5); opacity: 0; }
-  #note .h { display: flex; align-items: center; gap: 12px; }
-  #note .ic { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(#5BE37A, #2DBE52); display: flex; align-items: center; justify-content: center; }
-  #note .who { flex: 1; font: 600 19px 'Geist', sans-serif; color: #F4F2EE; }
-  #note .when { font: 400 16px 'Geist', sans-serif; color: #A9A6A0; }
-  #note .tx { margin-top: 8px; font: 400 18px/1.36 'Geist', sans-serif; color: #EDEBE6; }
-  #note .tx u { text-decoration: none; color: #8AB4F8; }
+  #stage { background: #09090A; }
+  #devs { perspective: 2600px; }
+  .layer { position: absolute; inset: 0; }
+  #glow { background: radial-gradient(46% 30% at 50% 62%, rgba(217,163,160,.20), rgba(217,163,160,0) 70%); }
+  #vig { background: radial-gradient(120% 75% at 50% 55%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); pointer-events: none; }
+  #scrim { background: linear-gradient(#09090A 0, #09090A 380px, rgba(9,9,10,.9) 450px, rgba(9,9,10,0) 660px); }
+  #grain { background: url(grain.png); mix-blend-mode: overlay; opacity: .09; }
+
+  /* Devices */
+  .dev { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  .ph { width: 632px; height: 1396px; }
+  .ph .body { position: absolute; inset: 0; border-radius: 98px;
+    background: linear-gradient(140deg, #5a5a61 0%, #26262a 14%, #141416 46%, #232327 80%, #5d5d64 100%);
+    box-shadow: 0 90px 160px rgba(0,0,0,.65), 0 30px 60px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(255,255,255,.08); }
+  .ph .body::before { content: ""; position: absolute; inset: 5px; border-radius: 93px; background: #030303; }
+  .ph .btn { position: absolute; width: 6px; border-radius: 3px; background: linear-gradient(90deg, #2a2a2e, #4b4b52); }
+  .ph .scr { position: absolute; left: 16px; top: 16px; width: 600px; height: 1364.5px; border-radius: 82px; overflow: hidden; background: #0B0B0B; }
+  .ph .sb { position: absolute; left: 0; top: 0; width: 600px; height: 66px; display: flex; justify-content: space-between; align-items: center; padding: 12px 62px 0 74px; font: 600 26px 'Geist', sans-serif; color: #F2F0EB; z-index: 5; }
+  .ph .sb.dark { color: #121210; }
+  .ph .isl { position: absolute; left: 205px; top: 18px; width: 190px; height: 54px; border-radius: 27px; background: #000; z-index: 6; }
+  .ph .pg { position: absolute; left: 0; top: 66px; width: 390px; height: 844px; transform: scale(1.538462); transform-origin: 0 0; overflow: hidden; }
+  .ph .pg > img { position: absolute; left: 0; top: 0; width: 390px; height: 844px; display: block; }
+  .ph .glare { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.07) 46%, rgba(255,255,255,0) 60%); background-size: 260% 100%; z-index: 7; pointer-events: none; mix-blend-mode: screen; }
+  .ph .flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 8; pointer-events: none; }
+  .tap { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.95); background: rgba(217,163,160,.35); opacity: 0; z-index: 4; }
+  .tv { width: 1040px; height: 602px; }
+  .tv .body { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(160deg, #2c2c30, #0e0e10 30%, #0a0a0b 70%, #26262a); box-shadow: 0 70px 140px rgba(0,0,0,.7), inset 0 0 0 1.5px rgba(255,255,255,.07); }
+  .tv .scr { position: absolute; left: 20px; top: 20px; width: 1000px; height: 562px; overflow: hidden; background: #000; }
+  .tv .scr img { width: 1000px; height: 562px; display: block; }
+  .tv .refl { position: absolute; left: 20px; top: 612px; width: 1000px; height: 562px; overflow: hidden; transform: scaleY(-1); opacity: .16; filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 45%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 45%); }
+  .tv .refl img { width: 1000px; height: 562px; display: block; }
+
+  /* Her camera, pointed at the poster on the door */
+  .cam { position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 40%, #3b3936 0%, #1d1c1b 70%, #121211 100%); overflow: hidden; z-index: 3; }
+  .cam .poster { position: absolute; left: 30px; top: 140px; width: 330px; transform-origin: 50% 50%; box-shadow: 0 24px 50px rgba(0,0,0,.55); }
+  .cam .qrb { position: absolute; width: 110px; height: 110px; }
+  .cam .qrb i { position: absolute; width: 24px; height: 24px; border: 3.5px solid #FFD60A; }
+  .cam .qrb i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 7px 0 0 0; }
+  .cam .qrb i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 7px 0 0; }
+  .cam .qrb i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 7px; }
+  .cam .qrb i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 7px 0; }
+  .cam .pill { position: absolute; left: 50%; top: 668px; transform: translateX(-50%); height: 36px; padding: 0 15px 0 10px; border-radius: 18px; background: #FFD60A; color: #1A1600; font: 600 14px 'Geist', sans-serif; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .cam .lbl { position: absolute; left: 0; right: 0; top: 636px; text-align: center; font: 600 11px 'Geist', sans-serif; letter-spacing: .14em; color: #FFD60A; }
+  .cam .shut { position: absolute; left: 50%; top: 750px; width: 58px; height: 58px; margin-left: -29px; border-radius: 50%; border: 4px solid rgba(255,255,255,.9); }
+  /* The text she gets */
+  .note { position: absolute; left: 8px; right: 8px; top: 4px; z-index: 4; border-radius: 22px; padding: 11px 13px 13px; background: rgba(46,46,50,.97); box-shadow: 0 14px 34px rgba(0,0,0,.55); opacity: 0; }
+  .note .h { display: flex; align-items: center; gap: 9px; }
+  .note .ic { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(#5BE37A, #2DBE52); display: flex; align-items: center; justify-content: center; }
+  .note .who { flex: 1; font: 600 14px 'Geist', sans-serif; color: #F4F2EE; }
+  .note .when { font: 400 12px 'Geist', sans-serif; color: #A9A6A0; }
+  .note .tx { margin-top: 6px; font: 400 13.5px/1.36 'Geist', sans-serif; color: #EDEBE6; }
+  .note .tx u { text-decoration: none; color: #8AB4F8; }
+
+  /* Words */
+  .cap { position: absolute; left: 76px; right: 60px; top: 132px; }
+  .cap .kick { font: 500 24px 'Geist Mono', monospace; letter-spacing: .16em; color: var(--muted); height: 34px; }
+  .cap .kick b { font-weight: 500; color: var(--accent); }
+  .cap .hl { margin-top: 18px; font: 400 104px/0.98 'Instrument Serif', serif; letter-spacing: -.015em; color: var(--text); }
+  .cap .hl em { color: var(--accent); }
+  .cap .hl .w { display: inline-block; transition: none; }
+  .hlbox { position: absolute; border: 2.5px solid #D9A3A0; border-radius: 14px; box-shadow: 0 0 22px rgba(217,163,160,.55), inset 0 0 18px rgba(217,163,160,.18); opacity: 0; z-index: 3; }
+  .tvhl { position: absolute; left: 12px; width: 650px; top: 243px; height: 34px; border-radius: 4px; background: rgba(217,163,160,.13); opacity: 0; }
+  .tvhl i { position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: #D9A3A0; transform-origin: 0 50%; }
+  #arc { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+  .plan-x { fill: var(--t2); }
+  .q { font: 500 30px 'Geist Mono', monospace; fill: var(--t2); }
+
   /* End card */
-  #end { position: absolute; inset: 0; z-index: 20; background: var(--bg); opacity: 0; text-align: center; }
-  #end .k { position: absolute; left: 0; right: 0; top: 640px; font: 500 20px 'Geist Mono', monospace; letter-spacing: .18em; color: var(--mute); }
-  #end .wm { position: absolute; left: 0; right: 0; top: 690px; font: 400 150px/1 'Instrument Serif', serif; letter-spacing: -.02em; }
-  #end .ul { position: absolute; left: 272px; width: 536px; top: 868px; height: 3px; background: var(--rose); transform-origin: 0 50%; }
-  #end .tg { position: absolute; left: 0; right: 0; top: 906px; font: 400 52px/1.15 'Instrument Serif', serif; }
-  #end .tg em { color: var(--rose); }
-  #end .of { position: absolute; left: 140px; right: 140px; top: 1110px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 30px 0 32px; }
-  #end .of .a { font: 500 19px 'Geist Mono', monospace; letter-spacing: .16em; color: var(--rose); }
-  #end .of .b { margin-top: 14px; font: 400 40px/1.2 'Instrument Serif', serif; }
-  #end .of .c { margin-top: 12px; font: 400 22px/1.4 'Geist', sans-serif; color: var(--t2); }
-  #end .by { position: absolute; left: 0; right: 0; top: 1420px; font: 500 20px 'Geist Mono', monospace; letter-spacing: .18em; color: var(--mute); }
+  #end { z-index: 40; }
+  #end .of { position: absolute; left: 130px; right: 130px; top: 1380px; text-align: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 34px 0 36px; }
+  #end .of .a { font: 500 24px 'Geist Mono', monospace; letter-spacing: .16em; color: var(--accent); }
+  #end .of .b { margin-top: 16px; font: 400 56px/1.1 'Instrument Serif', serif; }
+  #end .of .c { margin-top: 14px; font: 400 28px/1.4 'Geist', sans-serif; color: var(--t2); }
+  #end .by { position: absolute; left: 0; right: 0; top: 1700px; text-align: center; font: 500 24px 'Geist Mono', monospace; letter-spacing: .2em; color: var(--muted); }
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="top"><span><i></i>CHAIRLINE · LIVE DEMO</span><span>REAL APP · REAL SCREENS</span></div>
-  <div class="cap"><div id="capA"></div><div id="capB"></div></div>
+  <div class="layer" id="glow"></div>
 
-  <div class="lbl" style="left:32px;top:190px"><b>THE SCREEN</b> · OPTIONAL: ANY TV, TABLET OR OLD PHONE</div>
-  <div class="dev tv" id="tv"><div class="scr"><img id="tvImg" alt=""><div class="tap" id="tapTv"></div></div></div>
+  <!-- The salon, drawn like the rest of the series -->
+  <svg class="layer" id="plan" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs><radialGradient id="rg"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".55"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient></defs>
+    <g id="pcam">
+      <g id="world">
+        <path class="wl" pathLength="1" data-a="0" data-d=".9" d="M495 790 H140 V330 H940 V790 H610"/>
+        <path class="fx" pathLength="1" data-a=".25" data-d=".5" d="M170 778 H460 M645 778 H910"/>
+        <rect class="fx" pathLength="1" data-a=".2" data-d=".55" x="220" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".26" data-d=".55" x="460" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".32" data-d=".55" x="700" y="425" width="160" height="60" rx="8"/>
+        <circle class="fx" pathLength="1" data-a=".4" data-d=".45" cx="300" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".45" data-d=".45" cx="540" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".5" data-d=".45" cx="780" cy="545" r="27"/>
+        <rect class="fx" pathLength="1" data-a=".45" data-d=".5" x="173" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".5" data-d=".5" x="173" y="693" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".55" data-d=".5" x="853" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".6" data-d=".5" x="853" y="693" width="54" height="54" rx="10"/>
+        <text class="sign" x="182" y="822" data-a=".6" data-d=".4" data-f>NAILS</text>
+        <g data-a=".7" data-d=".3" data-f>
+          <rect x="618" y="796" width="36" height="36" rx="3" fill="#F1EEE7"/>
+          <rect x="622" y="800" width="9" height="9" fill="#121210"/><rect x="641" y="800" width="9" height="9" fill="#121210"/><rect x="622" y="819" width="9" height="9" fill="#121210"/>
+          <rect x="636" y="814" width="5" height="5" fill="#121210"/><rect x="644" y="822" width="6" height="6" fill="#121210"/>
+        </g>
+        <path class="rd" pathLength="1" data-a=".15" data-d=".8" d="M-20 900 H1100"/>
+        <path class="rd" pathLength="1" data-a=".22" data-d=".8" d="M-20 1060 H1100"/>
+        <path d="M0 980 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30" data-a=".5" data-d=".5" data-f/>
+      </g>
+      <path id="xtrail" fill="none" stroke="#A9A6A0" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+      <path id="trail" class="trail"/>
+      <g id="people"></g>
+      <text id="q" class="q" text-anchor="middle" opacity="0">?</text>
+      <circle id="xdot" class="plan-x" r="13" opacity="0"/>
+      <circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/>
+      <circle id="meGlow" r="48" fill="url(#rg)" opacity="0"/>
+      <circle id="me" class="me" r="15" opacity="0"/>
+    </g>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
 
-  <div class="lbl" style="left:56px;top:818px"><b>YOUR CLIENT'S PHONE</b></div>
-  <div class="lbl" style="left:558px;top:818px"><b>YOUR NAIL TECH'S PHONE</b></div>
-  <div class="dev ph" id="g"><div class="scr">
-    <div class="bar" id="gBar"><span id="gClock">4:41</span><span class="ic3"><svg width="66" height="16" viewBox="0 0 66 16"><g fill="currentColor"><rect x="0" y="10" width="3.6" height="5" rx="1"/><rect x="5.4" y="7" width="3.6" height="8" rx="1"/><rect x="10.8" y="4" width="3.6" height="11" rx="1"/><rect x="16.2" y="1" width="3.6" height="14" rx="1"/><path d="M31 4.2c2.6 0 5 1 6.8 2.7l1.3-1.4C36.9 3.4 34.1 2.2 31 2.2s-5.9 1.2-8.1 3.3l1.3 1.4C26 5.2 28.4 4.2 31 4.2zm0 3.6c1.6 0 3.1.6 4.2 1.7l1.3-1.4C35 6.7 33.1 5.9 31 5.9s-4 .8-5.5 2.2l1.3 1.4c1.1-1.1 2.6-1.7 4.2-1.7zm0 3.4c-.7 0-1.4.3-1.9.8L31 14l1.9-2c-.5-.5-1.2-.8-1.9-.8z"/><rect x="42.5" y="2.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="44.5" y="4.5" width="15" height="7" rx="1.8"/><rect x="64.6" y="6" width="1.4" height="4" rx=".7" opacity=".5"/></g></svg></span></div><div class="isl"></div>
-    <img class="page" id="gImg" alt="">
-    <div id="cam">
-      <img id="poster" src="cap/poster.png" alt="">
-      <div id="qrbox"><i></i><i></i><i></i><i></i></div>
-      <div id="camlbl">QR CODE</div>
-      <div id="pill"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#1A1600" stroke-width="2"/><path d="M17.5 8.5 L11 11 L8.5 17.5 L15 15 Z" fill="#1A1600"/></svg>chairline.shdw.studios</div>
-      <div id="shutter"></div>
-    </div>
-    <div id="note"><div class="h"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 4C6.9 4 3 7.2 3 11.2c0 2.3 1.3 4.3 3.4 5.6L5.6 20l3.7-2.1c.9.2 1.8.3 2.7.3 5.1 0 9-3.2 9-7.1S17.1 4 12 4z" fill="#fff"/></svg></div><div class="who">Your Salon</div><div class="when">now</div></div>
-      <div class="tx" id="noteTx"></div></div>
-    <div class="tap" id="tapG"></div>
-  </div></div>
-  <div class="dev ph" id="b"><div class="scr">
-    <div class="bar"><span id="bClock">4:41</span><span class="ic3"><svg width="66" height="16" viewBox="0 0 66 16"><g fill="currentColor"><rect x="0" y="10" width="3.6" height="5" rx="1"/><rect x="5.4" y="7" width="3.6" height="8" rx="1"/><rect x="10.8" y="4" width="3.6" height="11" rx="1"/><rect x="16.2" y="1" width="3.6" height="14" rx="1"/><path d="M31 4.2c2.6 0 5 1 6.8 2.7l1.3-1.4C36.9 3.4 34.1 2.2 31 2.2s-5.9 1.2-8.1 3.3l1.3 1.4C26 5.2 28.4 4.2 31 4.2zm0 3.6c1.6 0 3.1.6 4.2 1.7l1.3-1.4C35 6.7 33.1 5.9 31 5.9s-4 .8-5.5 2.2l1.3 1.4c1.1-1.1 2.6-1.7 4.2-1.7zm0 3.4c-.7 0-1.4.3-1.9.8L31 14l1.9-2c-.5-.5-1.2-.8-1.9-.8z"/><rect x="42.5" y="2.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="44.5" y="4.5" width="15" height="7" rx="1.8"/><rect x="64.6" y="6" width="1.4" height="4" rx=".7" opacity=".5"/></g></svg></span></div><div class="isl"></div>
-    <img class="page" id="bImg" alt="">
-    <div class="tap" id="tapB"></div>
-  </div></div>
-
-  <div id="end">
-    <div class="k">FOR NAIL BARS AND HAIR SALONS</div>
-    <div class="wm">Chairline</div>
-    <div class="ul" id="ul"></div>
-    <div class="tg">Walk-ins and bookings,<br><em>one live line.</em></div>
-    <div class="of">
-      <div class="a">5 FOUNDING SALONS · GREATER MANCHESTER</div>
-      <div class="b">Free setup. First month free.</div>
-      <div class="c">Then £29 a month, no commission.<br>Nothing is charged automatically.</div>
-    </div>
-    <div class="by">BY SHDW.STUDIOS</div>
+  <div class="layer" id="devs">
+    <div class="dev tv" id="tv"><div class="refl"><img id="tvR" alt=""></div><div class="body"></div><div class="scr"><img id="tvI" alt=""><div class="tvhl" id="tvHl"><i id="tvHlI"></i></div></div></div>
+    <div class="dev ph" id="b"></div>
+    <div class="dev ph" id="g"></div>
   </div>
+  <svg id="arc" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <path id="arcP" fill="none" stroke="#D9A3A0" stroke-width="5" stroke-linecap="round" opacity="0"/>
+    <circle id="arcG" r="46" fill="url(#rg2)" opacity="0"/>
+    <circle id="arcD" r="11" fill="#F6D9D6" opacity="0"/>
+    <circle id="arcR" fill="none" stroke="#D9A3A0" stroke-width="4" r="0" opacity="0"/>
+    <defs><radialGradient id="rg2"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".8"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient></defs>
+  </svg>
+  <div class="layer" id="scrim"></div>
+  <div class="layer" id="caps"></div>
+  <div class="layer" id="end"><div id="finWrap"></div>
+    <div class="of" id="offer"><div class="a">5 FOUNDING SALONS · GREATER MANCHESTER</div><div class="b">Free setup. First month free.</div><div class="c">Then £29 a month. No commission.<br>Nothing is charged automatically.</div></div>
+    <div class="by" id="by">SHDW.STUDIOS</div>
+  </div>
+  <div class="layer" id="vig"></div>
+  <div class="layer" id="grain"></div>
+  <svg width="0" height="0" style="position:absolute"><filter id="mb" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter></svg>
 </div>
-<script src="cap/timeline.js"></script>
 <script>
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const ease = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-const out3 = (x) => 1 - Math.pow(1 - clamp(x), 3);
-const P = (t, a, d, f = (x) => x) => f(clamp((t - a) / d));
+const TL = window.TLDATA;
+const DUR = 45;
+const NEAR = "Priya, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.shdw.studios/t/5GFs7zgHSU</u>";
 const $ = (s) => document.querySelector(s);
+const cl = K.clamp, P = K.p, E = K.ease;
 
-let TL = null;
-// Capture time → video time. Each segment plays a stretch of the recording at a speed.
-const SEGS = [[0, 14.5, 1], [14.5, 16.0, 2], [16.0, 20.0, 1], [20.0, 23.5, 2.5], [23.5, 31.8, 1], [31.8, 33.2, 3], [33.2, 43.9, 1]];
-const segV = []; { let v = 0; for (const [a, b, s] of SEGS) { segV.push(v); v += (b - a) / s; } var APP_END = v; }
-const END_AT = APP_END, DUR = 45;
-function capAt(t) {   // video seconds → capture seconds
-  for (let i = SEGS.length - 1; i >= 0; i--) if (t >= segV[i]) { const [a, b, s] = SEGS[i]; return Math.min(b, a + (t - segV[i]) * s); }
-  return 0;
+// ── Phones ─────────────────────────────────────────────────────────────
+const SB_ICONS = '<svg width="96" height="22" viewBox="0 0 66 16"><g fill="currentColor"><rect x="0" y="10" width="3.6" height="5" rx="1"/><rect x="5.4" y="7" width="3.6" height="8" rx="1"/><rect x="10.8" y="4" width="3.6" height="11" rx="1"/><rect x="16.2" y="1" width="3.6" height="14" rx="1"/><path d="M31 4.2c2.6 0 5 1 6.8 2.7l1.3-1.4C36.9 3.4 34.1 2.2 31 2.2s-5.9 1.2-8.1 3.3l1.3 1.4C26 5.2 28.4 4.2 31 4.2zm0 3.6c1.6 0 3.1.6 4.2 1.7l1.3-1.4C35 6.7 33.1 5.9 31 5.9s-4 .8-5.5 2.2l1.3 1.4c1.1-1.1 2.6-1.7 4.2-1.7zm0 3.4c-.7 0-1.4.3-1.9.8L31 14l1.9-2c-.5-.5-1.2-.8-1.9-.8z"/><rect x="42.5" y="2.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="44.5" y="4.5" width="15" height="7" rx="1.8"/><rect x="64.6" y="6" width="1.4" height="4" rx=".7" opacity=".5"/></g></svg>';
+function phoneHTML(id, extra) {
+  return `<div class="btn" style="left:-4px;top:250px;height:58px"></div><div class="btn" style="left:-4px;top:350px;height:108px"></div><div class="btn" style="left:-4px;top:480px;height:108px"></div><div class="btn" style="right:-4px;left:auto;top:400px;height:170px"></div>
+  <div class="body"></div><div class="scr"><div class="sb" id="${id}Sb"><span>5:19</span>${SB_ICONS}</div><div class="isl"></div>
+  <div class="pg"><img id="${id}I" alt="">${extra}</div><div class="glare" id="${id}Gl"></div><div class="flash" id="${id}Fl"></div></div>`;
 }
-function vidAt(c) {   // capture seconds → video seconds
-  for (let i = 0; i < SEGS.length; i++) { const [a, b, s] = SEGS[i]; if (c <= b) return segV[i] + Math.max(0, c - a) / s; }
-  return APP_END;
-}
-const CAPS = [
-  [0, "She scans the poster on your door."],
-  [2.6, "She joins on her phone. <em>No app, no account.</em>"],
-  [8.5, "3rd in line. <em>Free to go for a coffee.</em>"],
-  [10.7, "Your board and screen <em>update by themselves.</em>"],
-  [15.9, "Your nail tech taps <em>Finished, Call, Seat.</em>"],
-  [23.7, "Nearly up? <em>She gets one text.</em>"],
-  [27.2, "Everyone moves up, <em>on every screen.</em>"],
-  [34.6, "A desk frees up. <em>Tap Call.</em>"],
-  [37.0, "Her phone says <em>it's her turn.</em>"],
-  [40.2, "Seated. <em>No crowd in your doorway.</em>"],
-];
-// Which screens to look at (1 = bright, others dim a little)
-const FOCUS = [[0, 'g'], [10.7, 'b tv'], [15.9, 'b'], [23.7, 'g'], [27.2, 'g b tv'], [34.6, 'b'], [37.0, 'g tv'], [40.2, 'g b tv']];
-const NEAR_TEXT = "Priya, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.shdw.studios/t/8FkNPYvgjU</u>";
+$('#g').innerHTML = phoneHTML('g', `
+  <div class="cam" id="cam"><img class="poster" id="poster" src="cap/poster.png" alt="">
+    <div class="qrb" id="qrb"><i></i><i></i><i></i><i></i></div><div class="lbl" id="camLbl">QR CODE</div>
+    <div class="pill" id="pill"><svg width="18" height="18" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#1A1600" stroke-width="2.4"/><path d="M17.5 8.5 L11 11 L8.5 17.5 L15 15 Z" fill="#1A1600"/></svg>chairline.shdw.studios</div>
+    <div class="shut"></div></div>
+  <div class="note" id="note"><div class="h"><div class="ic"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 4C6.9 4 3 7.2 3 11.2c0 2.3 1.3 4.3 3.4 5.6L5.6 20l3.7-2.1c.9.2 1.8.3 2.7.3 5.1 0 9-3.2 9-7.1S17.1 4 12 4z" fill="#fff"/></svg></div><div class="who">Your Salon</div><div class="when">now</div></div><div class="tx">${NEAR}</div></div>
+  <div class="tap" id="gTap"></div>`);
+$('#b').innerHTML = phoneHTML('b', '<div class="hlbox" id="bHl" style="left:7px;top:632px;width:376px;height:118px"></div><div class="tap" id="bTap"></div>');
 
-function frameAt(dev, c) {
-  const fr = TL.frames[dev]; let lo = 0, hi = fr.length - 1;
-  if (c * 1000 <= fr[0][0]) return fr[0][1];
-  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fr[mid][0] <= c * 1000) lo = mid; else hi = mid - 1; }
-  return fr[lo][1];
+// Local geometry of the phone (632 × 1396 body, 600-wide page at 1.538×, 66 px status bar, 16 px bezel)
+const PK = 600 / 390, PB = 16, PSB = 66;
+const phLocal = (px, py) => [PB + px * PK, PB + PSB + py * PK];
+const TK = 1000 / 1600;
+const tvLocal = (px, py) => [20 + px * TK, 20 + py * TK];
+/** Place a device so its page point (px, py) sits at stage (sx, sy) at scale s, with a tilt. Returns a mapper page→stage. */
+function place(el, local, cx0, cy0, [px, py, s, sx, sy], o = {}) {
+  const [lx, ly] = local(px, py);
+  const X = sx - s * lx + (o.dx || 0), Y = sy - s * ly + (o.dy || 0);
+  const ry = o.ry || 0, rx = o.rx || 0;
+  el.style.transform = `translate(${X.toFixed(2)}px,${Y.toFixed(2)}px) scale(${s.toFixed(4)}) translate(${cx0}px,${cy0}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) translate(${-cx0}px,${-cy0}px)`;
+  return (qx, qy) => { const [a, b] = local(qx, qy); return [X + s * a, Y + s * b]; };
 }
-const cur = {};
-async function setImg(el, src) {
-  if (cur[el.id] === src) return;
-  cur[el.id] = src; el.src = 'cap/' + src;
-  try { await el.decode(); } catch (e) {}
-}
-function focusOf(dev, t) {
-  let w = 1;
-  for (let i = 0; i < FOCUS.length; i++) {
-    const a = vidAt(FOCUS[i][0]), on = FOCUS[i][1].split(' ').includes(dev) ? 1 : 0.5;
-    const prev = i ? (FOCUS[i - 1][1].split(' ').includes(dev) ? 1 : 0.5) : on;
-    if (t >= a) w = prev + (on - prev) * P(t, a, 0.35, ease);
+const placePh = (el, cam, o) => place(el, phLocal, 316, 698, cam, o);
+const placeTv = (el, cam, o) => place(el, tvLocal, 520, 301, cam, o);
+
+// ── Time helpers ───────────────────────────────────────────────────────
+/** Piecewise-linear map from video time to capture time. */
+const lin = (pts, t) => { if (t <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [a, ca] = pts[i - 1], [b, cb] = pts[i]; return ca + (cb - ca) * (t - a) / (b - a); } return pts[pts.length - 1][1]; };
+const inv = (pts, c) => { for (let i = 1; i < pts.length; i++) { const [a, ca] = pts[i - 1], [b, cb] = pts[i]; if (cb > ca && c >= ca && c <= cb) return a + (b - a) * (c - ca) / (cb - ca); } return null; };
+/** Camera keys [[t, px, py, s, sx, sy, ease?]] → [px, py, s, sx, sy]. */
+const camAt = (keys, t) => {
+  if (t <= keys[0][0]) return keys[0].slice(1, 6);
+  for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) {
+    const a = keys[i - 1], b = keys[i], p = E[b[6] || 'io3'](cl((t - a[0]) / (b[0] - a[0])));
+    return a.slice(1, 6).map((v, j) => v + (b[j + 1] - v) * p);
   }
-  return w;
+  return keys[keys.length - 1].slice(1, 6);
+};
+
+// What each screen shows when (video seconds → seconds into the recording)
+const MAP = {
+  g1: [[6.8, 3.0], [9.2, 3.0], [10.07, 4.3], [11.82, 7.8], [12.49, 9.8], [15.9, 13.2]],
+  b1: [[15.6, 13.4], [16.6, 15.4], [17.4, 16.6], [17.9, 17.6], [21.95, 23.4], [22.4, 23.85]],
+  g2: [[21.9, 24.35], [26.4, 28.85]],
+  tv: [[25.9, 31.1], [30.4, 35.6]],
+  sp: [[29.9, 36.7], [34.1, 40.9], [34.83, 43.1], [37.9, 46.17]],
+};
+const FULL = (sy = 1190) => [195, 422, 1.0, 540, sy];
+const GCAM = [
+  [6.8, 195, 422, 1.88, 540, 960], [8.7, 195, 422, 1.84, 540, 960], [9.6, ...FULL()],
+  [10.15, 195, 575, 1.42, 540, 1290], [11.85, 195, 580, 1.42, 540, 1290], [12.35, 195, 590, 1.22, 540, 1250], [13.25, ...FULL()],
+  [13.62, 128, 172, 1.78, 500, 1130, 'out5'], [15.9, 128, 172, 1.9, 500, 1130, 'lin'],
+  [21.9, ...FULL()], [23.15, ...FULL()], [23.65, 195, 205, 1.45, 540, 1120, 'out5'], [26.4, 195, 205, 1.55, 540, 1120, 'lin'],
+];
+const BCAM = [
+  [15.6, ...FULL()], [16.5, ...FULL()], [16.95, 195, 692, 1.5, 540, 1260, 'out5'], [17.45, 195, 692, 1.55, 540, 1260, 'lin'],
+  [17.95, 195, 322, 1.58, 540, 1350], [21.6, 195, 322, 1.66, 540, 1350, 'lin'], [22.4, ...FULL()],
+];
+const TVCAM = [[25.9, 800, 450, 1.0, 540, 1170], [27.6, 760, 440, 1.08, 540, 1170], [30.4, 470, 430, 1.5, 560, 1170]];
+
+// Taps, in video seconds (each device's taps through the map that shows them)
+const tapsOf = (dev, map) => TL.taps.filter((x) => x[0] === dev).map(([, ms, x, y]) => [inv(map, ms / 1000), x, y]).filter((x) => x[0] != null);
+const TAPS = { g1: tapsOf('g', MAP.g1), b1: tapsOf('b', MAP.b1), sp: tapsOf('b', MAP.sp) };
+const T_FIN = TAPS.b1[0][0], T_CALL = TAPS.b1[1][0], T_SEAT = TAPS.b1[2][0];
+const gState = (s) => (TL.gStates.find((x) => x[1] === s) || [0])[0] / 1000;
+const T_TURN = inv(MAP.sp, gState('called')), T_SEATED = inv(MAP.sp, gState('seated'));
+const T_CALLP = TAPS.sp.find((x) => Math.abs(x[1] - 195) < 1 && x[0] > 31.5)[0];
+const T_NEAR = inv(MAP.g2, gState('near')), T_NOTE = T_NEAR - 0.18;
+
+// Frames
+const frameAt = (dev, c) => {
+  const fr = TL.frames[dev]; const ms = c * 1000;
+  if (ms <= fr[0][0]) return fr[0][1];
+  let lo = 0, hi = fr.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fr[m][0] <= ms) lo = m; else hi = m - 1; }
+  return fr[lo][1];
+};
+const cur = {};
+function setImg(el, src) {
+  if (cur[el.id] === src) return null;
+  cur[el.id] = src; el.src = 'cap/' + src;
+  return el.decode().catch(() => {});
 }
-function tapFx(el, t, list, sx, sy, oy) {
+
+// ── Words ──────────────────────────────────────────────────────────────
+const CAPS = [
+  [0.25, 1.5, 'SATURDAY', ['Every desk', 'is full.']],
+  [1.62, 2.82, '', ['Someone', 'walks in…']],
+  [2.94, 4.02, '', ['…and walks', 'straight back out.']],
+  [4.14, 5.24, 'EVERY BUSY DAY', ['That’s money', '<em>out the door.</em>']],
+  [5.36, 7.0, 'NOW', ['She scans', '<em>your poster.</em>']],
+  [8.9, 13.1, 'NO APP · NO ACCOUNT', ['Joins your line', '<em>in seconds.</em>']],
+  [13.3, 15.5, 'LIVE ON HER PHONE', ['3rd in line.', '<em>Free to go.</em>']],
+  [15.9, 17.3, 'YOUR NAIL TECH’S PHONE', ['Your team', '<em>sees her join.</em>']],
+  [17.42, 21.75, 'THREE TAPS RUN THE LINE', ['<span class="w" data-at="fin">Finished.</span>', '<span class="w" data-at="call">Call.</span> <span class="w" data-at="seat">Seat.</span>']],
+  [21.95, 25.85, 'THE ONLY TEXT SHE GETS', ['Nearly up?', '<em>One text.</em>']],
+  [26.05, 29.8, 'OPTIONAL · ANY TV, TABLET OR OLD PHONE', ['The screen', '<em>updates itself.</em>']],
+  [30.0, 32.15, 'DESK 3', ['Jade’s', 'free.']],
+  [32.28, 34.75, '', ['One tap.', '<em>It’s her turn.</em>']],
+  [34.9, 37.3, '', ['Tap Seat.', '<em>Done.</em>']],
+  [37.5, 38.85, '', ['No crowd in', 'your doorway.']],
+  [38.97, 40.15, '', ['No one', '<em>walks out.</em>']],
+];
+$('#caps').innerHTML = CAPS.map(([, , k, ls], i) => `<div class="cap" id="cap${i}"><div class="kick">${k}</div><div class="hl">${ls.map((l) => `<span class="ln"><span>${l}</span></span>`).join('')}</div></div>`).join('');
+const WAT = { fin: T_FIN, call: T_CALL, seat: T_SEAT };
+function words(t) {
+  CAPS.forEach(([a, b], i) => {
+    const el = $('#cap' + i), on = t > a - 0.05 && t < b + 0.7;
+    el.style.display = on ? '' : 'none';
+    if (!on) return;
+    K.$$('.ln > span', el).forEach((s, j) => {
+      const pin = P(t, a + j * 0.08, 0.6, 'out5'), pout = P(t, b + j * 0.04, 0.42, 'io3');
+      s.style.transform = `translateY(${((1 - pin) * 112 - pout * 118).toFixed(2)}%)`;
+    });
+    const k = el.querySelector('.kick');
+    k.style.opacity = (P(t, a, 0.4) * (1 - P(t, b, 0.3))).toFixed(3);
+    K.$$('.w', el).forEach((w) => {
+      const at = WAT[w.dataset.at], p = P(t, at - 0.04, 0.28, 'out3');
+      const live = t >= at - 0.04 && t < at + 1.0;
+      w.style.opacity = (0.16 + 0.84 * p).toFixed(3);
+      w.style.color = live ? 'var(--accent)' : '';
+      w.style.transform = `translateY(${((1 - p) * 18).toFixed(1)}px)`;
+    });
+  });
+}
+
+// ── The salon (start and end) ──────────────────────────────────────────
+const SEATS = { t0: [300, 378], t1: [540, 378], t2: [780, 378], d0: [300, 545], d1: [540, 545], d2: [780, 545], w0: [200, 640], w1: [200, 720], w2: [880, 640], w3: [880, 720] };
+$('#people').innerHTML = Object.keys(SEATS).map((k) => `<circle id="p_${k}" class="${k[0] === 't' ? 'staff' : 'guest'}" r="13"/>`).join('');
+const walker = S.walk([
+  { t0: 1.55, t1: 2.5, pts: [[-40, 850], [552, 850], [552, 790], [552, 700]], e: 'out3' },
+  { t0: 3.0, t1: 3.95, pts: [[552, 700], [552, 790], [575, 850], [1140, 850]], e: 'in3' },
+], { r: 30 });
+const rose1 = S.walk([{ t0: 5.3, t1: 6.05, pts: [[1140, 852], [700, 852], [640, 846]], e: 'out3' }]);
+const rose2 = S.walk([{ t0: 37.55, t1: 39.05, pts: [[1140, 852], [600, 852], [552, 800], [552, 720], [660, 625], [780, 545]], e: 'io3' }], { r: 40 });
+const PCAM = [[0, 540, 445, 1.22], [6.15, 540, 445, 1.3]];
+const PCAM2 = [[37.4, 540, 445, 1.32], [39.4, 540, 445, 1.24]];
+function plan(t) {
+  const pl = $('#plan');
+  const a1 = t < 7.6, a2 = t >= 37.35;   // the end keeps her line: it becomes the underline
+  pl.style.display = a1 || a2 ? '' : 'none';
+  if (!(a1 || a2)) return;
+  const cam = S.cam(a1 ? PCAM : PCAM2, t);
+  // the last zoom accelerates into the poster
+  if (a1 && t > 6.15) { const u = cl((t - 6.15) / 1.1), p = E.in3(u), q = E.io3(cl(u * 1.6)); const s = 1.3 * Math.pow(9.5 / 1.3, p); Object.assign(cam, S.cam([[0, 540 + 96 * q, 445 + 369 * q, s]], 0)); }
+  $('#pcam').setAttribute('transform', cam.tf);
+  const wt = a1 ? t : 10;   // the room is already drawn at the end
+  S.drawOn($('#world'), wt);
+  // people
+  for (const k of Object.keys(SEATS)) {
+    const el = $('#p_' + k);
+    let show = a1 ? S.pop(t, 0.45 + (k.charCodeAt(1) - 48) * 0.05 + (k[0] === 'w' ? 0.2 : 0)) : 1;
+    if (a2 && (k[0] === 'w' || k === 'd2')) show = 0;
+    S.dot(el, SEATS[k], 13 * show);
+  }
+  // the walk-in who walks back out
+  const xd = $('#xdot'), xt = $('#xtrail');
+  if (a1) {
+    const p = walker.pos(t);
+    S.dot(xd, p, 13); xd.setAttribute('opacity', t > 1.5 && t < 4.0 ? 1 : 0);
+    xt.setAttribute('d', S.d(walker.trail(t)));
+    xt.setAttribute('opacity', (0.7 * (1 - P(t, 4.1, 0.6))).toFixed(3));
+    const q = $('#q'), qp = P(t, 2.52, 0.3, 'back') * (1 - P(t, 2.95, 0.2));
+    q.setAttribute('x', p[0] + 34); q.setAttribute('y', p[1] - 22); q.setAttribute('opacity', qp.toFixed(3));
+  } else { xd.setAttribute('opacity', 0); xt.setAttribute('opacity', 0); $('#q').setAttribute('opacity', 0); }
+  // her: the rose dot
+  const me = $('#me'), mg = $('#meGlow'), tr = $('#trail'), line = $('#line');
+  const W = a1 ? rose1 : rose2, mp = W.pos(t);
+  const on = a1 ? t > 5.28 : t > 37.5;
+  S.dot(me, mp, 15 * (a1 ? 1 : 1 - P(t, 39.35, 0.3))); me.setAttribute('opacity', on ? 1 : 0);
+  S.dot(mg, mp); mg.setAttribute('opacity', on ? (a1 ? 1 : 1 - P(t, 39.35, 0.3)) : 0);
+  const [r1, o1] = S.ring(t, a1 ? 6.0 : 39.05, 0.7, 16, a1 ? 46 : 70), [r2, o2] = S.ring(t, a1 ? 6.25 : 39.25, 0.7, 16, a1 ? 46 : 70);
+  const rc = a1 ? [636, 814] : mp;
+  [[$('#ring1'), r1, o1], [$('#ring2'), r2, o2]].forEach(([el, r, o]) => { el.setAttribute('cx', rc[0]); el.setAttribute('cy', rc[1]); el.setAttribute('r', r.toFixed(1)); el.setAttribute('opacity', o.toFixed(3)); });
+  if (a1) { tr.setAttribute('d', S.d(W.trail(t))); tr.style.opacity = 1; line.style.opacity = 0; }
+  else {
+    const ms = P(t, 39.45, 1.0, 'io3');
+    const world = $('#world'), fade = 1 - P(t, 39.2, 0.7, 'io3');
+    world.style.opacity = fade; $('#people').style.opacity = fade;
+    if (t < 39.45) { tr.setAttribute('d', S.d(W.trail(t))); tr.style.opacity = 1; line.style.opacity = 0; }
+    else { tr.style.opacity = 0; line.style.opacity = 1; line.setAttribute('d', S.d(S.straighten(S.thin(W.all().map(cam.map), 2), ms, S.WM.x0, S.WM.x1, S.WM.y))); }
+  }
+  if (a1) { $('#world').style.opacity = 1; $('#people').style.opacity = 1; }
+  // fades between the drawing and the footage
+  pl.style.opacity = a1 ? (1 - P(t, 6.95, 0.45, 'io3')).toFixed(3) : P(t, 37.35, 0.45).toFixed(3);
+}
+
+// ── Footage ────────────────────────────────────────────────────────────
+function tapFx(el, t, list, dur = 0.5) {
   let best = null;
-  for (const [dev, ms, x, y] of list) { const a = vidAt(ms / 1000) - 0.05; if (t >= a && t < a + 0.5) best = [a, x, y]; }
+  for (const [a, x, y] of list) if (t >= a - 0.06 && t < a + dur) best = [a, x, y];
   if (!best) { el.style.opacity = 0; return; }
-  const q = (t - best[0]) / 0.5;
-  el.style.left = (best[1] * sx) + 'px'; el.style.top = (best[2] * sy + oy) + 'px';
-  el.style.opacity = (q < 0.25 ? 1 : 1 - (q - 0.25) / 0.75).toFixed(3);
-  el.style.transform = `scale(${(0.7 + q * 0.6).toFixed(3)})`;
+  const q = (t - best[0] + 0.06) / (dur + 0.06);
+  el.style.left = best[1] + 'px'; el.style.top = best[2] + 'px';
+  el.style.opacity = (q < 0.3 ? 1 : 1 - (q - 0.3) / 0.7).toFixed(3);
+  el.style.transform = `scale(${(0.6 + q * 0.9).toFixed(3)})`;
+}
+/** A whip: returns x offset for a device leaving (dir -1) or arriving, and the blur it carries. */
+const whipOut = (t, a, d = 0.28) => { const p = E.in3(cl((t - a) / d)); return [-1300 * p, p > 0 && p < 1 ? 60 * Math.sin(Math.PI * p) : 0]; };
+const whipIn = (t, a, d = 0.32) => { const p = E.out3(cl((t - a) / d)); return [1300 * (1 - p), p > 0 && p < 1 ? 60 * Math.sin(Math.PI * p) : 0]; };
+function blur(el, px) { if (px > 0.5) { el.style.filter = 'url(#mb)'; $('#mbg').setAttribute('stdDeviation', `${px.toFixed(1)} 0`); } else el.style.filter = ''; }
+
+async function footage(t) {
+  const g = $('#g'), b = $('#b'), tv = $('#tv');
+  const jobs = [];
+  let gOn = false, bOn = false, tvOn = false, glowX = 540, glowO = 0;
+  let gc = 0, bc = 0, tc = 0;
+  blur(g, 0); blur(b, 0); blur(tv, 0);
+  g.style.opacity = b.style.opacity = tv.style.opacity = 1;
+
+  // Her phone: the scan, joining, 3rd in line
+  if (t >= 6.8 && t < 16.0) {
+    gOn = true; gc = lin(MAP.g1, t);
+    const [wx, wb] = whipOut(t, 15.55);
+    placePh(g, camAt(GCAM, t), { dx: wx, ry: -3 * Math.sin(t * 0.7), rx: 1.5 * Math.sin(t * 0.5) });
+    blur(g, wb);
+    g.style.opacity = P(t, 6.95, 0.45, 'io3').toFixed(3);
+    glowO = 1;
+  }
+  // The nail tech's phone
+  if (t >= 15.6 && t < 22.45) {
+    bOn = true; bc = lin(MAP.b1, t);
+    const [ix, ib] = whipIn(t, 15.68), [ox, ob] = whipOut(t, 21.9);
+    placePh(b, camAt(BCAM, t), { dx: ix + ox, ry: 3 * Math.sin(t * 0.6), rx: 1.2 * Math.sin(t * 0.45) });
+    blur(b, ib + ob); glowO = 1;
+  }
+  // Her phone again: the text
+  if (t >= 21.95 && t < 26.4) {
+    gOn = true; gc = lin(MAP.g2, t);
+    const [ix, ib] = whipIn(t, 22.02), [ox, ob] = whipOut(t, 25.95);
+    placePh(g, camAt(GCAM, t), { dx: ix + ox, ry: -3 * Math.sin(t * 0.7), rx: 1.5 * Math.sin(t * 0.5) });
+    blur(g, ib + ob); glowO = 1;
+  }
+  // The screen
+  if (t >= 26.0 && t < 30.35) {
+    tvOn = true; tc = lin(MAP.tv, t);
+    const [ix, ib] = whipIn(t, 26.08);
+    const out = P(t, 29.95, 0.35, 'in3');
+    placeTv(tv, camAt(TVCAM, t), { dx: ix, dy: out * 700, ry: 10 - 7 * P(t, 26.2, 4.2, 'io3'), rx: 3 });
+    blur(tv, ib); tv.style.opacity = (1 - out).toFixed(3); glowO = 0.8;
+  }
+  // Both phones: Call, her turn, Seat
+  let mapB = null, mapG = null;
+  if (t >= 29.95 && t < 38.0) {
+    gOn = bOn = true; gc = bc = lin(MAP.sp, t);
+    const rise = 1 - P(t, 30.0, 0.5, 'out3'), fall = P(t, 37.4, 0.5, 'in3');
+    const em = P(t, T_TURN - 0.1, 0.6, 'io3') * (1 - P(t, 35.6, 0.8, 'io3'));
+    const sb = 0.72 - 0.04 * em, sg = 0.72 + 0.06 * em;
+    mapB = placePh(b, [195, 422, sb, 292 - 22 * em, 1215], { dy: rise * 1100 + fall * 1100, ry: 11, rx: 2 });
+    mapG = placePh(g, [195, 422, sg, 790 + 14 * em, 1215], { dy: rise * 1100 + fall * 1100, ry: -11, rx: 2 });
+    glowO = 0.9; glowX = 540 + 200 * em;
+  }
+  g.style.display = gOn ? '' : 'none'; b.style.display = bOn ? '' : 'none'; tv.style.display = tvOn ? '' : 'none';
+
+  if (gOn) jobs.push(setImg($('#gI'), frameAt('g', gc)));
+  if (bOn) jobs.push(setImg($('#bI'), frameAt('b', bc)));
+  if (tvOn) { const f = frameAt('tv', tc); jobs.push(setImg($('#tvI'), f)); jobs.push(setImg($('#tvR'), f)); }
+
+  // Her camera at the start
+  const cam = $('#cam');
+  const camOut = P(t, 9.15, 0.3, 'io3');
+  cam.style.display = gOn && camOut < 1 ? '' : 'none';
+  cam.style.opacity = (1 - camOut).toFixed(3);
+  if (gOn && camOut < 1) {
+    const wob = Math.sin(t * 2.3) * 2.4, wob2 = Math.cos(t * 1.9) * 1.8, z = 1.08 - 0.08 * P(t, 6.9, 1.4, 'out3');
+    $('#poster').style.transform = `translate(${wob.toFixed(1)}px,${wob2.toFixed(1)}px) scale(${z.toFixed(4)}) rotate(${(-1.4 + Math.sin(t) * 0.5).toFixed(2)}deg)`;
+    const lock = P(t, 7.6, 0.4, 'io3'), size = 180 - 70 * lock;
+    const qx = 30 + 330 * 0.5 + wob, qy = 140 + 467 * 0.5 + wob2;
+    const qb = $('#qrb');
+    qb.style.left = (qx - size / 2).toFixed(1) + 'px'; qb.style.top = (qy - size / 2 + 8).toFixed(1) + 'px';
+    qb.style.width = qb.style.height = size.toFixed(1) + 'px'; qb.style.opacity = P(t, 7.4, 0.2);
+    $('#camLbl').style.opacity = P(t, 7.95, 0.2);
+    const pi = P(t, 8.0, 0.3, 'out3');
+    $('#pill').style.opacity = pi; $('#pill').style.transform = `translateX(-50%) translateY(${((1 - pi) * 12).toFixed(1)}px)`;
+  }
+  // Taps
+  if (t > 8.45 && t < 9.0) tapFx($('#gTap'), t, [[8.55, 195, 686]]);
+  else if (t < 16) tapFx($('#gTap'), t, TAPS.g1);
+  else $('#gTap').style.opacity = 0;
+  tapFx($('#bTap'), t, t < 29 ? TAPS.b1 : TAPS.sp);
+
+  // Priya's row on the board, and on the screen once the line moves up
+  const hb = P(t, 16.9, 0.3) * (1 - P(t, 17.42, 0.25));
+  $('#bHl').style.opacity = bOn ? hb.toFixed(3) : 0;
+  const T_TV = inv(MAP.tv, 33.31), th = P(t, T_TV + 0.05, 0.3) * (1 - P(t, 29.9, 0.3));
+  $('#tvHl').style.opacity = th.toFixed(3);
+  $('#tvHlI').style.transform = `scaleX(${P(t, T_TV + 0.1, 0.5, 'io3').toFixed(3)})`;
+  // Her text
+  const note = $('#note'), ni = P(t, T_NOTE, 0.4, 'out3') * (1 - P(t, T_NOTE + 2.3, 0.35, 'io3'));
+  note.style.opacity = gOn ? cl(ni * 1.5).toFixed(3) : 0;
+  note.style.transform = `translateY(${((1 - ni) * -60).toFixed(1)}px)`;
+
+  // Status bar on the light page
+  const light = gc >= gState('called') && gc < gState('seated');
+  $('#gSb').classList.toggle('dark', gOn && light && camOut >= 1);
+  $('#g .scr').style.background = light ? '#F1EEE7' : '#0B0B0B';
+  // Glare moves with the device
+  $('#gGl').style.backgroundPosition = `${(50 + 30 * Math.sin(t * 0.7)).toFixed(1)}% 0`;
+  $('#bGl').style.backgroundPosition = `${(50 + 30 * Math.sin(t * 0.6 + 1)).toFixed(1)}% 0`;
+  // Her turn: a flash on her screen
+  $('#gFl').style.opacity = (0.45 * (1 - P(t, T_TURN, 0.5))).toFixed(3) * (t >= T_TURN ? 1 : 0);
+
+  // The tap on the nail tech's phone reaching hers
+  const arcP = $('#arcP'), arcD = $('#arcD'), arcG = $('#arcG'), arcR = $('#arcR');
+  if (mapB && t > T_CALLP - 0.05 && t < T_TURN + 0.9) {
+    const A = mapB(195, 496), B = mapG(195, 330);
+    const C = [(A[0] + B[0]) / 2, Math.min(A[1], B[1]) - 330];
+    const pts = []; for (let i = 0; i <= 48; i++) { const u = i / 48, v = 1 - u; pts.push([v * v * A[0] + 2 * v * u * C[0] + u * u * B[0], v * v * A[1] + 2 * v * u * C[1] + u * u * B[1]]); }
+    const p = P(t, T_CALLP + 0.05, T_TURN - T_CALLP - 0.12, 'io3');
+    const n = Math.max(1, Math.round(p * 48));
+    const tail = Math.max(0, n - 22);
+    arcP.setAttribute('d', S.d(pts.slice(tail, n + 1)));
+    const fade = 1 - P(t, T_TURN, 0.35);
+    arcP.setAttribute('opacity', (0.9 * fade).toFixed(3));
+    const hd = pts[n];
+    [arcD, arcG].forEach((el) => { el.setAttribute('cx', hd[0].toFixed(1)); el.setAttribute('cy', hd[1].toFixed(1)); el.setAttribute('opacity', (p < 1 ? 1 : 0)); });
+    const [rr, ro] = S.ring(t, T_TURN - 0.05, 0.8, 30, 260);
+    arcR.setAttribute('cx', B[0].toFixed(1)); arcR.setAttribute('cy', B[1].toFixed(1)); arcR.setAttribute('r', rr.toFixed(1)); arcR.setAttribute('opacity', ro.toFixed(3));
+  } else { [arcP, arcD, arcG, arcR].forEach((el) => el.setAttribute('opacity', 0)); }
+
+  // Background glow follows the hero
+  const gl = $('#glow');
+  gl.style.opacity = (glowO * (0.75 + 0.25 * Math.sin(t * 1.3))).toFixed(3);
+  gl.style.backgroundPosition = `${((glowX - 540) / 10).toFixed(1)}px 0`;
+  await Promise.all(jobs.filter(Boolean));
+}
+
+// ── End card ───────────────────────────────────────────────────────────
+$('#finWrap').innerHTML = S.fin({ cta: '&nbsp;' });
+function endCard(t) {
+  const on = t > 39.4;
+  $('#end').style.display = on ? '' : 'none';
+  if (!on) return;
+  S.finAnim(t, 40.25);
+  K.show($('#offer'), t, 41.4, 0.7, { y: 30 });
+  K.show($('#by'), t, 42.0, 0.6, { y: 20 });
+  $('#scrim').style.opacity = 1 - P(t, 39.4, 0.5);
 }
 
 async function renderAt(t) {
-  const c = capAt(t);
-  await Promise.all([setImg($('#gImg'), frameAt('g', c)), setImg($('#bImg'), frameAt('b', c)), setImg($('#tvImg'), frameAt('tv', c))]);
-
-  // Captions: crossfade between two layers
-  let k = 0; for (let i = 0; i < CAPS.length; i++) if (c >= CAPS[i][0]) k = i;
-  const a = vidAt(CAPS[k][0]), q = k ? P(t, a, 0.35, ease) : P(t, 0.15, 0.5, ease);
-  const A = $('#capA'), B = $('#capB');
-  const curHtml = CAPS[k][1], prevHtml = k ? CAPS[k - 1][1] : '';
-  if (A.innerHTML !== curHtml) A.innerHTML = curHtml;
-  if (B.innerHTML !== prevHtml) B.innerHTML = prevHtml;
-  A.style.opacity = q; A.style.transform = `translateY(${((1 - q) * 14).toFixed(1)}px)`;
-  B.style.opacity = 1 - q; B.style.transform = `translateY(${(-q * 14).toFixed(1)}px)`;
-
-  for (const d of ['g', 'b', 'tv']) $('#' + d).style.opacity = (0.35 + 0.65 * focusOf(d, t)).toFixed(3);
-
-  // Taps (CSS px of the recorded pages → our screens)
-  const s = 450 / 390;
-  tapFx($('#tapG'), t, TL.taps.filter((x) => x[0] === 'g'), s, s, 52);
-  tapFx($('#tapB'), t, TL.taps.filter((x) => x[0] === 'b'), s, s, 52);
-
-  // The scan: camera on the poster, the code is found, she taps the link
-  const cam = $('#cam');
-  const camOut = P(t, 2.25, 0.35, ease);
-  cam.style.opacity = 1 - camOut;
-  cam.style.display = camOut >= 1 ? 'none' : '';
-  const z = 1.06 - 0.06 * P(t, 0, 1.4, out3);
-  const wob = Math.sin(t * 2.1) * 3, wob2 = Math.cos(t * 1.7) * 2;
-  $('#poster').style.transform = `translate(${wob.toFixed(1)}px, ${wob2.toFixed(1)}px) scale(${z.toFixed(4)}) rotate(${(-1.2 + Math.sin(t) * 0.4).toFixed(2)}deg)`;
-  const lock = P(t, 0.55, 0.45, ease);
-  const box = $('#qrbox');
-  const qx = 30 + 390 * 0.501 + wob, qy = 150 + 552 * 0.501 + wob2;   // poster centre of the code
-  const size = 260 - 100 * lock;
-  box.style.left = (qx - size / 2).toFixed(1) + 'px'; box.style.top = (qy - size / 2 + 10).toFixed(1) + 'px';
-  box.style.width = box.style.height = size.toFixed(1) + 'px';
-  box.style.opacity = P(t, 0.35, 0.25);
-  $('#camlbl').style.opacity = P(t, 0.9, 0.2);
-  const pill = $('#pill');
-  const pi = P(t, 0.95, 0.3, out3);
-  pill.style.opacity = pi; pill.style.transform = `translateX(-50%) translateY(${((1 - pi) * 16).toFixed(1)}px)`;
-  // her tap on the link
-  const tg = $('#tapG');
-  if (t > 1.75 && t < 2.25) { const qq = (t - 1.75) / 0.5; tg.style.left = '225px'; tg.style.top = '785px'; tg.style.opacity = (1 - qq).toFixed(3); tg.style.transform = `scale(${(0.7 + qq * 0.6).toFixed(3)})`; }
-
-  // Her one text, the moment the ticket says "Head back now"
-  const nt = vidAt(23.85), note = $('#note');
-  const ni = P(t, nt, 0.4, out3) * (1 - P(t, nt + 3.4, 0.35, ease));
-  if (!$('#noteTx').innerHTML) $('#noteTx').innerHTML = NEAR_TEXT;
-  note.style.opacity = clamp(ni * 1.4);
-  note.style.transform = `translateY(${((1 - ni) * -70).toFixed(1)}px)`;
-
-  // The "It's your turn" page is light: dark status bar text
-  const lightPage = c >= 37.06 && c < 42.25;
-  $('#gBar').classList.toggle('light', lightPage);
-  $('#g .scr').style.background = lightPage ? '#F1EEE7' : '#0B0B0B';
-
-  // End card
-  const e = P(t, END_AT, 0.7, ease);
-  $('#end').style.opacity = e;
-  $('#ul').style.transform = `scaleX(${P(t, END_AT + 0.5, 0.9, ease).toFixed(3)})`;
-  $('#end .of').style.opacity = P(t, END_AT + 1.1, 0.6);
-  $('#end .by').style.opacity = P(t, END_AT + 1.5, 0.6);
+  const fi = Math.round(t * 30);
+  $('#grain').style.backgroundPosition = `${(fi * 73) % 256}px ${(fi * 151) % 256}px`;
+  plan(t);
+  words(t);
+  endCard(t);
+  if (t <= 39.4) $('#scrim').style.opacity = 1;
+  await footage(t);
 }
 
+// For the sound: every cue in video seconds
+window.CUES = {
+  walkIn: 1.55, door: 2.15, q: 2.52, walkOut: 3.0, money: 4.14, rose: 5.3, scan: 6.0, zoom: 6.15, lock: 7.6, pill: 8.0, link: 8.55, reveal: 9.15,
+  gTaps: TAPS.g1.map((x) => x[0]), punch: 13.62, whips: [15.55, 21.9, 25.95], bTaps: [...TAPS.b1, ...TAPS.sp].map((x) => x[0]),
+  boardSees: 16.95, note: T_NOTE, tvMove: inv(MAP.tv, 33.31), rise: 30.0, call: T_CALLP, turn: T_TURN, seat: TAPS.sp[2] ? TAPS.sp[2][0] : 35.0, seated: T_SEATED,
+  plan2: 37.4, sit: 39.05, line: 39.45, fin: 40.25, offer: 41.4, end: DUR,
+};
 window.DUR = DUR;
 window.renderAt = renderAt;
 (async () => {
-  TL = window.TLDATA;
   const q = new URLSearchParams(location.search);
-  if (q.has('t')) await renderAt(+q.get('t'));
-  else if (!q.has('render')) { const t0 = performance.now(); (function loop() { renderAt(((performance.now() - t0) / 1000) % DUR).then(() => requestAnimationFrame(loop)); })(); }
-  window.READY = true;
+  if (q.has('t')) { await document.fonts.ready; await renderAt(+q.get('t')); }
+  else if (q.has('cover')) { await document.fonts.ready; await renderAt(33.6); }
+  else if (!q.has('render')) { await document.fonts.ready; const t0 = performance.now(); (function loop() { renderAt(((performance.now() - t0) / 1000) % DUR).then(() => requestAnimationFrame(loop)); })(); }
 })();
 </script>
 </body>

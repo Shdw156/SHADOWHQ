@@ -1120,39 +1120,79 @@ def film_14():
 # ---------------------------------------------------------------- the 45-second demo (marketing/sales)
 
 def film_demo():
-    """The live demo: her phone, the nail tech's phone and the screen, all moving together. Timings come
-    from the recording (marketing/sales/demo/sound.json), so the sound lands on every real tap."""
+    """The 45-second sales film (marketing/sales/demo/compose.html). Every cue comes from the page itself
+    (window.CUES, saved to marketing/sales/demo/sound.json), so each hit lands on the real cut or tap."""
     import json
-    cue = json.load(open(os.path.join(HERE, '..', '..', 'sales', 'demo', 'sound.json')))
-    D = 45.0
+    c = json.load(open(os.path.join(HERE, '..', '..', 'sales', 'demo', 'sound.json')))
+    D = c['end']
     M = Mix(D)
-    M.put(street(D), 0, 0.010, bus='amb', rev=0)
-    st = {s: t for t, s, _ in reversed(cue['states'])}     # first time each state appears
-    pos = {p: t for t, _, p in reversed(cue['states'])}
-    near, first, called, seated_at, end = st['near'], pos[1], st['called'], st['seated'], cue['end']
-    # The scan: the code is found, she taps the link
-    M.put(pad(EM9, 8.6, fc=1000, a=0.6, r=0.4), 0, 0.5, bus='music', rev=0.35)
-    M.put(scan(), 0.85, 0.10, pan=-0.3, rev=0.2)
-    ping(M, 1.0, 'G5', 0.07, pan=-0.3)
-    taps(M, 1.95, pan=-0.3)
-    typing(M, 4.0, 5.3, 0.04)
-    typing(M, 5.65, 7.55, 0.04)
-    for dev, t in cue['taps']:
-        taps(M, t, pan=-0.3 if dev == 'g' else 0.3, g=0.18)
-    booked_chime(M, st['waiting'] + 0.02, 0.18)                    # 3rd in line
-    # The board and the screen update by themselves
-    M.put(pad(CMAJ9, near - 8.5 + 0.3, fc=1300, a=0.5, r=0.4, air=0.4), 8.5, 0.42, bus='music', rev=0.35)
-    for t in cue['tv']:
-        M.put(bell(m('D6'), 1.4, 0.5), t, 0.035, pan=0.0, rev=0.4)  # the screen refreshes
-    pulse(M, 15.0, called, [(15.0, m('C2')), (near, m('D2')), (first, m('E2'))], kick_g=0.32, bass_g=0.12, eighths=False)
-    the_text(M, near)                                              # her one text
-    M.put(pad(D69, called - near, fc=1400, a=0.3, r=0.4, air=0.5), near + 0.6, 0.40, bus='music', rev=0.35)
-    place_moves(M, (first,), ('A5',))                              # 1st: you're next
-    M.put(riser(0.8, 400, 5000), called - 0.8, 0.08, rev=0.1)
-    ping(M, called, 'B5', 0.10, pan=-0.3)                          # it's her turn
-    M.put(pad(GADD9, seated_at - called + 0.2, fc=1500, a=0.2, r=0.3, air=0.5), called, 0.40, bus='music', rev=0.35)
-    seated(M, seated_at)
-    ending(M, end - 0.4, end + 0.1, end + 0.6, D)
+    M.put(street(D), 0, 0.008, bus='amb', rev=0)
+
+    # 1 · Saturday, full: low and tense, a clock in the background
+    M.put(pad(EMLOW, 5.6, fc=650, a=0.4, r=0.6), 0, 0.5, bus='music', rev=0.35)
+    M.put(sub(m('E1'), 5.4, 0.3, 0.8), 0, 0.18, bus='low', rev=0)
+    for x in grid(0.25, 5.2, 0.5):
+        M.put(tick(abs(x - round(x)) < 1e-6), x, 0.05, pan=0.3, rev=0.05)
+    M.put(shop_bell(), c['door'], 0.16, pan=-0.2, rev=0.35)          # she walks in
+    ping(M, c['q'], 'D5', 0.06, pan=-0.1)                              # looks around
+    sigh(M, c['walkOut'] + 0.05, 0.11, pan=0.1)                        # and gives up
+    thud(M, c['money'], 0.30)                                          # money out the door
+    M.put(sub(m('E1'), 1.2, 0.01, 0.8), c['money'], 0.22, bus='low', rev=0)
+
+    # 2 · Now: she scans the poster, the camera dives in
+    M.put(pad(CMAJ9, 4.2, fc=1500, a=0.5, r=0.4, air=0.6), c['rose'], 0.42, bus='music', rev=0.4)
+    ping(M, c['scan'], 'G5', 0.10, pan=0.2)
+    M.put(riser(c['reveal'] - c['zoom'] - 0.9, 250, 6000, tone=(m('G4'), m('D5'))), c['zoom'], 0.14, rev=0.2)
+    M.put(whoosh(0.5), c['reveal'] - 2.0, 0.10, rev=0.1)
+    M.put(scan(), c['lock'], 0.12, pan=-0.1, rev=0.2)
+    ping(M, c['pill'], 'E6', 0.05, pan=-0.1)
+    taps(M, c['link'], pan=-0.1, g=0.22)
+    M.put(whoosh(0.5, up=False), c['reveal'] - 0.05, 0.12, rev=0.1)
+
+    # 3 · The beat: from the moment the phone appears to the moment she sits
+    beat_a, beat_b = 9.5, c['plan2']
+    roots = [(beat_a, m('C2')), (c['punch'], m('E2')), (17.4, m('C2')), (c['whips'][1], m('D2')), (c['whips'][2], m('E2')), (c['rise'], m('C2')), (c['turn'], m('G2'))]
+    pulse(M, beat_a, 17.4, roots, kick_g=0.42, bass_g=0.14, eighths=False)
+    pulse(M, 17.4, c['whips'][1], roots, kick_g=0.48, bass_g=0.16, eighths=True)    # the taps: busier
+    pulse(M, c['whips'][1], beat_b, roots, kick_g=0.42, bass_g=0.14, eighths=False)
+    for (a, b, ch_, fc) in [(9.2, c['punch'], CMAJ9, 1300), (c['punch'], 17.4, EM9, 1400), (17.4, c['whips'][1], CMAJ9, 1500),
+                            (c['whips'][1], c['whips'][2], D69, 1500), (c['whips'][2], c['rise'], EM9, 1400), (c['rise'], c['turn'], CMAJ9, 1300),
+                            (c['turn'], beat_b, GADD9, 1700)]:
+        M.put(pad(ch_, b - a + 0.5, fc=fc, a=0.15, r=0.5, air=0.5), a, 0.30, bus='music', rev=0.38)
+
+    # her taps, and typing in between
+    taps(M, *c['gTaps'], pan=-0.15, g=0.20)
+    typing(M, c['gTaps'][0] + 0.15, c['gTaps'][1] - 0.1, 0.045)
+    typing(M, c['gTaps'][1] + 0.15, c['gTaps'][1] + 0.75, 0.045)
+    M.put(drop(), c['punch'], 0.5, bus='low', rev=0.25)                # 3rd in line
+    booked_chime(M, c['punch'] + 0.02, 0.22)
+    for w in c['whips']:
+        M.put(whoosh(0.4), w - 0.05, 0.12, rev=0.08)
+    ping(M, c['boardSees'], 'B5', 0.08, pan=0.2)
+
+    # the nail tech's taps: Finished, Call, Seat each ring a note
+    for i, t in enumerate(c['bTaps']):
+        taps(M, t, pan=0.15, g=0.24)
+        M.put(pluck(m(('E5', 'G5', 'B5')[i % 3]), 1.8, 0.9), t, 0.12, pan=(-0.2, 0, 0.2)[i % 3], rev=0.35)
+
+    # 4 · The one text
+    the_text(M, c['note'], hold=1.6)
+    # 5 · The screen moves up
+    place_moves(M, (c['tvMove'],), ('A5',))
+    M.put(bell(m('E6'), 1.6, 0.6), c['tvMove'] + 0.12, 0.05, pan=0.2, rev=0.4)
+    # 6 · Call: the tap travels, her phone lights up
+    M.put(whoosh(0.5), c['rise'] - 0.05, 0.10, rev=0.1)
+    M.put(riser(c['turn'] - c['call'], 600, 7000, tone=(m('B4'), m('B5'))), c['call'], 0.16, rev=0.25)
+    M.put(impact(2.5), c['turn'], 0.45, rev=0.3, bus='low')
+    ping(M, c['turn'], 'B5', 0.12, pan=0.2)
+    M.put(bell(m('D6'), 2.2, 0.9), c['turn'] + 0.09, 0.08, pan=0.25, rev=0.4)
+    seated(M, c['seated'])
+
+    # 7 · The room again, then the name
+    M.put(pad(D69, c['line'] - c['plan2'] + 0.5, fc=1400, a=0.3, r=0.5, air=0.6), c['plan2'], 0.40, bus='music', rev=0.4)
+    M.put(whoosh(0.5, up=False), c['plan2'] - 0.1, 0.09, rev=0.1)
+    ping(M, c['sit'], 'G5', 0.08, pan=0.25)
+    ending(M, c['line'] - 0.3, c['line'], c['fin'], D)
     return M
 
 

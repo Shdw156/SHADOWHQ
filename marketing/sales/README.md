@@ -4,7 +4,9 @@
 
 `chairline-demo-45s.mp4` (1080 × 1920, with sound) and `chairline-demo-cover.png`.
 
-It's a real recording of the real app on three screens at once: a client scans the door poster and joins, the nail tech taps Finished, Call and Seat, the screen updates by itself, she gets her one "nearly up" text, then her turn, then she's seated. It ends on the founding offer.
+It opens on the problem: a full salon on a Saturday, someone walks in and walks straight back out. Then the fix, using real recordings of the app: a client scans the door poster and joins on her phone, close-ups of "3rd in line", the nail tech's three taps (Finished, Call, Seat), her one "nearly up" text and the TV screen updating. Then one tap on the nail tech's phone tells her phone it's her turn. It ends where it started, with nobody waiting in the doorway, then the founding offer.
+
+The salon, names and times in it are a demo shop running on a local copy of the app.
 
 How to use it:
 - **In the salon:** have it saved on your phone (in Photos, not a link) so it plays with no signal. Turn the sound on, turn the brightness up, hand them the phone.
@@ -51,8 +53,9 @@ Only needed if the app's screens change. Everything runs on a local copy of the 
 
 1. Start the app locally: `npx wrangler dev --test-scheduled --port 8787 --var APP_DOMAIN:chairline.shdw.studios`
 2. `node marketing/sales/demo/setup.cjs` builds the "Your Salon" demo shop (3 nail techs, 5 clients).
-3. `node marketing/sales/demo/capture.cjs` records the three screens into `demo/cap/` (not committed, about 400 MB).
-4. `node marketing/sales/demo/poster.cjs` saves the door poster for the scan at the start.
-5. Update the code in `NEAR_TEXT` in `compose.html` to the new ticket's code, then copy the sound timings into `demo/sound.json`.
-6. `node marketing/social/render.cjs video marketing/sales/demo/compose.html marketing/sales/chairline-demo-45s.mp4`
-7. `python3 marketing/social/sound/score.py demo` adds the sound.
+3. `node marketing/sales/demo/capture.cjs` records the three screens into `demo/cap/` (not committed, about 450 MB).
+4. `node marketing/sales/demo/poster.cjs` saves the door poster for the scan.
+5. Put the new ticket's code in `NEAR` in `compose.html`. Check the camera keys (`GCAM`, `BCAM`, `TVCAM`) and the maps in `MAP` still line up with the new recording's timings.
+6. `node marketing/sales/demo/cues.cjs` saves the sound cues to `demo/sound.json`.
+7. `node marketing/social/render.cjs video marketing/sales/demo/compose.html marketing/sales/chairline-demo-45s.mp4 33.4 marketing/sales/chairline-demo-cover.png`
+8. `python3 marketing/social/sound/score.py demo` adds the sound.

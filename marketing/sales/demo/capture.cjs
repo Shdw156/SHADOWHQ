@@ -23,7 +23,7 @@ async function cast(page, name, maxWidth, maxHeight) {
     frames.push([t, file]);
     cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
   });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth, maxHeight, everyNthFrame: 2 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth, maxHeight, everyNthFrame: 1 });
   return { frames, stop: () => cdp.send('Page.stopScreencast').catch(() => {}) };
 }
 async function tap(dev, page, loc) {
@@ -40,13 +40,15 @@ async function refreshG(g) { const w = gLast + 5200 - now(); if (w > 0) await sl
 const smooth = (p, y) => p.evaluate((y) => window.scrollTo({ top: y, behavior: 'smooth' }), y);
 
 (async () => {
-  // Real pixel density in the recording: the window itself is a 390×844 phone at 2.4×, and the TV is 1600×900 at 1.2×.
-  const browser = await chromium.launch({ args: ['--window-size=390,844', '--force-device-scale-factor=2.4'] });
+  // Real pixel density in the recording: the window itself is a 390×844 phone at 3.6×, and the TV is 1600×900 at 1.2×.
+  // Each phone gets its own browser, so the two screencasts don't share one renderer and drop frames.
+  const phoneArgs = { args: ['--window-size=390,844', '--force-device-scale-factor=3.6'] };
+  const browser = await chromium.launch(phoneArgs), boardBrowser = await chromium.launch(phoneArgs);
   const tvBrowser = await chromium.launch({ args: ['--window-size=1600,900', '--force-device-scale-factor=1.2'] });
   const ua = devices['iPhone 13'].userAgent;
   const errs = [];
   const g = await (await browser.newContext({ viewport: null, userAgent: ua })).newPage();
-  const b = await (await browser.newContext({ viewport: null, userAgent: ua })).newPage();
+  const b = await (await boardBrowser.newContext({ viewport: null, userAgent: ua })).newPage();
   const tv = await (await tvBrowser.newContext({ viewport: null })).newPage();
   for (const [n, p] of [['g', g], ['b', b], ['tv', tv]]) {
     p.on('pageerror', (e) => errs.push(n + ': ' + e.message));
@@ -71,7 +73,7 @@ const smooth = (p, y) => p.evaluate((y) => window.scrollTo({ top: y, behavior: '
   await g.goto(BASE + '/s/yoursalon');
   await sleep(2500);
   T0 = Date.now();
-  const cg = await cast(g, 'g', 2000, 3000), cb = await cast(b, 'b', 2000, 3000), ct = await cast(tv, 'tv', 1920, 1080);
+  const cg = await cast(g, 'g', 1500, 3200), cb = await cast(b, 'b', 1500, 3200), ct = await cast(tv, 'tv', 1920, 1080);
   await sleep(2500); mark('start');
 
   // 1. She joins
@@ -131,5 +133,5 @@ const smooth = (p, y) => p.evaluate((y) => window.scrollTo({ top: y, behavior: '
   fs.writeFileSync(`${DIR}/timeline.json`, JSON.stringify(tl, null, 1));
   fs.writeFileSync(`${DIR}/timeline.js`, 'window.TLDATA=' + JSON.stringify(tl) + ';');   // compose.html reads this (works from file://)
   console.log('frames', cg.frames.length, cb.frames.length, ct.frames.length, 'errors', errs);
-  await browser.close(); await tvBrowser.close();
+  await browser.close(); await boardBrowser.close(); await tvBrowser.close();
 })().catch((e) => { console.error(e); process.exit(1); });
