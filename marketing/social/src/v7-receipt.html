@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>V7 · The receipt</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  /* The money, told with two till receipts: the walk-in who left, and a month of Chairline.
+     The price is an example and says so on screen. */
+  .grp { position: absolute; left: 200px; width: 680px; transform-origin: 50% 0; }
+  .slot { position: absolute; left: 0; top: 0; width: 680px; height: 28px; border-radius: 14px; background: #1E1E22; box-shadow: inset 0 -2px 0 #2C2C32; z-index: 2; }
+  .slot::after { content: ''; position: absolute; left: 30px; right: 30px; top: 13px; height: 3px; border-radius: 2px; background: #050506; }
+  .clip { position: absolute; left: 40px; top: 14px; width: 600px; overflow: hidden; padding-bottom: 30px; }
+  .rc { position: relative; width: 600px; background: var(--bone); color: #17171A; font-family: var(--mono); font-size: 28px; letter-spacing: .04em; padding: 54px 44px 40px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+  .rc::after { content: ''; position: absolute; left: 0; right: 0; bottom: -16px; height: 16px;
+    background: linear-gradient(135deg, var(--bone) 8px, transparent 0) 0 0 / 16px 16px, linear-gradient(225deg, var(--bone) 8px, transparent 0) 0 0 / 16px 16px; }
+  .rc .c { text-align: center; }
+  .rc .shop { font-family: var(--serif); font-size: 50px; letter-spacing: 0; line-height: 1; }
+  .rc .mk { display: inline-flex; width: 58px; height: 58px; border: 1.5px solid #17171A; border-radius: 50%; align-items: center; justify-content: center; font-family: var(--serif); font-size: 32px; margin-bottom: 14px; }
+  .rc .sub { margin-top: 12px; font-size: 22px; letter-spacing: .14em; color: #5E5C57; }
+  .rc .dash { margin: 26px 0; border-top: 2px dashed #A9A59C; }
+  .rc .r { display: flex; justify-content: space-between; line-height: 1.75; }
+  .rc .r span:last-child { color: #3A3935; }
+  .rc .tot { font-size: 40px; font-weight: 600; position: relative; }
+  .rc .tot .amt { position: relative; }
+  .rc .strike { position: absolute; left: -6px; right: -6px; top: 52%; height: 4px; background: var(--accent-b); transform-origin: 0 50%; }
+  .rc .zero { position: absolute; right: 0; top: 100%; font-size: 40px; font-weight: 600; color: var(--accent-b); }
+  .rc .fine { margin-top: 30px; text-align: center; font-size: 20px; letter-spacing: .16em; color: #7A776F; }
+  .stamp { position: absolute; left: 50%; top: 48%; padding: 10px 26px 12px; border: 7px solid var(--accent-b); border-radius: 14px; color: var(--accent-b); font-family: var(--sans); font-weight: 700;
+    font-size: 70px; letter-spacing: .04em; white-space: nowrap; mix-blend-mode: multiply; opacity: 0; }
+  .wm-r { font-family: var(--serif); font-size: 64px; letter-spacing: -.01em; line-height: 1; }
+  #beam { position: absolute; left: 90px; top: 1400px; width: 900px; height: 5px; border-radius: 3px; background: var(--text); transform-origin: 50% 50%; }
+  #pivot { position: absolute; left: 500px; top: 1405px; width: 0; height: 0; border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 64px solid #2A2A2F; }
+  #fine { position: absolute; left: 90px; right: 90px; top: 1520px; text-align: center; font-size: 24px; }
+  .item { position: absolute; left: 90px; width: 900px; height: 104px; display: flex; align-items: center; gap: 30px; font-size: 50px; }
+  .item svg { width: 50px; height: 50px; flex-shrink: 0; }
+  .item svg path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; }
+  .item .rl { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); transform-origin: 0 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="brand" style="left:90px;top:200px;display:flex;align-items:baseline;justify-content:space-between;width:900px">
+    <span class="serif" style="font-size:56px;line-height:1">Chairline</span><span class="label">Nail bars + hair salons · UK</span></div>
+  <div class="abs rule" id="brandRule" style="left:90px;top:286px;width:900px;color:var(--text)"></div>
+
+  <div class="abs h2" id="hA" style="left:90px;top:350px"><span class="ln"><span>Full bench.</span></span><span class="ln"><span class="it acc">She walks out.</span></span></div>
+  <div class="abs h2" id="hB" style="left:90px;top:350px"><span class="ln"><span>Chairline costs</span></span><span class="ln"><span class="it acc">£29 a month.</span></span></div>
+  <div class="abs h2" id="hC" style="left:90px;top:350px"><span class="ln"><span>Keep one walk-in</span></span><span class="ln"><span class="it acc">and it’s paid for.</span></span></div>
+
+  <div id="beam"></div><div id="pivot"></div>
+  <div class="grp" id="g1" style="top:640px"><div class="slot"></div><div class="clip"><div class="rc" id="r1">
+    <div class="c"><span class="mk">Y</span><div class="shop">Your Salon</div><div class="sub">SAT · 12:40 · WALK-IN</div></div>
+    <div class="dash"></div>
+    <div class="r"><span>1 × GEL MANICURE</span><span>30.00</span></div>
+    <div class="dash"></div>
+    <div class="r tot"><span>TOTAL</span><span class="amt" id="amt1">£30.00<i class="strike" id="strike"></i><span class="zero" id="zero">£0.00</span></span></div>
+    <div class="fine">EXAMPLE PRICE</div>
+    <div class="stamp" id="stamp">WALKED OUT</div>
+  </div></div></div>
+  <div class="grp" id="g2" style="top:640px"><div class="slot"></div><div class="clip"><div class="rc" id="r2">
+    <div class="c"><div class="wm-r">Chairline</div><div class="sub">1 MONTH · STARTER</div></div>
+    <div class="dash"></div>
+    <div class="r"><span>LIVE LINE + BOOKINGS</span><span>INCL.</span></div>
+    <div class="r"><span>200 TEXTS A MONTH</span><span>INCL.</span></div>
+    <div class="r"><span>SET UP WITH YOU</span><span>FREE</span></div>
+    <div class="r"><span>COMMISSION</span><span>0.00</span></div>
+    <div class="dash"></div>
+    <div class="r tot"><span>TOTAL</span><span>£29.00</span></div>
+    <div class="fine">NO APP FOR YOUR CLIENTS</div>
+  </div></div></div>
+  <div class="label" id="fine">Example only: one £30 set a month</div>
+
+  <div id="D">
+    <div class="abs label" id="dl" style="left:90px;top:370px">5 founding salons · Greater Manchester</div>
+    <div class="abs h1" id="dh" style="left:90px;top:440px;font-size:150px"><span class="ln"><span>The founding</span></span><span class="ln"><span class="it acc">offer.</span></span></div>
+    <div id="list"></div>
+  </div>
+  <div id="endWrap"></div>
+</div>
+<script>
+  const items = ['Free setup, done with you', 'First month free', 'Then £29 a month', 'No commission', 'Nothing charged automatically'];
+  K.$('#list').innerHTML = items.map((s, i) => `<div class="item" id="i${i}" style="top:${800 + i * 108}px">
+    <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg><span>${s}</span><i class="rl"></i></div>`).join('');
+  K.$('#endWrap').innerHTML = K.endCard({ cta: 'DM “FOUNDING” to join.', sub: '5 founding places · Greater Manchester' });
+
+  const BEAM = 1400, TILT = 5, Y0 = 760, S0 = 1.2;
+  window.CUES = { slot1: 0.6, print1: [0.8, 2.2], stamp: 2.75, strike: 3.15, zero: 3.35, slide: 4.25, slot2: 4.7, print2: [5.0, 6.6],
+    beam: 8.2, drop: 8.9, lift: 9.3, back: 9.45, tip: 9.7, items: items.map((_, i) => +(12.6 + i * 0.42).toFixed(2)), end: 16.0, dur: 20 };
+
+  // A thermal printer feeds in small jerks
+  const feed = (t, a, d, h) => Math.round(K.p(t, a, d, 'lin') * h / 12) * 12;
+
+  K.mount(20, (t) => {
+    const endOut = 1 - K.p(t, 15.7, 0.4);
+    K.show(K.$('#brand'), t, 0.1, 0.5, { y: 0 });
+    K.$('#brand').style.opacity *= endOut;
+    K.$('#brandRule').style.transform = `scaleX(${K.p(t, 0.15, 0.9, 'io3')})`;
+    K.$('#brandRule').style.opacity = endOut;
+
+    // Headings
+    K.lines(K.$('#hA'), t, 0.25, { st: 0.14, out: 4.05 });
+    K.lines(K.$('#hB'), t, 4.45, { st: 0.14, out: 7.9 });
+    K.lines(K.$('#hC'), t, 8.15, { st: 0.14, out: 11.75 });
+
+    // Receipt 1: prints, gets stamped, the total goes to nothing
+    const r1 = K.$('#r1'), r2 = K.$('#r2');
+    const H1 = r1.offsetHeight, H2 = r2.offsetHeight;
+    const print = (el, a, d, h) => { const f = feed(t, a, d, h + 20); el.style.clipPath = `inset(0 -40px ${(h + 20 - f).toFixed(0)}px -40px)`; el.style.transform = `translateY(${((1 - K.p(t, a, d + 0.2, 'out3')) * -30).toFixed(1)}px)`; };
+    print(r1, 0.8, 1.4, H1); print(r2, 5.0, 1.6, H2);
+    const st = K.$('#stamp');
+    const hit = K.p(t, 2.75, 0.16, 'in3'), lift = K.p(t, 9.3, 0.4, 'out3');
+    st.style.opacity = (K.clamp(hit * 3) * 0.92 * (1 - lift)).toFixed(3);
+    st.style.transform = `translate(-50%,-50%) rotate(${(-9 - lift * 8).toFixed(2)}deg) scale(${(1.9 - 0.9 * hit + lift * 0.35).toFixed(3)})`;
+    const back = K.p(t, 9.45, 0.35, 'io3');
+    K.$('#strike').style.transform = `scaleX(${(K.p(t, 3.15, 0.22, 'io3') * (1 - back)).toFixed(3)})`;
+    K.show(K.$('#zero'), t, 3.35, 0.3, { y: -10, out: 9.4, outD: 0.25 });
+    const glow = K.p(t, 9.5, 0.2) * (1 - K.p(t, 10.6, 0.8));
+    K.$('#amt1').style.color = glow > 0.01 ? `rgba(142,74,74,${glow.toFixed(3)})` : '';
+
+    // Where the two receipts are: one centred, then side by side, then dropped onto the scales
+    const slide = K.p(t, 4.25, 0.7, 'io3');
+    const drop = K.p(t, 8.3, 0.6, 'in3'), bounce = Math.sin(K.p(t, 8.9, 0.35) * Math.PI) * (1 - K.p(t, 8.9, 0.35)) * 14;
+    const tip = K.p(t, 9.7, 0.8, 'back') * TILT * Math.PI / 180;
+    const off = 3 * (1 - K.p(t, 8.3, 0.1));
+    const place = (el, cx0, cx1, s1, h, a) => {
+      const s = S0 + (s1 - S0) * slide;
+      const cx = cx0 + (cx1 - cx0) * slide;
+      const y0 = Y0, yRest = BEAM - 3 - (14 + h + 16) * s1;
+      const side = cx1 - 540;
+      const y = y0 + (yRest - y0) * drop - bounce * drop + side * Math.sin(-tip);
+      el.style.transform = `translate(${(cx - 540).toFixed(1)}px,${(y - 640).toFixed(1)}px) rotate(${(tip * 180 / Math.PI * -1 * drop).toFixed(2)}deg) scale(${s.toFixed(4)})`;
+      el.style.opacity = a;
+      K.$('.slot', el).style.opacity = 1 - K.p(t, 8.1, 0.3);
+    };
+    const out3 = 1 - K.p(t, 11.75, 0.45, 'in3');
+    place(K.$('#g1'), 540, 290, 0.72, H1, (t < 0.6 ? 0 : 1) * out3);
+    K.$('#g1 .slot').style.transform = `scaleX(${K.p(t, 0.5, 0.35, 'out3').toFixed(3)})`;
+    // receipt 2 starts already in place on the right
+    const g2 = K.$('#g2');
+    const s2 = 0.72, cx2 = 790;
+    const y2rest = BEAM - 3 - (14 + H2 + 16) * s2;
+    const y2 = Y0 + (y2rest - Y0) * drop - bounce * drop + 250 * Math.sin(-tip);
+    g2.style.transform = `translate(${cx2 - 540}px,${(y2 - 640).toFixed(1)}px) rotate(${(-tip * 180 / Math.PI * drop).toFixed(2)}deg) scale(${s2})`;
+    g2.style.opacity = (t < 4.65 ? 0 : 1) * out3;
+    K.$('#g2 .slot').style.transform = `scaleX(${K.p(t, 4.65, 0.35, 'out3').toFixed(3)})`;
+    // The scales
+    const bm = K.p(t, 8.2, 0.5, 'io3');
+    K.$('#beam').style.transform = `rotate(${(-tip * 180 / Math.PI).toFixed(3)}deg) scaleX(${bm.toFixed(3)})`;
+    K.$('#beam').style.opacity = out3;
+    K.$('#pivot').style.opacity = K.p(t, 8.45, 0.3) * out3;
+    K.show(K.$('#fine'), t, 10.3, 0.5, { y: 16, out: 11.7, outD: 0.35 });
+
+    // The offer
+    const outD = 15.65;
+    K.show(K.$('#dl'), t, 12.05, 0.5, { y: 16, out: outD, outD: 0.35 });
+    K.lines(K.$('#dh'), t, 12.1, { st: 0.12, out: outD });
+    items.forEach((_, i) => {
+      const el = K.$('#i' + i), a = 12.6 + i * 0.42;
+      K.show(el, t, a, 0.55, { y: 30, out: outD + 0.04 * i, outD: 0.35, outY: -30 });
+      K.$('path', el).style.strokeDashoffset = (30 * (1 - K.p(t, a + 0.12, 0.42, 'io3'))).toFixed(2);
+      K.$('.rl', el).style.transform = `scaleX(${K.p(t, a, 0.8, 'io3')})`;
+    });
+
+    K.endAnim(t, 16.0);
+  });
+</script>
+</body>
+</html>

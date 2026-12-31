@@ -1196,7 +1196,152 @@ def film_demo():
     return M
 
 
+# ---------------------------------------------------------------- the 3 tester ads (export/testers)
+
+def film_15():
+    """Nº 15 · Hands full. A full Saturday: Mia's phone won't stop and people turn away at the door.
+    Time runs back, and the same Saturday plays again with the poster on the door."""
+    D = 17.5
+    M = Mix(D)
+    M.put(street(D), 0, 0.02, bus='amb', rev=0)
+    # 1 · The first Saturday: a low, uneasy room, the clock racing, her phone going off again and again
+    M.put(pad(EMLOW, 7.1, fc=600, a=0.6, r=0.3), 0, 0.5, bus='music', rev=0.35)
+    M.put(sub(m('E1'), 6.9, 0.8, 0.3), 0, 0.16, bus='low', rev=0)
+    phone_in(M, 1.2)
+    notes = (1.55, 2.25, 2.85, 3.35, 3.85, 4.3, 4.7, 5.05, 5.4, 5.72, 6.02, 6.3)
+    for i, x in enumerate(notes):
+        M.put(buzz(), x, 0.06 + 0.05 * i / len(notes), pan=-0.05, rev=0.1)
+        M.put(bell(m(('A5', 'E6')[i % 2]), 0.8, 0.25), x + 0.02, 0.04 + 0.03 * i / len(notes), pan=-0.05, rev=0.2)
+    ff_ticks(M, 2.0, 6.9, 0.07)
+    pulse(M, 2.0, 6.9, [(2.0, m('E2')), (4.5, m('C2'))], kick_g=0.45, bass_g=0.13, eighths=False)
+    for x in (3.1, 4.65, 6.05):                                     # someone sees the bench and leaves
+        sigh(M, x, 0.10, pan=0.1)
+    M.put(riser(1.2, 300, 5000), 5.75, 0.10, rev=0.1)
+    # 2 · Back to 11:40
+    rewind(M, 6.95, 7.7)
+    # 3 · The same Saturday with the poster: lighter, and her phone stays quiet
+    M.put(pad(CMAJ9, 3.2, fc=1400, a=0.3, r=0.5, air=0.6), 7.6, 0.42, bus='music', rev=0.4)
+    ping(M, 7.75, 'E6', 0.08, pan=0.2)                              # the poster
+    walking(M, 7.8, 10.2, 0.05)
+    for x, note in ((8.75, 'G5'), (9.8, 'A5'), (10.55, 'B5')):     # people scan it and get on with their day
+        M.put(scan(), x, 0.08, pan=0.25, rev=0.2)
+        ping(M, x + 0.08, note, 0.05, pan=-0.2)
+    booked_chime(M, 8.8, 0.14)                                      # Priya, on Mia's phone
+    ff_ticks(M, 8.8, 10.15, 0.06)
+    M.put(clink(), 10.0, 0.06, pan=0.35, rev=0.25)                  # coffee
+    the_text(M, 10.2)
+    heading_back(M, 10.75, 11.8)
+    taps(M, 10.85, 11.2, 11.75, pan=-0.2)                           # Finished, Call, Seat
+    ping(M, 10.9, 'E5', 0.06, pan=-0.2)
+    ping(M, 11.25, 'G5', 0.07, pan=-0.2)
+    seated(M, 11.8)
+    ending(M, 12.5, 13.3, 14.15, D)
+    return M
+
+
+def printer(dur):
+    """A small receipt printer: the motor whine and the paper feeding in short steps."""
+    n = N(dur)
+    t = ts(n)
+    gate = lp(((t * 26) % 1 < 0.55).astype(float), 300)
+    body = bp(noise(n), 1400, 5200) * gate + 0.25 * np.sin(2 * np.pi * 410 * t) * gate
+    return body * ramp(n, 0.01, 0.05)
+
+
+def stamp():
+    """A rubber stamp hitting paper on a counter."""
+    n = N(0.5)
+    t = ts(n)
+    f = 70 + 90 * np.exp(-t / 0.015)
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.08) + lp(noise(n), 2500) * np.exp(-t / 0.02) * 0.8) * ramp(n, 0.0005, 0.05)
+
+
+def strike(dur=0.25):
+    """A pen struck through a price."""
+    n = N(dur)
+    t = ts(n)
+    return _sweep(n, 1800, 4200, width=0.6) * np.sin(np.pi * t / t[-1]) ** 0.5
+
+
+def film_v7():
+    """V7 · The receipt. Cues match window.CUES in src/v7-receipt.html."""
+    D = 20.0
+    M = Mix(D)
+    M.put(street(D), 0, 0.012, bus='amb', rev=0)
+    # 1 · The walk-in who left: a tense room, the receipt prints, the stamp, the total goes to nothing
+    M.put(pad(EMLOW, 4.4, fc=650, a=0.4, r=0.4), 0, 0.45, bus='music', rev=0.35)
+    for x in grid(0.25, 4.2, 0.5):
+        M.put(tick(abs(x - round(x)) < 1e-6), x, 0.05, pan=0.3, rev=0.05)
+    M.put(whoosh(0.35), 0.5, 0.05, rev=0.1)
+    M.put(printer(1.4), 0.8, 0.07, pan=-0.05, rev=0.1)
+    M.put(stamp(), 2.75, 0.5, rev=0.15, bus='low')
+    M.put(sub(m('E1'), 1.2, 0.01, 0.8), 2.75, 0.2, bus='low', rev=0)
+    M.put(strike(), 3.15, 0.07, pan=0.1, rev=0.1)
+    sigh(M, 3.35, 0.11, pan=0.1)
+    # 2 · A month of Chairline: brighter, a calm heartbeat, the second receipt prints
+    M.put(whoosh(0.5), 4.2, 0.09, rev=0.1)
+    M.put(pad(CMAJ9, 3.8, fc=1400, a=0.4, r=0.5, air=0.5), 4.3, 0.40, bus='music', rev=0.4)
+    pulse(M, 4.5, 7.9, [(4.5, m('C2'))], kick_g=0.4, bass_g=0.12, eighths=False)
+    M.put(printer(1.6), 5.0, 0.07, pan=0.2, rev=0.1)
+    booked_chime(M, 6.65, 0.12)
+    # 3 · Keep one walk-in: the scales. A breath, both land, the stamp lifts, the money comes back, it tips
+    M.put(whoosh(0.5, up=False), 8.1, 0.09, rev=0.1)
+    M.put(riser(0.7, 300, 3000), 8.2, 0.07, rev=0.15)
+    thud(M, 8.9, 0.22)
+    thud(M, 8.93, 0.16)
+    M.put(whoosh(0.4), 9.25, 0.08, rev=0.1)
+    M.put(drop(), 9.45, 0.4, bus='low', rev=0.25)
+    booked_chime(M, 9.47, 0.22)
+    M.put(pluck(m('B4'), 1.8, 0.9), 9.75, 0.10, pan=-0.3, rev=0.35)
+    M.put(pad(D69, 2.5, fc=1600, a=0.1, r=0.5, air=0.6), 9.45, 0.42, bus='music', rev=0.4)
+    pulse(M, 9.5, 11.75, [(9.5, m('D2'))], kick_g=0.45, bass_g=0.14, eighths=True)
+    # 4 · The founding offer: one note for each line
+    M.put(whoosh(0.5, up=False), 11.7, 0.08, rev=0.1)
+    M.put(pad(GADD9, 3.8, fc=1700, a=0.2, r=0.4, air=0.6), 12.0, 0.40, bus='music', rev=0.4)
+    pulse(M, 12.0, 15.6, [(12.0, m('G2')), (14.0, m('E2'))], kick_g=0.45, bass_g=0.14, eighths=True)
+    for i, x in enumerate((12.6, 13.02, 13.44, 13.86, 14.28)):
+        M.put(pluck(m(('E5', 'G5', 'A5', 'B5', 'D6')[i]), 2.0, 0.9), x + 0.1, 0.12, pan=(-0.3, -0.1, 0.1, 0.3, 0)[i], rev=0.35)
+    ending(M, 15.4, 15.6, 16.0, D)
+    return M
+
+
+def film_pov():
+    """Tester 2 · POV, from the real app recording. Cues match window.CUES in marketing/sales/demo/pov.html."""
+    D = 16.5
+    M = Mix(D)
+    M.put(street(D), 0, 0.03, bus='amb', rev=0)
+    # 1 · At the door, camera up to the poster
+    M.put(pad(EMLOW, 2.6, fc=800, a=0.3, r=0.2), 0, 0.42, bus='music', rev=0.35)
+    M.put(scan(), 1.35, 0.12, pan=-0.1, rev=0.2)
+    ping(M, 1.75, 'E6', 0.05, pan=-0.1)
+    taps(M, 2.15, pan=-0.1, g=0.22)
+    M.put(riser(1.0, 300, 6000, tone=(m('G4'), m('D5'))), 1.4, 0.12, rev=0.2)
+    M.put(whoosh(0.4), 2.3, 0.12, rev=0.1)
+    # 2 · Her screen: a steady beat from here until her turn
+    roots = [(2.4, m('C2')), (5.95, m('E2')), (8.6, m('D2')), (11.0, m('G2'))]
+    pulse(M, 2.4, 13.35, roots, kick_g=0.45, bass_g=0.14, eighths=True)
+    for a, b, chd, fc in ((2.4, 5.95, CMAJ9, 1300), (5.95, 8.6, EM9, 1400), (8.6, 11.0, D69, 1500), (11.0, 13.35, GADD9, 1700)):
+        M.put(pad(chd, b - a + 0.4, fc=fc, a=0.15, r=0.4, air=0.5), a, 0.32, bus='music', rev=0.38)
+    taps(M, 3.313, 4.244, 5.84, pan=-0.15, g=0.20)
+    typing(M, 3.45, 3.95, 0.045)                                    # Priya
+    typing(M, 4.38, 5.1, 0.045)                                     # 07700 900123
+    for x in (5.95, 8.6, 11.0):
+        M.put(whoosh(0.35), x - 0.06, 0.09, rev=0.08)
+    M.put(drop(), 5.98, 0.45, bus='low', rev=0.25)                  # 3rd in line
+    booked_chime(M, 6.0, 0.2)
+    the_text(M, 8.72, hold=1.4)                                     # the one text
+    M.put(impact(2.5), 11.0, 0.4, rev=0.3, bus='low')               # it's your turn
+    ping(M, 11.02, 'B5', 0.12, pan=0.2)
+    M.put(bell(m('D6'), 2.2, 0.9), 11.1, 0.08, pan=0.25, rev=0.4)
+    motif(M, 11.6, 0.18)
+    ending(M, 12.9, 13.0, 13.6, D)
+    return M
+
+
 FILMS = {
+    '15': (film_15, os.path.join('..', 'testers', 'tester-1-hands-full.mp4')),
+    'pov': (film_pov, os.path.join('..', 'testers', 'tester-2-pov.mp4')),
+    'v7': (film_v7, os.path.join('..', 'testers', 'tester-3-the-receipt.mp4')),
     '01': (film_01, '01-saturday.mp4'),
     '02': (film_02, '02-the-u-turn.mp4'),
     '03': (film_03, '03-the-gap.mp4'),
@@ -1242,4 +1387,4 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or [k for k in FILMS if k != 'demo'])
+    main(sys.argv[1:] or [k for k in FILMS if k not in ('demo', '15', 'pov', 'v7')])

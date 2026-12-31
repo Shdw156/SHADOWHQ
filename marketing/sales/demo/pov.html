@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Chairline · Tester 2 · POV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../social/src/kit.css">
+<script src="../../social/src/kit.js"></script>
+<script src="cap/timeline.js"></script>
+<style>
+  /* A phone-native "POV" ad: the client's own screen, full bleed, with TikTok-style captions.
+     Every screen is a real recording of the app (cap/), made with capture.cjs on a local copy. */
+  .layer { position: absolute; inset: 0; }
+  #scr { overflow: hidden; }
+  #g { position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; }
+  #vf { overflow: hidden; background: #000; }
+  #poster { position: absolute; left: -112px; top: -25px; width: 1300px; transform-origin: 652px 925px; }
+  #vfDim { background: radial-gradient(ellipse at 50% 47%, rgba(0,0,0,0) 30%, rgba(0,0,0,.55) 100%); }
+  .qrb { position: absolute; left: 540px; top: 900px; }
+  .qrb i { position: absolute; width: 70px; height: 70px; border: 9px solid #FFD60A; }
+  .qrb i:nth-child(1) { border-right: 0; border-bottom: 0; border-radius: 18px 0 0 0; }
+  .qrb i:nth-child(2) { border-left: 0; border-bottom: 0; border-radius: 0 18px 0 0; }
+  .qrb i:nth-child(3) { border-right: 0; border-top: 0; border-radius: 0 0 0 18px; }
+  .qrb i:nth-child(4) { border-left: 0; border-top: 0; border-radius: 0 0 18px 0; }
+  #pill { position: absolute; left: 50%; top: 1170px; height: 96px; padding: 0 40px 0 30px; transform-origin: 50% 50%; border-radius: 48px; background: #FFD60A; color: #1A1600;
+    display: flex; align-items: center; gap: 18px; font-family: var(--sans); font-weight: 600; font-size: 34px; white-space: nowrap; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+  #pill .q { width: 44px; height: 44px; border-radius: 10px; background: #1A1600; position: relative; }
+  #pill .q::after { content: ''; position: absolute; inset: 11px; background: #FFD60A; border-radius: 3px; }
+  #sb { position: absolute; left: 0; right: 0; top: 0; height: 130px; padding: 44px 64px 0 78px; display: flex; justify-content: space-between; align-items: flex-start;
+    font-family: var(--sans); font-weight: 600; font-size: 40px; color: #fff; background: linear-gradient(rgba(11,11,12,.92) 55%, rgba(11,11,12,0)); z-index: 5; }
+  #sb.light { color: #121210; background: linear-gradient(rgba(241,238,231,.95) 55%, rgba(241,238,231,0)); }
+  .tap { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(255,255,255,.28); border: 4px solid rgba(255,255,255,.85); opacity: 0; z-index: 6; }
+  /* TikTok-style captions: black words on white boxes */
+  #cap { position: absolute; left: 60px; right: 60px; top: 1400px; display: flex; flex-direction: column; align-items: center; z-index: 8; }
+  #cap span { display: inline-block; background: #fff; color: #000; font-family: var(--sans); font-weight: 700; font-size: 60px; line-height: 1.12; padding: 6px 22px 10px; border-radius: 16px; margin-top: -6px; letter-spacing: -.01em; }
+  #note { z-index: 9; }
+  #end { background: var(--ink); text-align: center; z-index: 10; }
+  #end .wm { position: absolute; left: 0; right: 0; top: 640px; font-family: var(--serif); font-size: 190px; line-height: 1; letter-spacing: -.02em; }
+  #end .ul { position: absolute; left: 255px; top: 872px; height: 7px; border-radius: 4px; background: var(--accent); width: 570px; transform-origin: 0 50%; }
+  #end .give { position: absolute; left: 0; right: 0; top: 960px; font-family: var(--serif); font-size: 76px; line-height: 1.08; }
+  #end .give em { color: var(--accent); }
+  #end .who { position: absolute; left: 0; right: 0; top: 560px; font-family: var(--mono); font-size: 27px; letter-spacing: .16em; color: var(--muted); }
+  #end .of { position: absolute; left: 120px; right: 120px; top: 1180px; border-top: 1px solid var(--line); padding-top: 40px; font-family: var(--serif); font-size: 52px; line-height: 1.15; color: var(--t2); }
+  #end .of b { font-weight: 400; color: var(--text); }
+  #end .cta { position: absolute; left: 0; right: 0; top: 1420px; font-family: var(--mono); font-size: 30px; letter-spacing: .16em; color: var(--text); }
+  #grain { background: url(grain.png); mix-blend-mode: overlay; opacity: .08; z-index: 20; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="scr"><img id="g" alt=""></div>
+  <div class="layer" id="vf">
+    <img id="poster" src="cap/poster.png" alt="">
+    <div class="layer" id="vfDim"></div>
+    <div class="qrb" id="qrb"><i></i><i></i><i></i><i></i></div>
+    <div id="pill"><span class="q"></span>chairline.shdw.studios</div>
+  </div>
+  <div id="sb"><span>5:19</span><svg width="150" height="34" viewBox="0 0 66 16"><g fill="currentColor"><rect x="0" y="10" width="3.6" height="5" rx="1"/><rect x="5.4" y="7" width="3.6" height="8" rx="1"/><rect x="10.8" y="4" width="3.6" height="11" rx="1"/><rect x="16.2" y="1" width="3.6" height="14" rx="1"/><path d="M31 4.2c2.6 0 5 1 6.8 2.7l1.3-1.4C36.9 3.4 34.1 2.2 31 2.2s-5.9 1.2-8.1 3.3l1.3 1.4C26 5.2 28.4 4.2 31 4.2zm0 3.6c1.6 0 3.1.6 4.2 1.7l1.3-1.4C35 6.7 33.1 5.9 31 5.9s-4 .8-5.5 2.2l1.3 1.4c1.1-1.1 2.6-1.7 4.2-1.7zm0 3.4c-.7 0-1.4.3-1.9.8L31 14l1.9-2c-.5-.5-1.2-.8-1.9-.8z"/><rect x="42.5" y="2.5" width="21" height="11" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="44.5" y="4.5" width="15" height="7" rx="1.8"/></g></svg></div>
+  <div class="tap" id="tap"></div>
+  <div id="noteWrap"></div>
+  <div id="cap"></div>
+  <div class="layer" id="end">
+    <div class="who" id="eWho">FOR NAIL BARS AND HAIR SALONS</div>
+    <div class="wm" id="eWm">Chairline</div>
+    <div class="ul" id="eUl"></div>
+    <div class="give" id="eGive">Give your walk-ins <em>this.</em></div>
+    <div class="of" id="eOf"><b>Free setup. First month free.</b><br>Then £29 a month. No commission.</div>
+    <div class="cta" id="eCta">DM “FOUNDING” TO GET IT</div>
+  </div>
+  <div class="layer" id="grain"></div>
+</div>
+<script>
+const TL = window.TLDATA;
+const DUR = 16.5;
+const NEAR = "Priya, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.shdw.studios/t/5GFs7zgHSU</u>";
+K.$('#noteWrap').innerHTML = K.sms('Your Salon', NEAR, { id: 'note', style: 'left:90px;top:150px' });
+
+// Video time → recording time, in pieces: the join page (sped up), the ticket, the text, her turn
+const SEG = [[2.4, 2.9, 3.0, 3.6], [2.9, 5.95, 3.6, 10.2], [5.95, 8.6, 12.4, 15.0], [8.6, 11.0, 26.0, 28.4], [11.0, 13.4, 40.0, 42.4]];
+const capT = (t) => { for (const [a, b, c, d] of SEG) if (t < b) return c + (d - c) * K.clamp((t - a) / (b - a)); return 42.4; };
+const fromCap = (c, i) => { const [a, b, c0, c1] = SEG[i]; return a + (b - a) * (c - c0) / (c1 - c0); };
+const TAPS = TL.taps.filter((x) => x[0] === 'g').map((x) => [fromCap(x[1] / 1000, 1), x[2], x[3]]);
+// Camera on the page: [t, centre x, centre y (page px), zoom]
+const CAM = [[2.4, 195, 346, 1], [3.0, 195, 346, 1], [3.55, 195, 560, 1.1], [5.95, 195, 568, 1.1],
+  [5.951, 195, 346, 1], [6.55, 195, 346, 1], [7.15, 160, 196, 1.5], [8.6, 160, 200, 1.58],
+  [8.61, 195, 330, 1.02], [11.0, 195, 320, 1.06],
+  [11.01, 195, 330, 1.0], [13.4, 195, 310, 1.12]];
+const camAt = (t) => { let k = 0; while (k < CAM.length - 1 && CAM[k + 1][0] <= t) k++; const a = CAM[k], b = CAM[Math.min(k + 1, CAM.length - 1)];
+  const p = b[0] > a[0] && (b[0] - a[0]) > 0.05 ? K.ease.io3(K.clamp((t - a[0]) / (b[0] - a[0]))) : 0; return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * p); };
+const S0 = 1080 / 390;
+const CAPS = [
+  [0.12, 1.2, ['POV: every desk', 'at the nail bar is full']],
+  [1.24, 2.35, ['so you scan the', 'poster on the door']],
+  [2.5, 5.85, ['no app. no account.', 'just your first name'], 250],
+  [6.05, 8.5, ["you're 3rd in line.", 'go and get a coffee']],
+  [8.72, 10.9, ['one text when', "you're nearly up"]],
+  [11.1, 13.25, ['walk back in.', "it's your turn."]],
+];
+window.CUES = { lock: 1.35, pill: 1.75, link: 2.15, whip: 2.38, taps: TAPS.map((x) => +x[0].toFixed(3)), ticket: 5.98, zoom: 6.6,
+  note: 8.72, turn: 11.0, end: 13.4, wm: 13.7, give: 14.3, offer: 14.9, dur: DUR };
+
+const frameAt = (c) => { const fr = TL.frames.g, ms = c * 1000; if (ms <= fr[0][0]) return fr[0][1];
+  let lo = 0, hi = fr.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fr[m][0] <= ms) lo = m; else hi = m - 1; } return fr[lo][1]; };
+let curSrc = '';
+function setFrame(src) { if (src === curSrc) return null; curSrc = src; const el = K.$('#g'); el.src = 'cap/' + src; return el.decode().catch(() => {}); }
+let lastCap = -1;
+
+async function renderAt(t) {
+  // ── The camera on the poster ──
+  const vfOn = t < 2.5;
+  const vf = K.$('#vf');
+  const whip = K.p(t, 2.3, 0.2, 'in3');
+  vf.style.display = vfOn ? '' : 'none';
+  if (vfOn) {
+    const push = 1 + 0.06 * K.p(t, 0, 2.3, 'io3');
+    const wob = [Math.sin(t * 2.1) * 6, Math.cos(t * 1.7) * 5, Math.sin(t * 1.3) * 0.8];
+    K.$('#poster').style.transform = `translate(${wob[0].toFixed(1)}px,${wob[1].toFixed(1)}px) rotate(${(wob[2] - 1.2).toFixed(2)}deg) scale(${push.toFixed(4)})`;
+    const lock = K.p(t, 0.55, 0.8, 'out5');
+    const half = (430 - 190 * lock) * push;
+    K.$$('#qrb i').forEach((el, i) => { el.style.left = ((i % 2 ? half - 70 : -half) + wob[0]).toFixed(1) + 'px'; el.style.top = ((i < 2 ? -half : half - 70) + wob[1] - 10).toFixed(1) + 'px'; });
+    K.$('#qrb').style.opacity = K.p(t, 0.3, 0.3) * (1 - K.p(t, 2.2, 0.15));
+    const pl = K.p(t, 1.75, 0.35, 'back'), press = K.p(t, 2.12, 0.06) * (1 - K.p(t, 2.18, 0.12));
+    K.$('#pill').style.opacity = K.clamp(pl * 1.5);
+    K.$('#pill').style.transform = `translateX(-50%) scale(${(0.6 + 0.4 * pl - press * 0.06).toFixed(3)})`;
+    vf.style.transform = `translateY(${(-whip * 1400).toFixed(1)}px)`;
+    vf.style.filter = whip > 0 ? `blur(${(whip * 30).toFixed(1)}px)` : 'none';
+  }
+  // ── Her screen, full bleed ──
+  const scrOn = t >= 2.25 && t < 13.75;
+  const scr = K.$('#scr');
+  scr.style.display = scrOn ? '' : 'none';
+  let job = null;
+  if (scrOn) {
+    job = setFrame(frameAt(capT(Math.max(t, 2.4))));
+    const [cx, cy, z] = camAt(t);
+    const s = S0 * z;
+    const inn = 1 - K.p(t, 2.25, 0.3, 'out3');
+    const out = K.p(t, 13.3, 0.45, 'in3');
+    K.$('#g').style.transform = `translate(${(540 - cx * s).toFixed(2)}px,${(960 - cy * s + inn * 900).toFixed(2)}px) scale(${s.toFixed(5)})`;
+    scr.style.filter = (inn > 0.01 || out > 0.01) ? `blur(${((inn + out) * 26).toFixed(1)}px)` : 'none';
+    scr.style.opacity = 1 - out;
+    // cuts between pieces: a quick dip
+    let dip = 0;
+    for (const a of [5.95, 8.6, 11.0]) dip = Math.max(dip, 1 - K.clamp(Math.abs(t - a) / 0.09));
+    scr.style.transform = `scale(${(1 + dip * 0.03).toFixed(4)})`;
+  }
+  K.$('#sb').style.opacity = scrOn ? (1 - K.p(t, 13.3, 0.3)) * K.p(t, 2.4, 0.2) : 0;
+  K.$('#sb').className = t >= 11.0 ? 'light' : '';
+  // Taps (in page coordinates → screen)
+  let tp = null;
+  for (const x of TAPS) if (t >= x[0] && t < x[0] + 0.5) tp = x;
+  if (vfOn && t >= 2.15 && t < 2.6) tp = 'pill';
+  const tap = K.$('#tap');
+  if (tp) {
+    const a = tp === 'pill' ? 2.15 : tp[0], q = K.clamp((t - a) / 0.5);
+    let X = 540, Y = 1218;
+    if (tp !== 'pill') { const [cx, cy, z] = camAt(t); const s = S0 * z; X = 540 + (tp[1] - cx) * s; Y = 960 + (tp[2] - cy) * s; }
+    tap.style.left = X.toFixed(1) + 'px'; tap.style.top = Y.toFixed(1) + 'px';
+    tap.style.opacity = (1 - q).toFixed(3); tap.style.transform = `scale(${(0.5 + q * 0.8).toFixed(3)})`;
+  } else tap.style.opacity = 0;
+  // The text arrives
+  K.show(K.$('#note'), t, 8.72, 0.45, { y: -80, out: 10.75, outY: -80 });
+  // Captions
+  let ci = -1;
+  CAPS.forEach((c, i) => { if (t >= c[0] && t < c[1]) ci = i; });
+  const capEl = K.$('#cap');
+  if (ci !== lastCap) { capEl.innerHTML = ci < 0 ? '' : CAPS[ci][2].map((l) => `<span>${l}</span>`).join('<br>'); capEl.style.top = (ci >= 0 && CAPS[ci][3] ? CAPS[ci][3] : 1400) + 'px'; lastCap = ci; }
+  if (ci >= 0) {
+    const [a, b] = CAPS[ci];
+    const i = K.p(t, a, 0.28, 'back'), o = K.p(t, b - 0.12, 0.12, 'in3');
+    capEl.style.opacity = (K.clamp(i * 2) * (1 - o)).toFixed(3);
+    capEl.style.transform = `scale(${(0.86 + 0.14 * i).toFixed(3)})`;
+  }
+  // ── The end card ──
+  const end = K.$('#end');
+  end.style.display = t >= 13.35 ? '' : 'none';
+  end.style.opacity = K.p(t, 13.35, 0.35);
+  K.show(K.$('#eWho'), t, 13.9, 0.6, { y: 20 });
+  K.show(K.$('#eWm'), t, 13.55, 0.7, { y: 40, s: 0.96 });
+  K.$('#eUl').style.transform = `scaleX(${K.p(t, 13.9, 0.7, 'io3').toFixed(4)})`;
+  K.show(K.$('#eGive'), t, 14.3, 0.7, { y: 30 });
+  K.show(K.$('#eOf'), t, 14.9, 0.7, { y: 30 });
+  K.show(K.$('#eCta'), t, 15.4, 0.6, { y: 20 });
+  if (job) await job;
+}
+window.renderAt = renderAt;
+window.DUR = DUR;
+const q = new URLSearchParams(location.search);
+if (q.has('t')) renderAt(+q.get('t'));
+else if (!q.has('render')) { const t0 = performance.now(); const loop = async () => { await renderAt(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; document.fonts.ready.then(loop); }
+else renderAt(0);
+</script>
+</body>
+</html>

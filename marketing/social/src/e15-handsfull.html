@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The line · Nº 15 · Hands full</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="story.css">
+<script src="kit.js"></script>
+<script src="story.js"></script>
+<style>
+  /* Mia's phone, face up on her desk: first her lock screen, then the board */
+  .inset.mp { left: 70px; top: 1000px; width: 460px; height: 720px; -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent); mask-image: linear-gradient(to bottom, #000 90%, transparent); }
+  .inset.mp .ph { width: 460px; height: 900px; }
+  .inset.mp .isl { left: 180px; }
+  .lock { position: absolute; inset: 0; }
+  .lock .day { position: absolute; left: 0; right: 0; top: 74px; text-align: center; font-size: 22px; font-weight: 500; color: var(--t2); }
+  .lock .tm { position: absolute; left: 0; right: 0; top: 98px; text-align: center; font-size: 104px; font-weight: 600; letter-spacing: -.02em; line-height: 1; color: var(--text); }
+  .lock .stack { position: absolute; left: 18px; right: 18px; top: 232px; height: 470px; }
+  .nt { position: absolute; left: 0; right: 0; border-radius: 22px; background: rgba(48,48,54,.96); padding: 14px 18px 15px 70px; box-shadow: 0 10px 26px rgba(0,0,0,.45); }
+  .nt .ic { position: absolute; left: 16px; top: 16px; width: 40px; height: 40px; border-radius: 11px; background: var(--bone); display: flex; align-items: center; justify-content: center; }
+  .nt .ic i { display: block; width: 20px; height: 15px; border-radius: 8px; background: var(--bink); }
+  .nt .ic.call { background: #3E3E44; }
+  .nt .ic.call i { width: 18px; height: 18px; border-radius: 4px 4px 4px 12px; background: var(--danger, #E9A99E); transform: rotate(-45deg); }
+  .nt .r1 { display: flex; justify-content: space-between; align-items: baseline; }
+  .nt b { font-size: 21px; font-weight: 600; }
+  .nt .ago { font-size: 16px; color: var(--muted); }
+  .nt .m { font-size: 21px; line-height: 1.25; color: var(--text); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .more { position: absolute; left: 0; right: 0; text-align: center; font-size: 18px; color: var(--t2); }
+  .bdw { position: absolute; inset: 0; opacity: 0; }
+  .bd { position: absolute; left: 24px; right: 24px; top: 64px; }
+  .bd .hd .nm { font-size: 30px; }
+  .bd .stat { margin-top: 12px; font-family: var(--mono); font-size: 16px; letter-spacing: .08em; color: var(--t2); display: flex; align-items: center; gap: 9px; }
+  .bd .stat i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); }
+  .bd .card { position: relative; margin-top: 16px; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 18px; height: 236px; }
+  .bd .card .top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 16px; letter-spacing: .1em; color: var(--muted); }
+  .bd .card .tag { color: var(--accent); }
+  .bd .card .who { font-family: var(--serif); font-size: 44px; line-height: 1; margin-top: 10px; }
+  .bd .card .l2 { margin-top: 10px; font-size: 23px; line-height: 1.25; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .bd .card .l2 span + span { font-family: var(--mono); font-size: 22px; color: var(--t2); }
+  .bd .card .btns { position: absolute; left: 18px; right: 18px; bottom: 18px; display: grid; gap: 12px; }
+  .bd .card .btns div { height: 58px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; }
+  .bd .card .b1 { background: var(--text); color: var(--ink); }
+  .bd .card .b2 { border: 1px solid #34343A; color: var(--t2); font-weight: 500 !important; }
+  .bd .lbl2 { margin-top: 20px; font-family: var(--mono); font-size: 16px; letter-spacing: .12em; color: var(--muted); }
+  .bd .rows { position: relative; height: 260px; margin-top: 8px; }
+  .bd .row { position: absolute; left: 0; right: 0; height: 74px; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; }
+  .bd .row .no { font-family: var(--mono); font-size: 17px; color: var(--muted); }
+  .bd .row .nm2 { display: flex; flex-direction: column; gap: 2px; }
+  .bd .row .nm2 b { font-family: var(--serif); font-weight: 400; font-size: 31px; line-height: 1; }
+  .bd .row .nm2 small { font-size: 16px; color: var(--muted); }
+  .bd .row .chip { font-family: var(--mono); font-size: 15px; letter-spacing: .08em; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); color: var(--t2); }
+  .bd .row .chip.warn { color: var(--warn); border-color: #5A4B2E; }
+  .bd .row .chip.call { color: var(--accent); border-color: var(--accent-b); }
+  .tap { position: absolute; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; border: 3px solid rgba(237,235,230,.9); opacity: 0; }
+  .ghost { fill: none; stroke: #55555C; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 9; }
+  #glyph { fill: none; stroke-width: 2.5; }
+  .clock .rw { color: var(--muted); font-size: 26px; letter-spacing: -.1em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="w" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#D9A3A0" stop-opacity=".55"/><stop offset="1" stop-color="#D9A3A0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="cam">
+      <g id="world">
+        <!-- The nail bar: three desks, every one taken, a full bench by the door. Door gap x 495–610 at y 790. -->
+        <path class="wl" pathLength="1" data-a="0" data-d="1.1" d="M495 790 H140 V330 H940 V790 H610"/>
+        <rect class="fx" pathLength="1" data-a=".3" data-d=".7" x="220" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".38" data-d=".7" x="460" y="425" width="160" height="60" rx="8"/>
+        <rect class="fx" pathLength="1" data-a=".46" data-d=".7" x="700" y="425" width="160" height="60" rx="8"/>
+        <circle class="fx" pathLength="1" data-a=".55" data-d=".6" cx="300" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".6" data-d=".6" cx="540" cy="545" r="27"/>
+        <circle class="fx" pathLength="1" data-a=".65" data-d=".6" cx="780" cy="545" r="27"/>
+        <rect class="fx" pathLength="1" data-a=".6" data-d=".6" x="173" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".65" data-d=".6" x="173" y="693" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".7" data-d=".6" x="853" y="613" width="54" height="54" rx="10"/>
+        <rect class="fx" pathLength="1" data-a=".75" data-d=".6" x="853" y="693" width="54" height="54" rx="10"/>
+        <circle class="fx" pathLength="1" data-a=".7" data-d=".6" cx="902" cy="372" r="22"/>
+        <text class="sign" x="182" y="822" data-a=".8" data-d=".5" data-f>NAILS</text>
+        <!-- Street -->
+        <path class="rd" pathLength="1" data-a=".3" data-d=".9" d="M-20 900 H1100"/>
+        <path class="rd" pathLength="1" data-a=".4" data-d=".9" d="M-20 1060 H1100"/>
+        <path d="M0 980 H1080" stroke="#3A3A40" stroke-width="2" stroke-dasharray="30 30" data-a=".8" data-d=".6" data-f/>
+        <!-- Café across the road. Door gap x 650–770 at y 1120. -->
+        <path class="wl" pathLength="1" data-a=".45" data-d="1" d="M650 1120 H560 V1360 H940 V1120 H770"/>
+        <text class="sign" x="808" y="1102" data-a="1" data-d=".5" data-f>CAFÉ</text>
+        <rect class="fx" pathLength="1" data-a=".8" data-d=".6" x="590" y="1298" width="250" height="26" rx="6"/>
+        <circle class="fx" pathLength="1" data-a=".8" data-d=".6" cx="850" cy="1230" r="26"/>
+        <circle class="fx" pathLength="1" data-a=".85" data-d=".6" cx="640" cy="1210" r="26"/>
+      </g>
+      <!-- The poster by the door: only in the second Saturday -->
+      <rect id="poster" class="fx" pathLength="1" x="622" y="806" width="28" height="36" rx="3" style="stroke:var(--accent)"/>
+      <circle id="pring" class="ring" r="0"/>
+      <!-- Mia's phone, face up on desk 2 -->
+      <rect id="glyph" x="590" y="436" width="20" height="34" rx="5"/>
+      <circle id="gring" class="ring" r="0" style="stroke:var(--t2)"/>
+      <g id="ghosts"></g>
+      <path id="trail" class="trail"/>
+      <g id="people"></g>
+      <g id="meG">
+        <circle id="ring1" class="ring" r="0"/><circle id="ring2" class="ring" r="0"/>
+        <circle id="meGlow" r="46" fill="url(#glow)"/>
+        <circle id="me" class="me" r="15"/>
+      </g>
+    </g>
+    <path id="line" class="trail" style="opacity:0"/>
+  </svg>
+
+  <div class="clock" id="clock"><span id="clk">SAT 11:40</span><span class="ff" id="ff">▶▶</span><span class="rw" id="rw">◀◀</span></div>
+
+  <div class="inset mp" id="inset"><div class="ph"><div class="isl"></div>
+    <div class="lock" id="lock"><div class="day">Saturday</div><div class="tm" id="ltm">11:40</div><div class="stack" id="stack"></div></div>
+    <div class="bdw" id="bdw"><div class="bd">
+      <div class="hd"><span class="nm">Your Salon</span></div>
+      <div class="stat"><i></i><span id="stat">OPEN · 0 WAITING</span></div>
+      <div class="card" id="card"></div>
+      <div class="lbl2">THE LINE</div>
+      <div class="rows" id="rows"></div>
+    </div></div>
+  </div></div>
+  <div class="tap" id="tap"></div>
+
+  <div id="smsWrap"></div>
+  <div id="finWrap"></div>
+</div>
+<script>
+  // Nº 15 · Hands full. A full nail bar on a Saturday. Mia is mid-set, and her phone won't stop:
+  // "how long's the wait?", "can I come now?", missed calls. Her hands are busy, so nobody gets an answer,
+  // and people reach the door and turn away. The clock runs back to 11:40 and the same Saturday plays again
+  // with the poster on the door: people scan it and get on with their day, the line fills itself on Mia's
+  // phone, and her phone stays quiet. Priya scans, goes for a coffee, gets one text, and is in Mia's chair.
+  const DOOR = [552, 790], CH = [540, 545], MIA = [540, 395], CAFE = [705, 1236], SCAN = [636, 866];
+  const W = (legs) => S.walk(legs, { r: 22 });
+  const work = (t, c, k = 3.1, ph = 0) => [c[0] + 22 * Math.sin(t * k + ph), c[1] + 6 * Math.sin(t * k * 2 + ph)];
+
+  // ── First Saturday: people reach the door, see the full bench, and turn round ──
+  const uturn = (t0, from, to) => W([{ t0, t1: t0 + 0.75, pts: [from, [from[0] < 540 ? 420 : 680, 878], [552, 838], [552, 812]], e: 'out3' },
+    { t0: t0 + 1.05, t1: t0 + 1.8, pts: [[552, 812], [552, 838], [to[0] < 540 ? 430 : 690, 890], to], e: 'in3' }]);
+  const A = [uturn(2.2, [-60, 945], [-60, 1015]), uturn(3.75, [1160, 945], [1160, 1015]), uturn(5.15, [-60, 1015], [-60, 945])];
+  // ── Second Saturday: they scan the poster and go on with their day ──
+  const scanAndGo = (t0, from, to) => W([{ t0, t1: t0 + 0.8, pts: [from, [from[0] < 540 ? 470 : 760, 884], SCAN], e: 'out3' },
+    { t0: t0 + 1.15, t1: t0 + 2.2, pts: [SCAN, [SCAN[0] + (to[0] < 540 ? -60 : 60), 930], to], e: 'in3' }]);
+  const B = [scanAndGo(9.0, [-60, 945], [-60, 1015]), scanAndGo(9.75, [1160, 1015], [1160, 945])];
+  const ghosts = [...A.map((w) => ({ w, a: 0, b: 7.2 })), ...B.map((w) => ({ w, a: 7.8, b: 12.6 }))];
+  K.$('#ghosts').innerHTML = ghosts.map((g, i) => `<path id="gh${i}" class="ghost"/>`).join('');
+
+  // Priya, the rose dot (second Saturday only)
+  const me = S.walk([
+    { t0: 8.05, t1: 8.75, pts: [[1160, 945], [800, 900], [680, 878], SCAN] },
+    { t0: 9.15, t1: 9.95, pts: [SCAN, [690, 930], [710, 1040], [710, 1150], [705, 1200], CAFE] },
+    { t0: 10.75, t1: 11.55, pts: [CAFE, [705, 1200], [710, 1120], [700, 1000], [610, 880], [560, 840], DOOR, [552, 700], [548, 620]] },
+    { t0: 11.6, t1: 11.8, pts: [[548, 620], CH] },
+  ]);
+  const P = (id, cls, at, legs = [], show = 0.9) => ({ id, cls, show, at, w: legs.length ? W(legs) : null });
+  const people = [
+    P('t1', 'staff', [300, 395], [], 0.7), P('t2', 'staff', [780, 395], [], 0.75),
+    P('c1', 'guest', [300, 545], [], 0.8), P('c3', 'guest', [780, 545], [], 0.85),
+    P('ama', 'guest', CH, [{ t0: 11.0, t1: 11.55, pts: [CH, [560, 650], DOOR, [580, 850], [1160, 850]] }], 0.8),
+    P('b1', 'guest', [200, 640], [], 0.95), P('b2', 'guest', [200, 720], [], 1.0), P('b3', 'guest', [880, 640], [], 1.05), P('b4', 'guest', [880, 720], [], 1.1),
+    P('cf1', 'guest', [850, 1190], [], 1.1), P('cf2', 'staff', [760, 1340], [], 1.15),
+  ];
+  const pg = K.$('#people');
+  pg.innerHTML = `<circle id="mia" class="staff" r="13"/>` + ghosts.map((g, i) => `<circle id="gd${i}" class="guest" r="13"/>`).join('') + people.map((p) => `<circle id="${p.id}" class="${p.cls}" r="13"/>`).join('');
+  K.$('#finWrap').innerHTML = S.fin() + S.cover('15', 'Hands full.');
+  K.$('#smsWrap').innerHTML = K.sms('Your Salon', "Priya, you're nearly up at Your Salon. Head back now - we'll hold your place for 10 min. <u>chairline.shdw.studios/t/…</u>", { id: 'sms', style: 'left:90px;top:250px' });
+
+  // ── Mia's lock screen: the messages she can't answer ──
+  const NOTES = [
+    [1.55, 'Jess', 'Hiya, how long is the wait?'],
+    [2.25, 'Amira', 'Can I come in now for gels?'],
+    [2.85, 'Missed call', 'Chloe', 1],
+    [3.35, 'Sophie', 'Are you busy today?'],
+    [3.85, 'Tia', 'How long for a walk-in?'],
+    [4.3, 'Missed call', 'Unknown', 1],
+    [4.7, 'Hannah', 'Any space before 2?'],
+    [5.05, 'Jess', 'Hello??'],
+    [5.4, 'Missed call', 'Amira', 1],
+    [5.72, 'Leah', 'Is there a queue?'],
+    [6.02, 'Chloe', 'Are you still open?'],
+    [6.3, 'Missed call', 'Unknown', 1],
+  ];
+  const BUZZ = NOTES.map((n) => n[0]);
+  // Part A: 11:40 → 12:25. Rewind 7.0–7.7. Part B: 11:40 → 12:24.
+  const clockKeys = [[0, 40], [1.2, 40], [6.9, 85], [7.05, 85], [7.7, 40], [8.75, 50], [10.2, 80], [11.8, 84], [14, 86]];
+  const mins = (t) => S.num(clockKeys, t, t > 7 && t < 7.7 ? 'io3' : 'lin');
+  const hhmm = (m) => { const h = 11 + Math.floor(m / 60), mm = Math.floor(m % 60); return `${((h - 1) % 12) + 1}:${String(mm).padStart(2, '0')}`; };
+
+  const ago = (a, t) => { const d = Math.floor(mins(t) - mins(a)); return d < 1 ? 'now' : d + 'm ago'; };
+  function lock(t) {
+    K.$('#ltm').textContent = hhmm(mins(t));
+    const live = NOTES.filter((n) => t >= n[0]);
+    const swipe = K.p(t, 6.95, 0.45, 'in3');      // the rewind clears them
+    const show = live.slice(-5).reverse();
+    let html = '';
+    show.forEach((n, i) => {
+      const enter = K.p(t, n[0], 0.3, 'out5');
+      const y = i * 88 + (i === 0 ? (1 - enter) * -40 : 0) + (show.length > 1 && i > 0 ? (1 - K.p(t, show[0][0], 0.3, 'out5')) * -88 : 0);
+      const sc = 1 - i * 0.025;
+      html += `<div class="nt" style="top:${y.toFixed(1)}px;transform:translateX(${(-swipe * 480).toFixed(1)}px) scale(${sc.toFixed(3)});opacity:${((i === 0 ? enter : 1) * (1 - i * 0.12)).toFixed(3)};z-index:${10 - i}">
+        <div class="ic${n[3] ? ' call' : ''}"><i></i></div><div class="r1"><b>${n[1]}</b><span class="ago">${ago(n[0], t)}</span></div><div class="m">${n[2]}</div></div>`;
+    });
+    if (live.length > 5) html += `<div class="more" style="top:${(5 * 88 + 8)}px;opacity:${(1 - swipe).toFixed(3)}">${live.length - 5} more</div>`;
+    K.$('#stack').innerHTML = html;
+  }
+
+  // ── Mia's board in the second Saturday ──
+  const DESK = [
+    [7.7, 'in', 'Ama', 'Gel manicure', 7.7, 31 * 60 + 10],
+    [10.9, 'free', 'Priya', 'Gel manicure'], [11.25, 'called', 'Priya', 'Gel manicure'], [11.8, 'in', 'Priya', 'Gel manicure', 11.8, 0],
+  ];
+  const TAPS = [10.85, 11.2, 11.75];
+  const ROWS = [['Priya', 'Joined at the door', 'Gel manicure', 8.8, 11.8], ['Leah', 'Joined at the door', 'BIAB infill', 9.5, 99], ['Jade', 'Joined from home', 'Gel pedicure', 10.1, 99], ['Tia', 'Joined at the door', 'Gel manicure', 10.3, 99]];
+  const chipFor = (r, t) => r[0] !== 'Priya' ? ['AWAY', ''] : t >= 11.25 ? ['CALLED', 'call'] : t >= 10.2 ? ['TEXTED', 'warn'] : ['AWAY', ''];
+  const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  let lastCard = '';
+  function board(t) {
+    let c = DESK[0];
+    for (const k of DESK) if (t >= k[0]) c = k;
+    const m = mins(t);
+    let html;
+    if (c[1] === 'in') {
+      const secs = c[5] + (m - mins(c[4])) * 60;
+      html = `<div class="top"><span>DESK 2</span><span class="tag">AT DESK</span></div><div class="who">Mia</div>
+        <div class="l2"><span>${c[2]} · ${c[3]}</span><span>${mmss(Math.max(0, secs))}</span></div>
+        <div class="btns"><div class="b1" data-k="b1">Finished</div></div>`;
+    } else if (c[1] === 'free') {
+      html = `<div class="top"><span>DESK 2</span><span>FREE</span></div><div class="who">Mia</div>
+        <div class="l2"><span>Next for Mia: ${c[2]} · ${c[3]}</span></div>
+        <div class="btns"><div class="b1" data-k="b1">Call ${c[2]}</div></div>`;
+    } else {
+      const held = Math.max(0, 600 - Math.floor((m - mins(c[0])) * 60));
+      html = `<div class="top"><span>DESK 2</span><span class="tag">CALLED · HELD ${Math.floor(held / 60)}:${String(held % 60).padStart(2, '0')}</span></div><div class="who">Mia</div>
+        <div class="l2"><span>${c[2]} · ${c[3]}</span></div>
+        <div class="btns" style="grid-template-columns:1.3fr 1fr"><div class="b1" data-k="b1">Seat</div><div class="b2">No-show</div></div>`;
+    }
+    if (html !== lastCard) { K.$('#card').innerHTML = html; lastCard = html; }
+    const press = Math.max(0, ...TAPS.map((a) => K.p(t, a, 0.06) * (1 - K.p(t, a + 0.06, 0.14))));
+    const b1 = K.k('b1'); if (b1) b1.style.transform = `scale(${(1 - press * 0.05).toFixed(3)})`;
+    let html2 = '';
+    ROWS.filter((r) => t >= r[3] && t < r[4] + 0.35).forEach((r) => {
+      let idx = 0;
+      for (const q of ROWS) if (ROWS.indexOf(q) < ROWS.indexOf(r)) idx += 1 - K.p(t, q[4], 0.35, 'io3');
+      const enter = K.p(t, r[3], 0.4, 'out3'), exit = K.p(t, r[4], 0.3);
+      const [chip, cls] = chipFor(r, t);
+      const hl = r[0] === 'Priya' ? `background:rgba(217,163,160,${(0.16 * (1 - K.p(t, 9.6, 0.8))).toFixed(3)});` : '';
+      html2 += `<div class="row" style="top:${(idx * 76).toFixed(1)}px;opacity:${(enter * (1 - exit)).toFixed(3)};transform:translateX(${((1 - enter) * 40).toFixed(1)}px);${hl}">
+        <span class="no">${String(ROWS.indexOf(r) + 1).padStart(2, '0')}</span><span class="nm2"><b>${r[0]}</b><small>${r[1]} · ${r[2]}</small></span><span class="chip ${cls}">${chip}</span></div>`;
+    });
+    K.$('#rows').innerHTML = html2;
+    const waiting = ROWS.filter((r) => t >= r[3] && t < r[4]).length;
+    K.$('#stat').textContent = waiting ? `OPEN · ${waiting} WAITING · ~${[0, 25, 45, 65, 85][waiting]} MIN` : 'OPEN · 0 WAITING';
+    return c;
+  }
+
+  const camKeys = [[0, 540, 960, 1], [1.0, 540, 960, 1], [1.8, 560, 880, 1.06], [11.9, 560, 880, 1.06], [12.6, 540, 960, 1]];
+  const full = me.all();
+
+  function render(t) {
+    const world = K.$('#world');
+    S.drawOn(world, t);
+    const cam = S.cam(camKeys, t);
+    K.$('#cam').setAttribute('transform', cam.tf);
+    const partA = t < 7.35;
+
+    // Everyone in the salon
+    for (const p of people) {
+      const el = K.$('#' + p.id);
+      let [x, y] = p.w ? p.w.pos(t) : p.at;
+      if (p.cls === 'staff' && y < 400) [x, y] = work(t, p.at, 3.1, p.at[0] / 90);
+      S.dot(el, [x, y], 13 * S.pop(t, p.show));
+      el.style.opacity = (x < -20 || x > 1100) ? 0 : 1;
+    }
+    // The bench is full in the first Saturday; in the second, everyone waiting is out living their day
+    const benchOn = partA ? 1 : 1 - K.p(t, 7.35, 0.3);
+    ['b1', 'b2', 'b3', 'b4'].forEach((id) => { K.$('#' + id).style.opacity = benchOn; });
+    // Mia: head down, working; between clients she reaches for her phone
+    const c = board(t);
+    const mp = (!partA && t >= 10.85 && t < 11.8) ? [MIA[0] + 40, MIA[1] + 20] : work(t, MIA, 3.4);
+    S.dot(K.$('#mia'), mp, 13 * S.pop(t, 0.7));
+
+    // Door traffic
+    ghosts.forEach((g, i) => {
+      const on = t >= g.a && t < g.b + 0.6 ? 1 - K.p(t, g.b, 0.6) : 0;
+      const path = K.$('#gh' + i), dot = K.$('#gd' + i);
+      path.setAttribute('d', S.d(g.w.trail(t)));
+      path.style.opacity = on * 0.9;
+      const [x, y] = g.w.pos(t);
+      const started = t >= g.w.legs[0].t0;
+      S.dot(dot, [x, y], 13);
+      dot.style.opacity = started && x > -20 && x < 1100 ? on : 0;
+    });
+
+    // Mia's phone on the desk: buzzes with every message in the first Saturday, lights for her taps in the second
+    const g = K.$('#glyph');
+    let lit = 0, shake = 0;
+    for (const a of BUZZ) if (t >= a && t < 7.0) { lit = Math.max(lit, 1 - K.p(t, a, 0.5)); shake = Math.max(shake, 1 - K.p(t, a, 0.35)); }
+    for (const a of TAPS) if (t >= a) lit = Math.max(lit, 1 - K.p(t, a, 0.6));
+    g.setAttribute('x', (590 + Math.sin(t * 90) * 3 * shake).toFixed(2));
+    g.style.stroke = `rgba(237,235,230,${(0.4 + 0.6 * lit).toFixed(3)})`;
+    g.style.fill = `rgba(237,235,230,${(0.22 * lit).toFixed(3)})`;
+    g.style.opacity = K.p(t, 0.6, 0.4);
+    let gr = [0, 0];
+    for (const a of BUZZ.filter((a) => a < 7)) { const r = S.ring(t, a, 0.55, 12, 44); if (r[1] > gr[1]) gr = r; }
+    S.dot(K.$('#gring'), [600, 453], gr[0]); K.$('#gring').style.opacity = gr[1];
+
+    // The poster arrives with the second Saturday
+    const pst = K.$('#poster');
+    const pp = K.p(t, 7.35, 0.5, 'io3');
+    pst.style.strokeDasharray = '1 1'; pst.style.strokeDashoffset = (1 - pp).toFixed(4);
+    let pr = S.ring(t, 7.75, 0.8, 18, 70);
+    for (const a of [8.75, 9.8, 10.55]) { const r = S.ring(t, a, 0.6, 14, 50); if (r[1] > pr[1]) pr = r; }
+    S.dot(K.$('#pring'), [636, 824], pr[0]); K.$('#pring').style.opacity = pr[1];
+
+    // Priya
+    const [x, y] = me.pos(t);
+    let px = x;
+    if (t > 10.2 && t < 10.7) px += Math.sin((t - 10.2) * 70) * 6 * (1 - (t - 10.2) / 0.5);
+    const meOn = S.pop(t, 8.05);
+    S.dot(K.$('#me'), [px, y], 15 * meOn); S.dot(K.$('#meGlow'), [px, y]);
+    K.$('#meGlow').style.opacity = K.clamp(meOn);
+    const [r1, o1] = t < 10 ? S.ring(t, 8.75, 0.6, 16, 60) : S.ring(t, 10.2, 0.7, 16, 70);
+    const [r2, o2] = t < 11.7 ? S.ring(t, 10.45, 0.7, 16, 70) : S.ring(t, 11.8, 0.8, 16, 80);
+    S.dot(K.$('#ring1'), [px, y], r1); K.$('#ring1').style.opacity = o1;
+    S.dot(K.$('#ring2'), [px, y], r2); K.$('#ring2').style.opacity = o2;
+
+    // Mia's phone, close up: the lock screen filling with messages, then the board running the line
+    lock(t);
+    const inset = K.$('#inset');
+    const ii = K.p(t, 1.2, 0.55, 'out5'), io = K.p(t, 12.0, 0.45, 'io3');
+    inset.style.opacity = (K.p(t, 1.2, 0.25) * (1 - io)).toFixed(3);
+    let jit = 0;
+    for (const a of BUZZ) if (t >= a && t < 7.0) jit = Math.max(jit, 1 - K.p(t, a, 0.3));
+    inset.style.transform = `translate(${(Math.sin(t * 80) * 5 * jit).toFixed(1)}px,${((1 - ii) * 90 + io * 70).toFixed(1)}px)`;
+    const sw = K.p(t, 7.35, 0.5, 'io3');
+    K.$('#lock').style.opacity = 1 - sw;
+    K.$('#bdw').style.opacity = sw;
+    // Mia's thumb on the board
+    let tp = null;
+    for (const a of TAPS) if (t >= a && t < a + 0.45) tp = a;
+    const tap = K.$('#tap');
+    if (tp != null) {
+      const q = K.clamp((t - tp) / 0.45);
+      tap.style.left = (70 + 24 + (tp === TAPS[2] ? 120 : 206)) + 'px';
+      tap.style.top = (1000 + 64 + 30 + 12 + 26 + 16 + 236 - 18 - 29) + 'px';
+      tap.style.opacity = 1 - q; tap.style.transform = `scale(${(0.6 + q * 0.7).toFixed(3)})`;
+    } else tap.style.opacity = 0;
+
+    // The end
+    const fade = 1 - K.p(t, 12.5, 0.8, 'io3');
+    world.style.opacity = fade; pg.style.opacity = fade; K.$('#ghosts').style.opacity = fade;
+    ['#glyph', '#gring', '#poster', '#pring'].forEach((s) => { K.$(s).style.opacity = +(K.$(s).style.opacity || 1) * fade; });
+    const tr = K.$('#trail'), line = K.$('#line');
+    const ms = K.p(t, 13.3, 1.1, 'io3');
+    if (t < 13.3) { tr.style.opacity = 1; line.style.opacity = 0; tr.setAttribute('d', S.d(me.trail(t))); }
+    else {
+      tr.style.opacity = 0; line.style.opacity = 1;
+      line.setAttribute('d', S.d(S.straighten(S.thin(full.map(cam.map), 2), ms, S.WM.x0, S.WM.x1, S.WM.y)));
+    }
+    K.$('#meG').style.opacity = t < 13.3 ? (x > 1100 ? 0 : 1) : 1 - K.p(t, 13.3, 0.4);
+
+    // Clock
+    K.$('#clk').textContent = S.clock(mins(t), 'SAT', 11);
+    K.$('#ff').style.display = t > 7 && t < 7.75 ? 'none' : '';
+    K.$('#rw').style.display = t > 7 && t < 7.75 ? '' : 'none';
+    K.$('#ff').style.opacity = ((t > 2.0 && t < 6.9) || (t > 8.8 && t < 10.15)) ? (Math.floor(t * 4) % 2 ? 1 : 0.35) : 0;
+    K.$('#rw').style.opacity = Math.floor(t * 6) % 2 ? 1 : 0.4;
+    K.$('#clk').style.color = t > 11.8 && t < 12.6 ? 'var(--accent)' : '';
+    K.show(K.$('#sms'), t, 10.2, 0.45, { y: -60, out: 10.95, outY: -60 });
+    K.$('#clock').style.opacity = K.p(t, 0.4, 0.5) * fade * (1 - +K.$('#sms').style.opacity);
+
+    S.finAnim(t, 14.15);
+  }
+  S.mount(17.5, render, 13.2);
+</script>
+</body>
+</html>

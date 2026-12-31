@@ -21,6 +21,7 @@ Keep to these rules for every new episode. They are what makes the series ours.
 | `posts/` | 14 stills, one from each film | 1080×1350 | Instagram and Facebook feed |
 | `stories/` | 2 stories (founding, poll) | 1080×1920 | Instagram and Facebook stories |
 | `profile-picture.png` | The "C" mark | 1080×1080 | Profile picture on every account |
+| `testers/` | **3 tester ads**, each a different angle, + covers | 1080×1920 | Post these first to see which angle works (see below) |
 | `extras-text-led/` | The first set: 6 videos, 4 posts and a carousel with headlines | | Keep for paid ads or later. Not the main series. |
 
 ### The fourteen films
@@ -93,6 +94,37 @@ Post in the evening (around 7–9pm), and on Sundays and Mondays when many salon
 | Week 5 · Sun | Repost your best film | Post 1 |
 
 After five weeks, check which film got the most views, rewatches and saves, and make more like it. A new episode only needs a new story; the look and the rules stay the same.
+
+## The 3 tester ads (post these first)
+
+Three short ads, each telling the same thing from a different side. Post all three, see which one people watch, share and DM about, and the main long Chairline ad will be built around that angle.
+
+| File | Angle | Length | What happens |
+|---|---|---|---|
+| `tester-1-hands-full.mp4` | **The owner's day** (wordless, Nº 15 of the series) | 17.5s | A full Saturday. Mia is mid-set while her phone fills with "how long's the wait?", "can I come in now?" and missed calls. People reach the door and turn away. The clock runs back to 11:40 and the same day plays again with the poster on the door: people scan and leave happy, the line fills itself on Mia's phone, Priya gets one text and sits down. |
+| `tester-2-pov.mp4` | **The client's side** (real app, TikTok-style captions) | 16.5s | "POV: every desk at the nail bar is full." Real screen recordings of the app: scan the poster, add your first name (no app, no account), "3rd in line", one text, "It's your turn". Ends with the founding offer. |
+| `tester-3-the-receipt.mp4` | **The money** (two till receipts) | 20s | A £30 walk-in receipt gets stamped WALKED OUT. A month of Chairline prints next to it: £29. On the scales, keeping one walk-in a month outweighs it. Then the founding offer. The £30 is labelled as an example on screen. |
+
+**How to test them (no money needed):**
+1. Post one a day for three days, at the same time each day (early evening works for salon owners): Tester 1 on day 1, Tester 2 on day 2, Tester 3 on day 3. Post each on TikTok and as an Instagram Reel.
+2. Use the covers in the same folder (each video has a `-cover.png`).
+3. After three days, write down for each: views, average watch time (or % who watched to the end), shares, saves, profile visits and FOUNDING DMs. DMs and shares count most; views count least.
+4. Send me the numbers. The winning angle becomes the main ad.
+
+### Tester 1 · Hands full
+> Nº 15 · Hands full. Her hands are busy. Her phone isn't.
+>
+> With Chairline, walk-ins join the line from the poster on your door, so nobody needs to message or call to ask about the wait. One text when they're nearly up. For nail bars and hair salons. DM us FOUNDING.
+
+### Tester 2 · POV
+> POV: the nail bar is full, but you don't have to wait inside.
+>
+> Scan the poster, add your first name, go and get a coffee. One text when you're nearly up. No app, no account. Salon owners: DM us FOUNDING to give your clients this.
+
+### Tester 3 · The receipt
+> Keep one walk-in a month and Chairline has paid for itself. (Example: one £30 set. Your prices will be different.)
+>
+> Founding offer for 5 salons in Greater Manchester: free setup, first month free, then £29 a month. No commission, nothing charged automatically. DM us FOUNDING.
 
 ## Captions
 
@@ -209,7 +241,9 @@ node render.cjs still src/e1-saturday.html export/videos/01-saturday-cover.png 1
 node render.cjs still src/e1-saturday.html frame.png 1080 1920 5.4
 ```
 
-The first set (`v1`–`v6`, `posts.html`) is still in `src/` and renders the same way.
+The first set (`v1`–`v6`, `posts.html`) is still in `src/` and renders the same way. Tester 3 is `src/v7-receipt.html`. Tester 1 is `src/e15-handsfull.html`. Tester 2 is `../sales/demo/pov.html`: it plays the app recording in `../sales/demo/cap/`, so record that first (see `marketing/sales/README.md`, "Re-recording the video").
+
+The testers' sound: `python3 sound/score.py 15 pov v7`.
 
 The sound for every film is made by `sound/score.py` (needs Python with numpy and scipy). After re-rendering a film, put its sound back in (all films, or just the numbers you name):
 
