@@ -21,6 +21,7 @@ Keep to these rules for every new episode. They are what makes the series ours.
 | `posts/` | 14 stills, one from each film | 1080×1350 | Instagram and Facebook feed |
 | `stories/` | 2 stories (founding, poll) | 1080×1920 | Instagram and Facebook stories |
 | `profile-picture.png` | The "C" mark | 1080×1080 | Profile picture on every account |
+| `main/` | **The main ad** (58s) + cover: the whole of Chairline in one film | 1080×1920 | Pin it to the top of every profile. Send it to salons who ask what Chairline is. |
 | `testers/` | **3 tester ads**, each a different angle, + covers | 1080×1920 | Post these first to see which angle works (see below) |
 | `extras-text-led/` | The first set: 6 videos, 4 posts and a carousel with headlines | | Keep for paid ads or later. Not the main series. |
 
@@ -94,6 +95,24 @@ Post in the evening (around 7–9pm), and on Sundays and Mondays when many salon
 | Week 5 · Sun | Repost your best film | Post 1 |
 
 After five weeks, check which film got the most views, rewatches and saves, and make more like it. A new episode only needs a new story; the look and the rules stay the same.
+
+## The main ad
+
+`main/chairline-main-ad.mp4` (58 seconds) shows the whole of Chairline in seven short chapters, using the real app screens:
+
+1. **The problem.** A nail tech's lock screen fills up with "how long's the wait?" messages. "Busy is good." People reach the door, see the full bench and turn round. "Turning people away isn't."
+2. **Meet Chairline.** The camera dives into the poster on the door: one live line for walk-ins and bookings.
+3. **How it works for clients.** i. Scan the code (no app, no account). ii. Go about your day: she's 3rd in line and goes for a coffee. iii. One text, she walks back in, it's her turn.
+4. **Your team.** Three taps run the line: Finished, Call, Seat. No TV needed, but if they have one, it runs itself.
+5. **Bookings too.** Walk-ins fill the gaps between bookings. Two people press Book on the same 3:00 at the same second: one gets it, the other gets 3:30. Never double-booked.
+6. **What changes for you.** No more "how long?", no crowd at the door, no app to download, no commission, one text and never ads. Keep one walk-in a month and it's paid for (shown as an example: one £30 set vs £29 a month).
+7. **The founding offer**, then the name and "DM FOUNDING to join".
+
+**How to use it:** post it once on TikTok and Instagram, then **pin it** to the top of both profiles so every salon owner who visits sees it first. It's also the video to send when someone asks "what is it?". Cover: `main/chairline-main-ad-cover.png`.
+
+> Busy is good. Turning people away isn't.
+>
+> Chairline is one live line for walk-ins and bookings. Clients scan the poster on your door, go about their day and get one text when they're nearly up. Your team runs it from one phone. No app, no commission. Founding offer for 5 salons in Greater Manchester: free setup, first month free, then £29 a month, nothing charged automatically. DM us FOUNDING.
 
 ## The 3 tester ads (post these first)
 
@@ -244,6 +263,14 @@ node render.cjs still src/e1-saturday.html frame.png 1080 1920 5.4
 The first set (`v1`–`v6`, `posts.html`) is still in `src/` and renders the same way. Tester 3 is `src/v7-receipt.html`. Tester 1 is `src/e15-handsfull.html`. Tester 2 is `../sales/demo/pov.html`: it plays the app recording in `../sales/demo/cap/`, so record that first (see `marketing/sales/README.md`, "Re-recording the video").
 
 The testers' sound: `python3 sound/score.py 15 pov v7`.
+
+The main ad is `src/main-ad.html` (it plays the app recording in `../sales/demo/cap/` too). After changing it, save its sound cues to `sound/main-cues.json` (copy `window.CUES` from the page), re-render, then `python3 sound/score.py main`:
+
+```
+node render.cjs video src/main-ad.html export/main/chairline-main-ad.mp4
+node render.cjs still src/main-ad.html export/main/chairline-main-ad-cover.png 1080 1920 2.3
+python3 sound/score.py main
+```
 
 The sound for every film is made by `sound/score.py` (needs Python with numpy and scipy). After re-rendering a film, put its sound back in (all films, or just the numbers you name):
 

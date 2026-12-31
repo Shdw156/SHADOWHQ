@@ -1338,7 +1338,140 @@ def film_pov():
     return M
 
 
+# ---------------------------------------------------------------- the main ad (export/main)
+
+def nope(M, t, g=0.10, pan=0.0):
+    """Something that doesn't fit: two low notes, close together."""
+    M.put(pluck(m('A3'), 1.0, 0.35, 0.3), t, g, pan=pan, rev=0.2)
+    M.put(pluck(m('G#3'), 1.0, 0.35, 0.3), t + 0.09, g * 0.9, pan=pan, rev=0.2)
+
+
+def film_main():
+    """The main Chairline ad (src/main-ad.html). Every cue comes from the page (window.CUES → sound/main-cues.json)."""
+    import json
+    c = json.load(open(os.path.join(HERE, 'main-cues.json')))
+    D = c['end']
+    M = Mix(D)
+    M.put(street(D), 0, 0.01, bus='amb', rev=0)
+
+    # 1 · Busy is good: her lock screen fills up, faster and faster
+    M.put(pad(EMLOW, 2.9, fc=650, a=0.3, r=0.3), 0, 0.5, bus='music', rev=0.35)
+    M.put(sub(m('E1'), 2.8, 0.4, 0.3), 0, 0.16, bus='low', rev=0)
+    for i, x in enumerate(c['notes']):
+        k = i / len(c['notes'])
+        M.put(buzz(), x, 0.05 + 0.06 * k, pan=-0.05, rev=0.1)
+        M.put(bell(m(('A5', 'E6', 'B5')[i % 3]), 0.7, 0.22), x + 0.02, 0.035 + 0.035 * k, pan=(-0.2, 0.2)[i % 2], rev=0.2)
+    M.put(riser(1.2, 300, 5000), 1.4, 0.09, rev=0.15)
+    M.put(whoosh(0.45, up=False), c['shrink'] - 0.05, 0.10, rev=0.1)
+    # …turning people away isn't: the room, the clock racing, people at the door turning round
+    time_flies(M, c['room'] + 0.1, 4.2, chord=CLOW, root='C2', fc=600, g=0.45)
+    ff_ticks(M, 3.0, 6.9, 0.06)
+    pulse(M, 3.0, 6.9, [(3.0, m('C2')), (5.0, m('E2'))], kick_g=0.42, bass_g=0.12, eighths=False)
+    for x in c['desk']:
+        M.put(buzz(), x, 0.035, pan=-0.1, rev=0.1)
+    for x in c['uturns']:
+        ping(M, x, 'D5', 0.05, pan=0.1)
+    for x in c['sighs']:
+        sigh(M, x + 0.05, 0.09, pan=0.1)
+    # So: the poster goes up, the camera dives into it
+    ping(M, c['poster'], 'E6', 0.09, pan=0.2)
+    booked_chime(M, c['poster'] + 0.05, 0.14)
+    M.put(riser(c['meet'] - c['dive'], 250, 7000, tone=(m('G4'), m('D5'))), c['dive'], 0.15, rev=0.2)
+    M.put(whoosh(0.5), c['meet'] - 0.35, 0.10, rev=0.1)
+
+    # 2 · Meet Chairline
+    M.put(impact(3.0), c['meet'], 0.5, rev=0.35, bus='low')
+    M.put(pad(GMAJ9, c['rise'] - c['meet'] + 0.4, fc=1800, a=0.05, r=0.5, air=1), c['meet'], 0.5, bus='music', rev=0.4)
+    motif(M, c['wm'], 0.28, octave=1, gap=0.13, rev=0.5)
+    M.put(pluck(m('D6'), 2.5, 1.2), c['tag'], 0.10, pan=-0.3, rev=0.5)
+    M.put(whoosh(0.5), c['rise'] - 0.05, 0.11, rev=0.1)
+
+    # 3 · How it works: a steady beat from here to the offer
+    b0 = c['rise'] + 0.25
+    roots = [(b0, m('C2')), (c['punch'], m('E2')), (c['note'], m('D2')), (c['turn'], m('G2')),
+             (c['whipB'], m('C2')), (c['bTaps'][0], m('E2')), (c['bTaps'][2], m('D2')), (c['tvIn'], m('C2'))]
+    pulse(M, b0, c['whipB'], roots, kick_g=0.42, bass_g=0.13, eighths=False)
+    for a, b, chd, fc in ((b0, c['punch'], CMAJ9, 1300), (c['punch'], c['note'], EM9, 1400), (c['note'], c['turn'], D69, 1500), (c['turn'], c['whipB'], GADD9, 1700)):
+        M.put(pad(chd, b - a + 0.4, fc=fc, a=0.15, r=0.4, air=0.5), a, 0.30, bus='music', rev=0.38)
+    M.put(scan(), c['lock'], 0.12, pan=-0.1, rev=0.2)
+    ping(M, c['pill'], 'E6', 0.05, pan=-0.1)
+    taps(M, c['link'], pan=-0.1, g=0.22)
+    M.put(whoosh(0.4, up=False), c['reveal'], 0.08, rev=0.1)
+    taps(M, *c['gTaps'], pan=-0.15, g=0.20)
+    typing(M, c['gTaps'][0] + 0.12, c['gTaps'][1] - 0.08, 0.045)
+    typing(M, c['gTaps'][1] + 0.12, c['gTaps'][2] - 0.25, 0.045)
+    M.put(drop(), c['punch'], 0.45, bus='low', rev=0.25)
+    booked_chime(M, c['punch'] + 0.02, 0.2)
+    M.put(whoosh(0.45, up=False), c['shrinkPh'], 0.08, rev=0.1)
+    walking(M, c['out'], c['cafe'] + 0.2, 0.05)
+    M.put(clink(), c['cafe'] + 0.1, 0.06, pan=0.35, rev=0.25)
+    the_text(M, c['note'], hold=1.5)
+    walking(M, c['back'], c['turn'], 0.05)
+    M.put(impact(2.5), c['turn'], 0.35, rev=0.3, bus='low')
+    ping(M, c['turn'] + 0.02, 'B5', 0.11, pan=0.2)
+    M.put(bell(m('D6'), 2.2, 0.9), c['turn'] + 0.1, 0.07, pan=0.25, rev=0.4)
+    seated(M, c['sit'])
+
+    # 4 · Your team: busier, every tap rings
+    M.put(whoosh(0.4), c['whipB'] - 0.05, 0.12, rev=0.08)
+    pulse(M, c['whipB'], c['tvOut'], roots, kick_g=0.46, bass_g=0.14, eighths=True)
+    for a, b, chd, fc in ((c['whipB'], c['bTaps'][0], CMAJ9, 1400), (c['bTaps'][0], c['bTaps'][2], EM9, 1500), (c['bTaps'][2], c['tvIn'], D69, 1500), (c['tvIn'], c['tvOut'], CMAJ9, 1400)):
+        M.put(pad(chd, b - a + 0.4, fc=fc, a=0.12, r=0.4, air=0.5), a, 0.30, bus='music', rev=0.38)
+    for i, x in enumerate(c['bTaps']):
+        taps(M, x, pan=0.15, g=0.24)
+        M.put(pluck(m(('E5', 'G5', 'B5')[i % 3]), 1.8, 0.9), x, 0.13, pan=(-0.2, 0, 0.2)[i % 3], rev=0.35)
+    M.put(whoosh(0.4), c['tvIn'] - 0.05, 0.11, rev=0.08)
+    place_moves(M, (c['tvMove'],), ('A5',))
+    M.put(whoosh(0.45, up=False), c['tvOut'], 0.09, rev=0.1)
+
+    # 5 · Bookings: blocks land, one doesn't fit, two people press Book in the same second
+    d0 = c['dayIn']
+    M.put(pad(EM9, c['race'] - d0 + 0.3, fc=1200, a=0.3, r=0.4, air=0.4), d0, 0.32, bus='music', rev=0.38)
+    pulse(M, d0 + 0.05, 41.0, [(d0, m('E2')), (c['race'], m('C2')), (c['raceHit'] + 0.2, m('G2'))], kick_g=0.38, bass_g=0.12, eighths=False)
+    for x in c['drops']:
+        thud(M, x + 0.3, 0.18)
+        ping(M, x + 0.3, 'G5', 0.04, pan=0.2)
+    thud(M, c['leah'][0] + 0.27, 0.16)
+    nope(M, c['leah'][1], 0.09, pan=0.2)
+    M.put(whoosh(0.35), c['leah'][1] + 0.2, 0.05, rev=0.1)
+    thud(M, c['leah'][2] + 0.25, 0.18)
+    taps(M, c['race'] - 0.05, c['race'] - 0.04, pan=0.0, g=0.24)
+    M.put(riser(c['raceHit'] - c['race'], 400, 6000, tone=(m('B4'), m('B5'))), c['race'], 0.12, rev=0.2)
+    M.put(impact(1.6), c['raceHit'], 0.3, rev=0.25, bus='low')
+    booked_chime(M, c['raceHit'] + 0.2, 0.2)
+    nope(M, c['raceHit'] + 0.06, 0.08, pan=0.3)
+    M.put(whoosh(0.35), c['zoe'][0], 0.05, rev=0.1)
+    thud(M, c['zoe'][1] + 0.25, 0.16)
+    booked_chime(M, c['zoe'][1] + 0.27, 0.14)
+    M.put(pad(GADD9, 41.3 - c['raceHit'], fc=1600, a=0.2, r=0.4, air=0.5), c['raceHit'], 0.32, bus='music', rev=0.4)
+
+    # 6 · What changes: one hit for each line
+    w = c['why']
+    M.put(whoosh(0.4), w[0] - 0.25, 0.08, rev=0.1)
+    pulse(M, w[0], c['pay'], [(w[0], m('C2')), (w[2], m('D2')), (w[4], m('E2'))], kick_g=0.46, bass_g=0.14, eighths=True)
+    for a, b, chd in ((w[0], w[2], CMAJ9), (w[2], w[4], D69), (w[4], c['pay'], EM9)):
+        M.put(pad(chd, b - a + 0.4, fc=1500, a=0.1, r=0.4, air=0.5), a, 0.30, bus='music', rev=0.38)
+    for i, x in enumerate(w):
+        M.put(pluck(m(('E5', 'G5', 'A5', 'B5', 'D6')[i]), 2.0, 0.9), x, 0.14, pan=(-0.3, -0.1, 0.1, 0.3, 0)[i], rev=0.35)
+        M.put(bell(m(('E6', 'G6', 'A6', 'B6', 'D7')[i]), 1.2, 0.4), x + 0.02, 0.03, rev=0.4)
+    for i in range(7):
+        M.put(whoosh(0.25), c['clear'] + i * 0.04, 0.025, pan=0.3, rev=0.05)
+    M.put(drop(), c['pay'], 0.4, bus='low', rev=0.25)
+    M.put(pad(D69, c['offer'] - c['pay'] + 0.3, fc=1700, a=0.05, r=0.4, air=0.8), c['pay'], 0.38, bus='music', rev=0.45)
+    booked_chime(M, c['pay'] + 0.55, 0.12)
+
+    # 7 · The founding offer, then the name
+    M.put(whoosh(0.4, up=False), c['offer'] - 0.2, 0.08, rev=0.1)
+    pulse(M, c['offer'], c['line'] - 0.6, [(c['offer'], m('G2')), (c['offer'] + 2.0, m('E2'))], kick_g=0.44, bass_g=0.14, eighths=True)
+    M.put(pad(GADD9, c['line'] - c['offer'], fc=1700, a=0.15, r=0.4, air=0.6), c['offer'], 0.36, bus='music', rev=0.4)
+    for i, x in enumerate(c['offerItems']):
+        M.put(pluck(m(('E5', 'G5', 'A5', 'B5')[i]), 2.0, 0.9), x + 0.1, 0.12, pan=(-0.3, -0.1, 0.1, 0.3)[i], rev=0.35)
+    ending(M, c['line'] - 0.7, c['line'], c['fin'], D)
+    return M
+
+
 FILMS = {
+    'main': (film_main, os.path.join('..', 'main', 'chairline-main-ad.mp4')),
     '15': (film_15, os.path.join('..', 'testers', 'tester-1-hands-full.mp4')),
     'pov': (film_pov, os.path.join('..', 'testers', 'tester-2-pov.mp4')),
     'v7': (film_v7, os.path.join('..', 'testers', 'tester-3-the-receipt.mp4')),
@@ -1387,4 +1520,4 @@ def main(argv):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or [k for k in FILMS if k not in ('demo', '15', 'pov', 'v7')])
+    main(sys.argv[1:] or [k for k in FILMS if k not in ('demo', 'main', '15', 'pov', 'v7')])
